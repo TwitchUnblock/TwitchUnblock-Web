@@ -1639,7 +1639,9 @@ export class Player {
     // (twitchcdn.net) non : en cas d'échec, le clip passe par le relais
     // (/api/proxy, en-tête CORS).
     if (/\.mp4(\?|$)/i.test(url)) {
-      const compress = canCompress && Boolean(this.o.prefs.audioCompressor)
+      // Compresseur coupé après avoir servi : la vidéo reste branchée sur Web
+      // Audio jusqu'au rechargement de la page, le clip suivant était muet.
+      const compress = canCompress && Boolean(this.o.prefs.audioCompressor || this.audioGraph)
       // Adresse du relais faite au moment de s'en servir : le jeton du proxy,
       // demandé en fond s'il manquait, a pu arriver entre-temps.
       const relay = () => proxyLink(playbackBase(), url, true)

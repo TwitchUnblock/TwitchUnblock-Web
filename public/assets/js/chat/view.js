@@ -466,6 +466,14 @@ export class ChatView {
     }
 
     this.el.list.addEventListener('scroll', () => this.onScroll(), { passive: true })
+    document.addEventListener('keydown', (e) => this.holdAlt(e))
+    document.addEventListener('keyup', (e) => {
+      if (e.key !== 'Alt') return
+      if (this.altHold) e.preventDefault()
+      this.releaseAlt()
+    })
+    // Alt+Tab : le relâchement n'arrive pas à la page.
+    window.addEventListener('blur', () => this.releaseAlt())
     $('.chat-cmds-btn', this.root).addEventListener('click', () => this.toggleBotCommands())
     // Personnes dans le chat : la liste, et la fiche de chacune au toucher.
     this.el.usersBtn.addEventListener('click', () => this.toggleUsers())
@@ -1945,6 +1953,8 @@ export class ChatView {
   onScroll() {
     const l = this.el.list
     const atBottom = l.scrollHeight - l.scrollTop - l.clientHeight < 40
+    // Alt maintenu : le chat reste en pause, même tout en bas.
+    if (this.altHold) return
     if (atBottom && !this.stick) {
       this.stick = true
       this.pending = 0
@@ -1953,6 +1963,30 @@ export class ChatView {
       this.stick = false
       this.showResume()
     }
+  }
+
+  /** Alt maintenu : le chat s'arrête, et repart quand on relâche (comme sur
+   *  twitch.tv). Seul : ni raccourci (Ctrl, Maj, ⌘), ni AltGr, qui sert à
+   *  écrire. Remonté à la main pendant l'appui : il reste où on l'a mis. */
+  holdAlt(e) {
+    if (e.key !== 'Alt' || e.code === 'AltRight' || e.ctrlKey || e.shiftKey || e.metaKey) return
+    if (!this.mode || !this.el.list.clientHeight) return
+    if (!this.altHold && (e.repeat || !this.stick)) return
+    // Sous Windows, Alt seul ouvre le menu du navigateur au relâchement.
+    e.preventDefault()
+    if (this.altHold) return
+    this.altHold = { top: this.el.list.scrollTop }
+    this.stick = false
+    this.showResume()
+  }
+
+  releaseAlt() {
+    const held = this.altHold
+    if (!held) return
+    this.altHold = null
+    // Déjà reparti (bouton « reprendre », autre chat ouvert), ou remonté.
+    if (this.stick || this.el.list.scrollTop < held.top - 4) return
+    this.scrollToBottom(true)
   }
 
   scrollToBottom(force = false) {
@@ -2361,8 +2395,10 @@ export class ChatView {
     btn.disabled = true
     const msgId = card.dataset.msg
     const name = this.chatters.get(login)?.name || login
-    const ids = await this.modIds()
+    // Lu avant l'attente : une autre fiche ouverte pendant ce temps changeait
+    // la carte, et l'exclusion touchait cette autre personne.
     let uid = card.dataset.uid
+    const ids = await this.modIds()
     if (!uid && act !== 'mod-delete') uid = (await getUserId(login)) ?? ''
     let r = { ok: false, status: 0, message: '' }
     let done = ''

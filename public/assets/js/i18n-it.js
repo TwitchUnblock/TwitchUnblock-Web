@@ -443,7 +443,7 @@ export const IT = {
   pinned: 'Messaggio in primo piano',
   pinned_by: 'Messo in primo piano da {u}',
   theatre: 'Modalità teatro (T)',
-  shortcuts_help: 'Spazio/K riproduzione · Spazio tenuto premuto 2× (VOD) · ←/→ ±10 s · ↑/↓ volume · M audio · F schermo intero · T modalità teatro · C chat · 0 inizio · < / > velocità',
+  shortcuts_help: 'Spazio/K riproduzione · Spazio tenuto premuto 2× (VOD) · ←/→ ±10 s · ↑/↓ volume · M audio · F schermo intero · T modalità teatro · C chat · Alt tenuto premuto: chat in pausa · 0 inizio · < / > velocità',
   chapters: 'Capitoli',
   discord_join: 'Entra nel server Discord',
   usage_details: 'Statistiche dettagliate',

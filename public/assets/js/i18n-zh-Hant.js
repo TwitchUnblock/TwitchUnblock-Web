@@ -412,7 +412,7 @@ export const ZH_HANT = {
   pinned: '釘選訊息',
   pinned_by: '由 {u} 釘選',
   theatre: '劇院模式（t）',
-  shortcuts_help: '空白鍵/K 播放 · 按住空白鍵 2×（VOD）· ←/→ ±10 秒 · ↑/↓ 音量 · M 靜音 · F 全螢幕 · T 劇院 · C 聊天室 · 0 從頭 · < / > 速度',
+  shortcuts_help: '空白鍵/K 播放 · 按住空白鍵 2×（VOD）· ←/→ ±10 秒 · ↑/↓ 音量 · M 靜音 · F 全螢幕 · T 劇院 · C 聊天室 · 按住 Alt 暫停聊天室 · 0 從頭 · < / > 速度',
   chapters: '章節',
   discord_join: '加入 Discord',
   usage_details: '詳細統計',

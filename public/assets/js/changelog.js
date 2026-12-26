@@ -6,6 +6,53 @@
 
 export const CHANGELOG = [
   {
+    version: '2026.12.26',
+    items: {
+      it: [
+        'Chat: tieni premuto Alt per metterla in pausa, rilascialo per riprendere.',
+        'Se una diretta si interrompe e poi riprende, il lettore riparte da solo.',
+        'Corretti: elenco dei canali seguiti in diretta limitato a 40, un raid annullato che bloccava i successivi, l’audio di una clip dopo aver spento il compressore, i download di alcuni VOD, la chat di un VOD che poteva restare bloccata e la sincronizzazione tra due dispositivi.',
+        'Notifiche: niente più doppioni dopo una breve interruzione, e nuovo tentativo se il servizio del browser non risponde.',
+      ],
+      fr: [
+        'Chat : maintiens Alt pour le mettre en pause, relâche pour reprendre.',
+        'Si un direct se coupe puis revient, le lecteur repart tout seul.',
+        'Corrigés : la liste des chaînes suivies en direct limitée à 40, un raid annulé qui bloquait les suivants, le son d’un clip après avoir coupé le compresseur, le téléchargement de certaines VODs, le chat d’une VOD qui pouvait rester bloqué, et la synchro entre deux appareils.',
+        'Notifications : plus de doublon après une courte coupure du direct, et nouvel essai quand le service du navigateur ne répond pas.',
+      ],
+      en: [
+        'Chat: hold Alt to pause it, release to resume.',
+        'If a stream drops and comes back, the player starts again on its own.',
+        'Fixed: the list of followed live channels stopping at 40, a cancelled raid blocking the next ones, a clip’s sound after turning the compressor off, downloads of some VODs, a VOD’s chat that could get stuck, and sync between two devices.',
+        'Notifications: no more duplicates after a short drop, and a new try when the browser’s service doesn’t answer.',
+      ],
+      es: [
+        'Chat: mantén pulsado Alt para pausarlo y suéltalo para seguir.',
+        'Si un directo se corta y vuelve, el reproductor arranca solo.',
+        'Corregido: la lista de canales seguidos en directo limitada a 40, una raid cancelada que bloqueaba las siguientes, el sonido de un clip tras apagar el compresor, la descarga de algunos VOD, el chat de un VOD que podía quedarse bloqueado y la sincronización entre dos dispositivos.',
+        'Notificaciones: sin duplicados tras un corte breve, y un nuevo intento si el servicio del navegador no responde.',
+      ],
+      ru: [
+        'Чат: удерживайте Alt, чтобы поставить его на паузу, отпустите, чтобы продолжить.',
+        'Если трансляция прервалась и вернулась, плеер запускается сам.',
+        'Исправлено: список отслеживаемых каналов в эфире обрывался на 40, отменённый рейд блокировал следующие, пропадал звук клипа после выключения компрессора, ошибки при скачивании некоторых VOD, чат VOD мог зависнуть, синхронизация между двумя устройствами.',
+        'Уведомления: без повторов после короткого обрыва и с новой попыткой, если служба браузера не отвечает.',
+      ],
+      'zh-Hant': [
+        '聊天室：按住 Alt 可暫停，放開即繼續。',
+        '直播中斷後恢復時，播放器會自動重新播放。',
+        '已修正：追隨的直播頻道清單只顯示 40 個、取消一次揪團後之後的揪團也不再跟隨、關閉壓縮器後剪輯沒有聲音、部分 VOD 下載異常、VOD 聊天室可能卡住，以及兩部裝置之間的同步。',
+        '通知：直播短暫中斷後不再重複通知；瀏覽器服務沒有回應時會再試一次。',
+      ],
+      ar: [
+        'الدردشة: اضغط مع الاستمرار على Alt لإيقافها مؤقتًا، وارفع إصبعك للمتابعة.',
+        'إذا انقطع البث ثم عاد، يبدأ المشغّل من جديد تلقائيًا.',
+        'تم إصلاح: قائمة القنوات المتابَعة المباشرة التي كانت تتوقف عند 40، وغارة ملغاة كانت تمنع الغارات التالية، وصوت المقطع بعد إيقاف الضاغط، وتنزيل بعض تسجيلات VOD، ودردشة VOD التي كانت قد تتوقف، والمزامنة بين جهازين.',
+        'الإشعارات: لا تكرار بعد انقطاع قصير، ومحاولة جديدة إذا لم تستجب خدمة المتصفح.',
+      ],
+    },
+  },
+  {
     version: '2026.12.23f',
     items: {
       it: ['Arabo: traduzione corretta in tutto il sito (termini e formulazioni).'],

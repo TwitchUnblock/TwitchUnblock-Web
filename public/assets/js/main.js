@@ -4,7 +4,7 @@
 
 import * as api from './api.js'
 import { startChannelPreview, stopChannelPreview, update as updateChannelPreview } from './chanpreview.js'
-import { DEFAULT_PREFS, qualityPrefOf, store } from './store.js'
+import { DEFAULT_PREFS, HISTORY_MAX, qualityPrefOf, store } from './store.js'
 import { LANGS, applyStatic, deviceLang, initLang, setLang, sourceName, t, lang } from './i18n.js'
 import { Player, QUALITY_PREFS, blockHintKey, isArchiveLiveUrl, loadHls, pickQuality, qualityText, segmentProxyOn, validQualityPref, validSpeed } from './player.js'
 import { HqLive, browserCodecs, buildHq, codecLabel, hqAvailable, hqCanAsk, hqMissing, noExtensionBrowser, videoFamily } from './hq.js'
@@ -736,8 +736,9 @@ function stashAccountHistory() {
 }
 
 /** Fusion élément par élément : le plus récent d'abord (`addedAt`), sans
- *  doublon, 30 au plus. Ce qui venait d'un autre appareil passait après tout
- *  l'historique d'ici, était coupé à 30, puis effacé du serveur à l'envoi. */
+ *  doublon, HISTORY_MAX au plus. Ce qui venait d'un autre appareil passait
+ *  après tout l'historique d'ici, était coupé, puis effacé du serveur à
+ *  l'envoi. */
 function mergeHistory(a, b) {
   const byTerm = new Map()
   for (const h of [...a, ...b]) {
@@ -745,7 +746,7 @@ function mergeHistory(a, b) {
     const prev = byTerm.get(k)
     if (!prev || (h.addedAt || 0) > (prev.addedAt || 0)) byTerm.set(k, h)
   }
-  return [...byTerm.values()].sort((x, y) => (y.addedAt || 0) - (x.addedAt || 0)).slice(0, 30)
+  return [...byTerm.values()].sort((x, y) => (y.addedAt || 0) - (x.addedAt || 0)).slice(0, HISTORY_MAX)
 }
 
 async function pullSync() {
@@ -895,19 +896,44 @@ function forgetHidden() {
 /** Un changement à sauvegarder. Aucun envoi immédiat. */
 function pushSync() { syncDirty = true }
 
+/** Positions des VODs de l'historique d'ici, en secondes entières. */
+function historyProgress() {
+  const vods = new Set(store.history.filter((h) => h.type === 'vod').map((h) => String(h.term)))
+  return Object.fromEntries(Object.entries(store.allProgress())
+    .filter(([id]) => vods.has(id)).map(([id, t]) => [id, Math.round(t)]))
+}
+
+/** Les positions seules, avant toute relecture (voir flushSync) : seulement si
+ *  l'historique d'ici est bien celui du compte. La sauvegarde reste à
+ *  envoyer : l'envoi complet suivra la relecture, si la page vit encore. */
+let lastProgressBody = ''
+function pushProgressOnly() {
+  const userId = session.userId
+  let owner = null
+  try { owner = localStorage.getItem(HISTORY_OWNER_KEY) } catch {}
+  if (owner !== String(userId)) return
+  const data = { progress: historyProgress(), gens: syncGens(userId) }
+  const body = JSON.stringify(data)
+  if (!Object.keys(data.progress).length || body === lastProgressBody) return
+  lastProgressBody = body
+  return api.syncPush(userId, data)
+}
+
 function flushSync({ force = false } = {}) {
   if (!syncDirty || !session.userId) return
   if (pulledFor !== session.userId) {
+    // Fermeture ou déconnexion avant la relecture (page rechargée il y a peu) :
+    // les positions partent quand même, seules. Sans historique dans l'envoi,
+    // le Worker garde le sien ; et une position ne fait qu'avancer.
+    const sent = force ? pushProgressOnly() : undefined
     // Relecture d'abord (une fois à la fois) ; l'envoi suivra au prochain passage.
     if (!pulling) { pulling = true; pullSync().finally(() => { pulling = false }) }
-    return
+    return sent
   }
   if (!force && Date.now() - lastSyncAt < SYNC_EVERY) return
   // Seule la progression des VODs de l'historique part : le Worker garde
   // déjà les autres (il fusionne), inutile d'alourdir chaque envoi.
-  const vods = new Set(store.history.filter((h) => h.type === 'vod').map((h) => String(h.term)))
-  const progress = Object.fromEntries(Object.entries(store.allProgress())
-    .filter(([id]) => vods.has(id)).map(([id, t]) => [id, Math.round(t)]))
+  const progress = historyProgress()
   // Entrées du compte gardées hors de ce navigateur : renvoyées telles quelles.
   const kept = accountHidden?.userId === session.userId ? accountHidden.items : []
   const userId = session.userId
@@ -6285,6 +6311,11 @@ function syncProxySources(st) {
 const LIVE_WAIT_MS = 30_000
 function waitForLive(token) {
   let busy = false
+  // Après une fin (liveEnded), Twitch dit encore le même direct en ligne une
+  // minute ou deux : il ne compte que s'il a disparu entre-temps, ou s'il est
+  // toujours là après trois minutes (c'était une simple coupure).
+  let gone = !token.endedStream
+  const since = Date.now()
   const timer = setInterval(() => check(), LIVE_WAIT_MS)
   const onVisible = () => { if (!document.hidden) check() }
   document.addEventListener('visibilitychange', onVisible)
@@ -6297,15 +6328,17 @@ function waitForLive(token) {
     if (document.hidden || busy) return
     busy = true
     try {
-      const name = await api.liveName(token.login)
-      if (!name || state.watch !== token) return
+      const live = await api.liveNow(token.login)
+      if (!live) gone = true
+      if (!live || state.watch !== token) return
+      if (!gone && live.id === token.endedStream && Date.now() - since < 180_000) return
       const links = await api.getLive(token.login).catch(() => null)
       if (state.watch !== token) return stop()
       if (!links?.links || !Object.keys(links.links).length) return
       stop()
-      journal.step('direct', 'En direct pendant le chat hors ligne', token.login)
-      toast(t('went_live', { c: name }))
-      openLive(token.login, { links, keepChat: true, stayMinimized: $('#watch').classList.contains('minimized') })
+      journal.step('direct', token.ended ? 'De nouveau en direct après la fin' : 'En direct pendant le chat hors ligne', token.login)
+      toast(t('went_live', { c: live.name }))
+      openLive(token.login, { links, keepChat: chat.isOffline(token.login), stayMinimized: $('#watch').classList.contains('minimized') })
     } catch {
       // Réseau : la vérification suivante.
     } finally {
@@ -6535,18 +6568,25 @@ function onRaid(token, data) {
   if (!target) return
   token.raidTarget = { login: target, name: raid.target_display_name || target }
   const follow = () => { chat.hideRaid(); openLive(target) }
+  // L'annulation vaut pour ce raid seulement : le suivant repart, comme son
+  // bandeau l'annonce.
+  const raidKey = String(raid.id || target)
+  const cancelled = token.raidCancelled === raidKey
+  const auto = store.prefs.autoRaid && !cancelled
   if (data.type === 'raid_update_v2' || data.type === 'raid_update') {
     // Extension TwitchUnblock Connect : le raid est rejoint (bonus de points
     // de raid), une fois par raid, sans rien attendre ; la suite est la même
     // avec ou sans elle, réussite ou échec.
     chat.joinRaid(raid.id)
+    // Annulé : la mise à jour suivante du même raid ramenait le bandeau.
+    if (cancelled) return
     chat.showRaid(raid, {
-      auto: store.prefs.autoRaid,
+      auto,
       onFollow: follow,
-      onCancel: () => { token.raidCancelled = true },
+      onCancel: () => { token.raidCancelled = raidKey },
     })
   } else if (data.type === 'raid_go_v2' || data.type === 'raid_go') {
-    if (store.prefs.autoRaid && !token.raidCancelled) {
+    if (auto) {
       toast(t('raid_following', { u: token.raidTarget.name }))
       follow()
     } else chat.showRaid(raid, { auto: false, onFollow: follow, onCancel: () => {} })
@@ -6560,6 +6600,7 @@ function onRaid(token, data) {
 function liveEnded(token) {
   if (state.watch !== token || token.ended) return
   token.ended = true
+  token.endedStream = token.info?.stream?.id ? String(token.info.stream.id) : null
   if (token.info) token.info.stream = null
   clearInterval(uptimeTimer)
   // Relecture des infos arrêtée aussi : 30 s plus tard, elle remettait la
@@ -6586,6 +6627,9 @@ function liveEnded(token) {
   player.stop()
   // Extension : plus de minutes regardées ni de relectures pour ce direct.
   chat.stopConnect()
+  // Coupure du streamer, ou direct relancé : il repart tout seul (sauf si
+  // l'on est passé à autre chose entre-temps).
+  waitForLive(token)
   paintClipButton()
   $('#watch-sub').innerHTML = `<span class="pill sm">${esc(t('offline'))}</span>`
 }

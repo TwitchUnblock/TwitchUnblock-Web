@@ -218,13 +218,16 @@ export function resolveEmote(name, userId, channelId) {
 export function twitchEmote(id, name) {
   const existing = twitchSeen.get(name)
   // Revue : remise en dernière place (la plus ancienne part la première).
-  if (existing) { twitchSeen.delete(name); twitchSeen.set(name, existing); return existing }
+  // Même nom, autre emote (« :) » a plusieurs images selon le compte) : la
+  // sienne, pas la première vue.
+  if (existing && String(existing.id) === String(id)) { twitchSeen.delete(name); twitchSeen.set(name, existing); return existing }
   const emote = {
     id,
     name,
     url: `https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/2.0`,
     source: 'twitch',
   }
+  twitchSeen.delete(name)
   twitchSeen.set(name, emote)
   if (twitchSeen.size > TWITCH_SEEN_MAX) twitchSeen.delete(twitchSeen.keys().next().value)
   return emote

@@ -58,16 +58,22 @@ self.addEventListener('fetch', (e) => {
     // le secours). Le réseau continue en fond et met la copie à jour.
     if (req.mode === 'navigate') {
       const first = await Promise.race([fromNetwork.catch(() => FAILED), new Promise((r) => setTimeout(() => r(SLOW), 3500))])
-      if (first !== SLOW && first !== FAILED) return first
+      // Panne de l'hébergeur (5xx) : la copie gardée, s'il y en a une.
+      const broken = first !== SLOW && first !== FAILED && first.status >= 500
+      if (first !== SLOW && first !== FAILED && !broken) return first
       const hit = await fromCache()
       if (hit) {
         if (first === SLOW) e.waitUntil(fromNetwork.catch(() => {}))
         return hit
       }
+      if (broken) return first
       if (first === FAILED) return Response.error()
       try { return await fromNetwork } catch { return Response.error() }
     }
-    try { return await fromNetwork } catch { return (await fromCache()) ?? Response.error() }
+    try {
+      const res = await fromNetwork
+      return res.status >= 500 ? (await fromCache()) ?? res : res
+    } catch { return (await fromCache()) ?? Response.error() }
   })())
 })
 const SLOW = Symbol('lent')

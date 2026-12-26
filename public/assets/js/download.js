@@ -289,7 +289,7 @@ async function start() {
 
   job = {
     name, nameTo, from, to, plan, segs, writer,
-    total: segs.length + (plan.map ? 1 : 0), done: 0, next: 0, mapDone: false,
+    total: segs.length, done: 0, next: 0, map: null,
     tries: { ok: 0, fails: 0, off: !setup.restore }, fetchedOk: 0,
     bytes: 0, restored: 0, muted: 0, skipped: 0, skippedCount: 0, partial: false,
     state: 'running',
@@ -307,11 +307,6 @@ async function run() {
   renderProgress(true)
   let failure = null
   try {
-    if (j.plan.map && !j.mapDone) {
-      await j.writer.write(await fetchPart(j.plan.map, controller.signal))
-      j.mapDone = true
-      j.done++
-    }
     await fetchAll(j, controller.signal)
     // Rien de la VOD n'existe plus sur le CDN : pas de fichier vide.
     if (j.skippedCount === j.segs.length) throw new Error('segments absents')
@@ -421,6 +416,13 @@ async function fetchAll(j, signal) {
         ready.delete(j.next)
         // Segment sauté : rien à écrire.
         if (part) {
+          // En-tête vidéo (fMP4) : celui de ce segment, au début et à chaque
+          // changement. Seul le dernier de la playlist était gardé.
+          const map = segs[j.next].map
+          if (map && map !== j.map) {
+            await writer.write(await fetchPart(map, signal))
+            j.map = map
+          }
           await writer.write(part)
           j.bytes += part.size
         }
@@ -647,6 +649,7 @@ function parsePlan(text, playlistUrl) {
     // refusé) : pris tel quel, il n'était remplacé que par du silence.
     const muted = /-(un)?muted\.(ts|mp4)/.test(url) && !/-unmuted\.mp4/.test(url)
     segments.push({
+      map,
       // « -unmuted.ts » n'existe pas sur le CDN : la version muette sert de repli.
       url: muted ? url.replace(/-(un)?muted\.(ts|mp4)/, '-muted.$2') : url,
       original: muted ? url.replace(/-(un)?muted\.(ts|mp4)/, '.$2') : null,

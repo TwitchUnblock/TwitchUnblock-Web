@@ -22,6 +22,15 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
+// Le site prévoit des contrôles dans 2 min quand ni le relais ni le Worker ne
+// répondent : ils ne retiennent pas le programme une fois les essais finis.
+const realSetTimeout = globalThis.setTimeout
+globalThis.setTimeout = (fn, ms, ...rest) => {
+  const timer = realSetTimeout(fn, ms, ...rest)
+  if (ms >= 30_000) timer.unref?.()
+  return timer
+}
+
 const ROOT = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, ROOT), 'utf8').replace(/\r\n/g, '\n')
 

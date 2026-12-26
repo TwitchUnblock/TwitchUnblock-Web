@@ -42,7 +42,10 @@ export function homeScreen() {
   bindCards(root)
   const track = (id) => page.querySelector(`#${id} .track`)
   const block = (id) => page.querySelector(`#${id}`)
+  const hasCards = (id) => Boolean(track(id).querySelector('.card'))
   let loadedAt = 0
+  // Langue du top changée : la rangée d'avant n'a plus lieu d'être.
+  let stale = false
   let top = null
   let cats = null
   let more = false
@@ -72,7 +75,7 @@ export function homeScreen() {
   // Génération de la relecture (comme search.js) : la réponse la plus lente
   // gagnait — après une déconnexion, les suivis de l'ancien compte revenaient.
   let followedGen = 0
-  async function loadFollowed() {
+  async function loadFollowed({ keep = false } = {}) {
     const gen = ++followedGen
     const local = store.prefs.localFollows ?? []
     const lists = await Promise.all([
@@ -87,6 +90,8 @@ export function homeScreen() {
       if (s?.login && !seen.has(s.login)) { seen.add(s.login); streams.push(s) }
     }
     const failed = lists.some((l) => l === null)
+    // Relecture ratée au retour sur l'accueil : les directs déjà là restent.
+    if (failed && keep && !streams.length && hasCards('row-followed')) return
     streams.sort((a, b) => b.viewers - a.viewers)
     keepFocus(() => {
       track('row-followed').innerHTML = streams.length ? streams.map(streamCard).join('')
@@ -106,30 +111,33 @@ export function homeScreen() {
     })
   }
 
-  async function loadTop() {
+  async function loadTop({ keep = false } = {}) {
     try {
       const pg = await api.getTopStreams(topLangCode())
       top = { cursor: pg.cursor, seen: new Set(pg.items.map((s) => s.login)) }
       keepFocus(() => { track('row-top').innerHTML = pg.items.length ? pg.items.map(streamCard).join('') : emptyHtml(t('no_live')) })
     } catch {
-      track('row-top').innerHTML = errorHtml()
+      if (!keep || !hasCards('row-top')) track('row-top').innerHTML = errorHtml()
     }
   }
 
-  async function loadCats() {
+  async function loadCats({ keep = false } = {}) {
     try {
       const pg = await api.getTopCategories()
       cats = { cursor: pg.cursor }
       keepFocus(() => { track('row-cats').innerHTML = pg.items.map(categoryCard).join('') })
     } catch {
-      track('row-cats').innerHTML = errorHtml()
+      if (!keep || !hasCards('row-cats')) track('row-cats').innerHTML = errorHtml()
     }
   }
 
-  function loadAll() {
+  /** `keep` : relecture (retour sur l'accueil) ; une panne garde l'affiché. */
+  function loadAll({ keep = false } = {}) {
     loadedAt = Date.now()
     loadResume()
-    return Promise.all([loadFollowed(), loadTop(), loadCats()])
+    const keepTop = keep && !stale
+    stale = false
+    return Promise.all([loadFollowed({ keep }), loadTop({ keep: keepTop }), loadCats({ keep })])
   }
 
   /** Bout d'une rangée atteint : la page suivante, ajoutée à la suite. */
@@ -171,7 +179,7 @@ export function homeScreen() {
     el: root,
     initial: () => page.querySelector('.card') ?? null,
     onShow() {
-      if (Date.now() - loadedAt > STALE_MS) loadAll()
+      if (Date.now() - loadedAt > STALE_MS) loadAll({ keep: true })
       else loadResume()
     },
     /** Retour sur l'accueil : tout en haut. */
@@ -182,6 +190,6 @@ export function homeScreen() {
     /** Compte connecté ou déconnecté, suivis changés : la rangée relue. */
     refreshFollowed: () => loadFollowed(),
     /** Langue du top changée : tout est relu au prochain affichage. */
-    markStale() { loadedAt = 0 },
+    markStale() { loadedAt = 0; stale = true },
   }
 }

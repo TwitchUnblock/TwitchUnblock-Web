@@ -297,6 +297,11 @@ async function tokenIdentity(request) {
  *  ping du site le met dans son corps : sans en-tête Authorization, la
  *  requête reste « simple » et le navigateur n'envoie pas de préflight
  *  OPTIONS, qui compte aussi dans le quota du jour. */
+class TwitchDownError extends Error {
+    constructor() { super('id.twitch.tv ne répond pas'); this.name = 'TwitchDownError'; }
+}
+const twitchDown = () => jsonError('Twitch ne répond pas, réessaie dans un instant', 503);
+
 async function tokenIdentityOf(auth) {
     const token = String(auth || '').replace(/^(Bearer|OAuth)\s+/i, '').trim();
     if (!token || token.length > 200) return null;
@@ -304,7 +309,10 @@ async function tokenIdentityOf(auth) {
     const key = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
     const hit = tokenCache.get(key);
     if (hit && hit.until > Date.now()) return hit;
-    const res = await fetch('https://id.twitch.tv/oauth2/validate', { headers: { Authorization: `OAuth ${token}` } });
+    const res = await fetch('https://id.twitch.tv/oauth2/validate', { headers: { Authorization: `OAuth ${token}` }, signal: AbortSignal.timeout(10000) })
+        .catch(() => null);
+    // Panne de Twitch : elle ne dit rien du jeton (il passait pour expiré).
+    if (!res || res.status >= 500 || res.status === 429) throw new TwitchDownError();
     if (!res.ok) { tokenCache.delete(key); return null; }
     const v = await res.json();
     const userId = v && v.user_id ? String(v.user_id) : null;
@@ -319,7 +327,8 @@ async function tokenIdentityOf(auth) {
 
 async function authorizeSync(request, userId) {
     if (!/^\d{1,20}$/.test(userId)) return jsonError("User ID invalide", 400);
-    const owner = await tokenUserId(request);
+    let owner;
+    try { owner = await tokenUserId(request); } catch (e) { return twitchDown(); }
     if (!owner) return jsonError("Jeton Twitch manquant ou expiré", 401);
     if (owner !== userId) return jsonError("Ce jeton n'appartient pas à cet utilisateur", 403);
     return null;
@@ -371,67 +380,76 @@ async function handleSyncPost(request, env) {
     //   • champ absent de l'envoi : on garde celui du serveur.
     const key = `user_${userId}`;
     const incoming = body.data || {};
-    const current = (await store(env).get(key, { type: 'json' })) || {};
-    const progress = { ...(current.progress || {}) };
-    // Effacements demandés par un geste explicite (« Retirer de la liste »
-    // des apps, × de « Reprendre » sur le site) : la position de la VOD est
-    // oubliée et sa génération monte. Avant, la plus avancée revenait
-    // toujours (WEB-2) : un autre appareil la renvoyait au premier échange.
-    // `from` : la position effacée (la plus haute), pour les anciennes
-    // versions des apps, qui ne connaissent pas les générations.
-    const resets = { ...(current.resets || {}) };
-    const resetNow = new Set();
-    const asked = Array.isArray(incoming.reset) ? incoming.reset.slice(0, SYNC_MAX_RESETS_PER_POST) : [];
-    for (const raw of asked) {
-        const id = String(raw);
-        if (!/^\d{1,12}$/.test(id) || resetNow.has(id)) continue;
-        resetNow.add(id);
-        const prev = resets[id];
-        resets[id] = { g: (Number(prev?.g) || 0) + 1, from: Math.max(Number(progress[id]) || 0, Number(prev?.from) || 0) };
-        delete progress[id];
-    }
-    // Client qui connaît les générations (`gens`, même vide) : une position
-    // d'une génération dépassée date d'avant l'effacement, elle est ignorée.
-    // Ancienne version (sans `gens`) : seule passe une position plus loin
-    // que celle effacée. La VOD effacée par cet envoi même repart de zéro.
-    const known = incoming.gens && typeof incoming.gens === 'object' && !Array.isArray(incoming.gens) ? incoming.gens : null;
-    for (const [id, t] of Object.entries(incoming.progress || {})) {
-        const v = Number(t);
-        // Identifiant de VOD de Twitch (une dizaine de chiffres) : un id
-        // fantaisiste restait pour toujours (« le plus récent » par BigInt).
-        if (!/^\d{1,12}$/.test(id) || !Number.isFinite(v)) continue;
-        const r = resets[id];
-        if (r && !resetNow.has(id) && (known ? (Number(known[id]) || 0) < r.g : v <= r.from)) continue;
-        if (v > (Number(progress[id]) || 0)) progress[id] = Math.round(v);
-    }
-    // Progression bornée aux VODs les plus récentes (les identifiants Twitch
-    // croissent avec le temps) : la fusion « garder le plus avancé » ne
-    // retirait jamais rien, l'objet grossissait sans fin.
-    const newest = (map) => {
-        const list = Object.keys(map);
-        if (list.length <= SYNC_MAX_PROGRESS) return;
-        list.sort((a, b) => (BigInt(b) > BigInt(a) ? 1 : -1));
-        for (const id of list.slice(SYNC_MAX_PROGRESS)) delete map[id];
-    };
-    newest(progress);
-    // Les effacements de même : ceux des VODs les plus récentes.
-    newest(resets);
-    const next = {
-        history: Array.isArray(incoming.history) ? incoming.history.slice(0, 50).map(cleanHistoryItem).filter(Boolean) : (current.history || []),
-        progress
-    };
-    if (Object.keys(resets).length) next.resets = resets;
+    // Deux appareils envoient en même temps : écrite seulement si rien n'a
+    // changé depuis la lecture, sinon relue et refusionnée (comme les réglages).
+    for (let attempt = 0; attempt < 5; attempt++) {
+        const read = await store(env).getWithMetadata(key);
+        let current = {};
+        try { current = JSON.parse(read.value || 'null') || {}; } catch (e) { /* illisible : refaite */ }
+        const progress = { ...(current.progress || {}) };
+        // Effacements demandés par un geste explicite (« Retirer de la liste »
+        // des apps, × de « Reprendre » sur le site) : la position de la VOD est
+        // oubliée et sa génération monte. Avant, la plus avancée revenait
+        // toujours (WEB-2) : un autre appareil la renvoyait au premier échange.
+        // `from` : la position effacée (la plus haute), pour les anciennes
+        // versions des apps, qui ne connaissent pas les générations.
+        const resets = { ...(current.resets || {}) };
+        const resetNow = new Set();
+        const asked = Array.isArray(incoming.reset) ? incoming.reset.slice(0, SYNC_MAX_RESETS_PER_POST) : [];
+        for (const raw of asked) {
+            const id = String(raw);
+            if (!/^\d{1,12}$/.test(id) || resetNow.has(id)) continue;
+            resetNow.add(id);
+            const prev = resets[id];
+            resets[id] = { g: (Number(prev?.g) || 0) + 1, from: Math.max(Number(progress[id]) || 0, Number(prev?.from) || 0) };
+            delete progress[id];
+        }
+        // Client qui connaît les générations (`gens`, même vide) : une position
+        // d'une génération dépassée date d'avant l'effacement, elle est ignorée.
+        // Ancienne version (sans `gens`) : seule passe une position plus loin
+        // que celle effacée. La VOD effacée par cet envoi même repart de zéro.
+        const known = incoming.gens && typeof incoming.gens === 'object' && !Array.isArray(incoming.gens) ? incoming.gens : null;
+        for (const [id, t] of Object.entries(incoming.progress || {})) {
+            const v = Number(t);
+            // Identifiant de VOD de Twitch (une dizaine de chiffres) : un id
+            // fantaisiste restait pour toujours (« le plus récent » par BigInt).
+            if (!/^\d{1,12}$/.test(id) || !Number.isFinite(v)) continue;
+            const r = resets[id];
+            if (r && !resetNow.has(id) && (known ? (Number(known[id]) || 0) < r.g : v <= r.from)) continue;
+            if (v > (Number(progress[id]) || 0)) progress[id] = Math.round(v);
+        }
+        // Progression bornée aux VODs les plus récentes (les identifiants Twitch
+        // croissent avec le temps) : la fusion « garder le plus avancé » ne
+        // retirait jamais rien, l'objet grossissait sans fin.
+        const newest = (map) => {
+            const list = Object.keys(map);
+            if (list.length <= SYNC_MAX_PROGRESS) return;
+            list.sort((a, b) => (BigInt(b) > BigInt(a) ? 1 : -1));
+            for (const id of list.slice(SYNC_MAX_PROGRESS)) delete map[id];
+        };
+        newest(progress);
+        // Les effacements de même : ceux des VODs les plus récentes.
+        newest(resets);
+        const next = {
+            history: Array.isArray(incoming.history) ? incoming.history.slice(0, 50).map(cleanHistoryItem).filter(Boolean) : (current.history || []),
+            progress
+        };
+        if (Object.keys(resets).length) next.resets = resets;
 
-    // Rien de neuf : pas d'écriture (quota D1 gratuit : 100 000 lignes par jour).
-    // Les générations repartent toujours : le client y lit celle de la VOD
-    // qu'il vient d'effacer.
-    const was = { history: current.history || [], progress: current.progress || {} };
-    if (current.resets && Object.keys(current.resets).length) was.resets = current.resets;
-    const after = JSON.stringify(next);
-    if (JSON.stringify(was) === after) return jsonResponse({ success: true, unchanged: true, gens: syncGens(resets) });
+        // Rien de neuf : pas d'écriture (quota D1 gratuit : 100 000 lignes par jour).
+        // Les générations repartent toujours : le client y lit celle de la VOD
+        // qu'il vient d'effacer.
+        const was = { history: current.history || [], progress: current.progress || {} };
+        if (current.resets && Object.keys(current.resets).length) was.resets = current.resets;
+        const after = JSON.stringify(next);
+        if (JSON.stringify(was) === after) return jsonResponse({ success: true, unchanged: true, gens: syncGens(resets) });
 
-    await store(env).put(key, after);
-    return jsonResponse({ success: true, gens: syncGens(resets) });
+        const done = () => jsonResponse({ success: true, gens: syncGens(resets) });
+        // Premier envoi du compte : rien à comparer.
+        if (read.value == null) { await store(env).put(key, after); return done(); }
+        if (await store(env).putIf(key, after, {}, read)) return done();
+    }
+    return jsonError("Sauvegarde changée pendant l'envoi, réessaie", 409);
 }
 
 const SYNC_MAX_BYTES = 256 * 1024;
@@ -2337,8 +2355,15 @@ async function handlePing(request, env) {
     // Le site met le jeton dans le corps (`auth`, voir tokenIdentityOf) ; les
     // apps, dans l'en-tête.
     const bodyAuth = typeof body.auth === 'string' ? body.auth.slice(0, 220) : '';
-    const who = request.headers.get('Authorization') ? await tokenIdentity(request)
-        : bodyAuth ? await tokenIdentityOf(bodyAuth) : null;
+    let who = null;
+    try {
+        who = request.headers.get('Authorization') ? await tokenIdentity(request)
+            : bodyAuth ? await tokenIdentityOf(bodyAuth) : null;
+    } catch (e) {
+        // Compte inconnu pour l'instant : ni compté comme un anonyme de plus,
+        // ni annoncé oublié alors que sa ligne resterait.
+        return twitchDown();
+    }
     const anonKey = USAGE_PREFIX + id;
     const key = who ? USAGE_ACCOUNT_PREFIX + who.userId : anonKey;
 
@@ -2760,7 +2785,7 @@ async function handleStats(env) {
         const snap = parseMeta(snapRow[0]?.meta) || {};
         // Avant le premier passage de la tâche planifiée : comptés ici.
         const channels = Number.isFinite(snap.n) ? [{ n: snap.n, live: snap.live }]
-            : await rows(`SELECT COUNT(*) AS n, SUM(stream IS NOT NULL AND stream != '?') AS live FROM push_live`);
+            : await rows(`SELECT COUNT(*) AS n, SUM(stream IS NOT NULL AND stream != '?' AND stream NOT LIKE '-%') AS live FROM push_live`);
         const follows = Number.isFinite(snap.f) ? [{ n: snap.f }] : await rows(`SELECT COUNT(*) AS n FROM push_follow`);
         const side = (r) => (r.kind === 'ntfy' ? 'ntfy' : 'web');
         const kinds = Object.fromEntries(subs.map((r) => [side(r), r]));
@@ -2963,7 +2988,8 @@ let ADMIN_CLIENT_IDS = ['uyvqdqrz614y5wx5l4kev6c4ln7u9a', '1e68ku2ehgzy5cy0di3xv
 const adminToken = (who) => Boolean(who && ADMIN_IDS.includes(who.userId) && ADMIN_CLIENT_IDS.includes(who.clientId));
 
 async function requireAdmin(request) {
-    const who = await tokenIdentity(request);
+    let who;
+    try { who = await tokenIdentity(request); } catch (e) { return { denied: twitchDown() }; }
     if (!who) return { denied: jsonError('Jeton Twitch manquant ou expiré', 401) };
     if (!adminToken(who)) return { denied: jsonError('Réservé au propriétaire', 403) };
     return { who };
@@ -2972,7 +2998,8 @@ async function requireAdmin(request) {
 // GET /api/admin/me — suis-je administrateur ? (adminConfigured : faux sur
 // une instance sans ADMIN_TWITCH_IDS, /stats le signale.)
 async function handleAdminMe(request) {
-    const who = await tokenIdentity(request);
+    let who;
+    try { who = await tokenIdentity(request); } catch (e) { return twitchDown(); }
     return jsonResponse({ login: who?.login ?? null, admin: adminToken(who), adminConfigured: ADMIN_IDS.length > 0 });
 }
 
@@ -4175,7 +4202,8 @@ async function handleFeedbackMine(request, env) {
     // Lu à la connexion et à l'ouverture de « Mes signalements » (pas plus
     // d'une fois par 10 min sans geste) : 30 par heure et par adresse.
     if (overLimit(mineHits, clientKey(request), 30)) return jsonError('Trop de requêtes', 429);
-    const who = await tokenIdentity(request).catch(() => null);
+    let who;
+    try { who = await tokenIdentity(request); } catch (e) { return twitchDown(); }
     if (!who) return jsonError('Jeton Twitch manquant ou expiré', 401);
     const since = await feedbackLinkStart(env);
     // Deux requêtes, chacune par son index (FEEDBACK_ACCOUNT_INDEXES) : un OR
@@ -7518,6 +7546,8 @@ const PUSH_CHECK_WINDOW = PUSH_GQL_PER_RUN * 100;
 // Curseur de la lecture de push_live (dernière chaîne lue), et ce que les
 // vérifications en tirent pour /stats (chaînes, en live, abonnements).
 const PUSH_CURSOR_KEY = 'push_live_cursor';
+// Notification web refusée par une panne : retentée pendant ce temps.
+const PUSH_RETRY_MS = 5 * 60 * 1000;
 // Ménage des notifications toutes les 180 vérifications (6 heures).
 const PUSH_TIDY_EVERY = 180;
 
@@ -7552,20 +7582,27 @@ async function pushCheckLives(env, now, counts = {}) {
     const started = [];
     for (let k = 0; k < logins.length; k += 100) {
         const slice = logins.slice(k, k + 100);
-        let users = [];
+        let users = [], partial = false;
         try {
             const data = await twitchGQL(`query($logins: [String!]) { users(logins: $logins) {
                 login displayName profileImageURL(width: 70) stream { id title game { displayName } } } }`, { logins: slice });
             users = data?.data?.users || [];
+            partial = Boolean(data?.errors?.length);
         } catch (e) { continue; }
         for (const u of users) {
             if (!u?.login) continue;
             const login = u.login.toLowerCase();
-            const stream = u.stream?.id ? String(u.stream.id) : null;
             const before = known.get(login);
-            if (stream === before) continue;
+            // Réponse partielle (`errors`) : un direct absent n'est pas une fin.
+            if (partial && !u.stream?.id) continue;
+            // Fin de direct : son identifiant reste noté (« -<id> »). Revenu
+            // tel quel (raté de Twitch, courte coupure), il n'est pas annoncé
+            // une deuxième fois.
+            const last = before && before !== '?' ? String(before).replace(/^-/, '') : null;
+            const stream = u.stream?.id ? String(u.stream.id) : last ? `-${last}` : null;
+            if (stream === (before ?? null)) continue;
             changes.push([login, stream]);
-            if (stream && before !== '?') {
+            if (u.stream?.id && before !== '?' && stream !== last) {
                 // stream : le live (un même live n'est mis en file qu'une fois).
                 started.push({ login, name: u.displayName || login, title: u.stream.title || '',
                                game: u.stream.game?.displayName || '', icon: u.profileImageURL || '', stream });
@@ -7577,7 +7614,7 @@ async function pushCheckLives(env, now, counts = {}) {
     // tout lu (au plus W chaînes), ou somme des fenêtres d'un tour entier.
     const after = new Map(known);
     for (const [login, stream] of changes) after.set(login, stream);
-    const liveIn = (list) => list.reduce((n, r) => n + (after.get(r.login) && after.get(r.login) !== '?' ? 1 : 0), 0);
+    const liveIn = (list) => list.reduce((n, r) => n + (/^\d/.test(after.get(r.login) || '') ? 1 : 0), 0);
     const snap = { ...state };
     let next = rows.length ? rows[rows.length - 1].login : '';
     if (rows.length < W) {
@@ -7656,7 +7693,7 @@ async function pushSend(env, room, counts = {}) {
     // filtrant sur la voie de l'abonné, chaque lecture parcourait la file
     // jusqu'à trouver ses lignes (toute la file quand l'autre voie s'y
     // entassait). Même ordre qu'avant : la plus ancienne d'abord.
-    const pick = (kind, n) => db.prepare(`SELECT q.id, q.body, s.id AS sid, s.kind, s.endpoint, s.p256dh, s.auth, s.lang, s.created
+    const pick = (kind, n) => db.prepare(`SELECT q.id, q.body, s.id AS sid, s.kind, s.endpoint, s.p256dh, s.auth, s.lang, s.created, q.at
         FROM push_queue q JOIN push_subs s ON s.id = q.sub WHERE q.kind = ?2
         ORDER BY q.at, q.id LIMIT ?1`).bind(n, kind);
     const lanes = await db.batch([pick('web', room), ...(ntfyOn ? [pick('ntfy', PUSH_NTFY_PER_RUN)] : [])]);
@@ -7734,7 +7771,11 @@ async function pushSend(env, room, counts = {}) {
         pushCount(counts, 'web', { status });
         // Abonnement expiré ou retiré par le navigateur : oublié.
         if (status === 404 || status === 410) gone.push(q.sid);
-        if (status !== 429) done.push(q.id);
+        // Service du navigateur en panne (5xx, pas de réponse) : retenté aux
+        // passages suivants, 5 min au plus — au-delà, il prendrait la place
+        // des autres dans chaque passage.
+        const down = (status === 0 || status >= 500) && Date.now() - (Number(q.at) || 0) < PUSH_RETRY_MS;
+        if (status !== 429 && !down) done.push(q.id);
     })]);
     const cleanup = [db.prepare('DELETE FROM push_queue WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(done))];
     if (gone.length) {

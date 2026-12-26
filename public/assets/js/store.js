@@ -21,6 +21,10 @@ function write(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* quota, mode privé */ }
 }
 
+/** Entrées d'historique gardées : comme le Worker et les apps (le site n'en
+ *  gardait que 30, et raccourcissait la sauvegarde des autres appareils). */
+export const HISTORY_MAX = 50
+
 // Temps regardé (store.watchScores) : demi-vie du score, nombre de chaînes gardées.
 const WATCH_HALF_LIFE = 30 * 86_400_000
 const WATCH_MAX = 300
@@ -258,7 +262,7 @@ export const store = {
     // `addedAt` : l'app iOS l'exige pour relire l'historique ; sans lui, un
     // seul élément venu du site faisait échouer toute la synchronisation.
     this.history.unshift({ term: String(term), type, display: display || String(term), ...extra, addedAt: Date.now() })
-    if (this.history.length > 30) this.history.length = 30
+    if (this.history.length > HISTORY_MAX) this.history.length = HISTORY_MAX
     this.saveHistory()
   },
 

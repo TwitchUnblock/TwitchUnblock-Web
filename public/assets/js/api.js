@@ -556,11 +556,12 @@ export async function gql(query, variables = {}) {
 
 /** Réponse entière : Twitch signale ses erreurs en HTTP 200, dans `errors`,
  *  avec des champs nuls dans `data` — à distinguer d'un vrai « rien ». */
-export async function gqlRaw(query, variables = {}) {
+export async function gqlRaw(query, variables = {}, { signal } = {}) {
   return json('https://gql.twitch.tv/gql', {
     method: 'POST',
     headers: { 'Client-ID': GQL_CLIENT_ID, 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, variables }),
+    ...(signal ? { signal } : {}),
   })
 }
 
@@ -638,10 +639,12 @@ export async function getChannelInfo(login) {
 }
 
 /** En direct ou pas, en une petite requête (chat d'une chaîne hors ligne
- *  qui attend son live) : son nom affiché si elle est en direct, sinon null. */
-export async function liveName(login) {
+ *  qui attend son live) : son nom affiché et l'identifiant du direct si elle
+ *  est en direct, sinon null. */
+export async function liveNow(login) {
   const data = await gql(`query($l: String!) { user(login: $l) { displayName stream { id } } }`, { l: login })
-  return data?.user?.stream?.id ? (data.user.displayName || login) : null
+  const id = data?.user?.stream?.id
+  return id ? { id: String(id), name: data.user.displayName || login } : null
 }
 
 /** Résolution, cadence et codec de ce que la chaîne envoie à Twitch (pas
@@ -1784,10 +1787,27 @@ export async function getChannelVips(login) {
 }
 
 export async function getFollowedStreams(userId) {
-  const data = await helix(`streams/followed?user_id=${encodeURIComponent(userId)}&first=40`)
-  const streams = (data?.data ?? []).map(streamFromHelix)
-  // Helix ne donne pas les photos de profil : complétées en une requête.
-  const avatars = await getAvatars(streams.map((s) => s.login))
+  // Toutes les pages (100 par page, 10 au plus) : seuls 40 directs
+  // s'affichaient. Une page suivante en échec : celles déjà reçues restent.
+  const streams = []
+  const seen = new Set()
+  let after = null
+  for (let page = 0; page < 10; page++) {
+    let data
+    try {
+      data = await helix(`streams/followed?user_id=${encodeURIComponent(userId)}&first=100${after ? `&after=${encodeURIComponent(after)}` : ''}`)
+    } catch (e) {
+      if (!page) throw e
+      break
+    }
+    for (const s of (data?.data ?? []).map(streamFromHelix)) if (!seen.has(s.login)) { seen.add(s.login); streams.push(s) }
+    after = data?.pagination?.cursor || null
+    if (!after) break
+  }
+  // Helix ne donne pas les photos de profil : complétées, 100 par requête.
+  const logins = streams.map((s) => s.login)
+  const avatars = {}
+  await Promise.all(Array.from({ length: Math.ceil(logins.length / 100) }, async (_, i) => Object.assign(avatars, await getAvatars(logins.slice(i * 100, i * 100 + 100)))))
   for (const s of streams) s.avatar = avatars[s.login] ?? ''
   return streams
 }
