@@ -8,9 +8,6 @@
   "actionTitle": {
     "message": "TwitchUnblock Connect"
   },
-  "subtitle": {
-    "message": "Ваша сессия Twitch в TwitchUnblock"
-  },
   "stateTitle": {
     "message": "Состояние"
   },

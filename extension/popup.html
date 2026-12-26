@@ -54,7 +54,6 @@
     h1 { font-size: 15px; font-weight: 700; margin: 0; text-wrap: balance; }
     h2 { font-size: 13px; font-weight: 700; margin: 0 0 10px; }
     p { text-wrap: pretty; }
-    .sub { color: var(--muted); font-size: 12px; margin: 0; }
     .card { border-radius: 14px; padding: 12px; margin-bottom: 8px; background: var(--card); box-shadow: var(--edge); }
     .card.warn { box-shadow: 0 0 0 1px var(--warn); }
     .row { display: flex; align-items: flex-start; gap: 8px; }
@@ -157,7 +156,7 @@
     details.card { padding: 0; }
     summary { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font-weight: 700; list-style: none; cursor: pointer; }
     summary::-webkit-details-marker { display: none; }
-    summary::after { content: ""; width: 7px; height: 7px; margin-right: 4px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate 200ms var(--ease); }
+    summary::after { content: ""; width: 7px; height: 7px; margin-inline-end: 4px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate 200ms var(--ease); }
     .fold { padding: 0 14px 14px; }
     .fold > :first-child { margin-top: 0; }
     .fold > :last-child { margin-bottom: 0; }
@@ -191,20 +190,26 @@
     @starting-style { .result:not(:empty) { opacity: 0; translate: 0 4px; } }
     @media (prefers-reduced-motion: reduce) { #diag > i { animation-duration: 2s; } }
     pre.result { font: inherit; font-size: 12px; text-align: center; }
-    .language { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; padding: 8px 8px 8px 12px; border-radius: 14px; background: var(--field); }
-    .language select { font: inherit; color: inherit; background: var(--raised); border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
-    /* liste dessinée par nous là où le navigateur le permet, sinon la sienne */
-    @supports (appearance: base-select) {
-      .language select, .language select::picker(select) { appearance: base-select; }
-      .language select { min-height: 0; gap: 8px; }
-      .language select::picker(select) { background: var(--raised); border: 0; border-radius: 16px; padding: 4px; margin-block: 6px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
-        opacity: 0; scale: 0.99; transform-origin: top right; transition: opacity 150ms var(--ease), scale 150ms var(--ease), display 150ms allow-discrete, overlay 150ms allow-discrete; }
-      .language select:open::picker(select) { opacity: 1; scale: 1; transition-duration: 250ms; }
-      @starting-style { .language select:open::picker(select) { opacity: 0; scale: 0.97; } }
-      .language option { min-height: 0; padding: 7px 10px; border-radius: 12px; cursor: pointer; }
-      .language option:hover, .language option:checked { background: rgb(255 255 255 / 0.08); }
-      @media (prefers-reduced-motion: reduce) { .language select::picker(select) { transition: none; scale: 1; } }
-    }
+    .language { margin-top: 6px; border-radius: 14px; background: var(--field); }
+    .language summary { gap: 8px; padding: 10px 12px; }
+    .language summary span { margin-inline-start: auto; color: var(--muted); font-weight: 400; }
+    .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 0 8px 8px; }
+    .langs label { position: relative; padding: 7px 10px; border-radius: 10px; text-align: center; cursor: pointer; transition: background-color 150ms var(--ease); }
+    .langs label:hover { background: rgb(255 255 255 / 0.06); }
+    .langs label:has(:checked) { background: var(--accent); color: #fff; }
+    .langs label:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .langs input { position: absolute; opacity: 0; pointer-events: none; }
+    /* le point d'état bat comme un direct */
+    .dot { position: relative; }
+    .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: live 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    @keyframes live { from { opacity: 0.6; scale: 1; } 70%, to { opacity: 0; scale: 2.6; } }
+    @media (prefers-reduced-motion: reduce) { .dot::after { animation: none; opacity: 0; } }
+    /* les interrupteurs ne rejouent pas leur position à l'ouverture */
+    body:not(.ready) label.toggle input, body:not(.ready) label.toggle input::before { transition: none; }
+    /* le signe reste le temps que le bouton reprenne son texte */
+    #diag > svg path { transition: visibility 0s 200ms, stroke-dashoffset 0s 200ms; }
+    [dir="rtl"] label.toggle input:checked::before { translate: -16px 0; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after, details::details-content { transition: none !important; } }
     /* la hauteur s'anime là où le navigateur sait le faire */
     details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 200ms var(--ease), opacity 200ms var(--ease), content-visibility 200ms allow-discrete; }
     details[open]::details-content { height: auto; opacity: 1; }
@@ -216,7 +221,6 @@
     <img src="icons/icon-48.png" alt="">
     <div>
       <h1 data-i18n="extName">TwitchUnblock Connect</h1>
-      <p class="sub" data-i18n="subtitle"></p>
     </div>
   </header>
 
@@ -251,18 +255,18 @@
       <input type="checkbox" id="set-openOnSite">
       <span><b data-i18n="setOpenOnSite"></b><small data-i18n="setOpenOnSiteHelp"></small></span>
     </label>
-    <label class="language">
-      <b data-i18n="language"></b>
-      <select id="lang">
-        <option value="en" lang="en">English</option>
-        <option value="es" lang="es">Español</option>
-        <option value="fr" lang="fr">Français</option>
-        <option value="it" lang="it">Italiano</option>
-        <option value="ru" lang="ru">Русский</option>
-        <option value="ja" lang="ja">日本語</option>
-        <option value="ar" lang="ar">العربية</option>
-      </select>
-    </label>
+    <details class="language" id="lang">
+      <summary><b data-i18n="language"></b><span id="lang-name"></span></summary>
+      <div class="langs" role="radiogroup">
+          <label><input type="radio" name="lang" value="en"><span lang="en">English</span></label>
+          <label><input type="radio" name="lang" value="es"><span lang="es">Español</span></label>
+          <label><input type="radio" name="lang" value="fr"><span lang="fr">Français</span></label>
+          <label><input type="radio" name="lang" value="it"><span lang="it">Italiano</span></label>
+          <label><input type="radio" name="lang" value="ru"><span lang="ru">Русский</span></label>
+          <label><input type="radio" name="lang" value="ja"><span lang="ja">日本語</span></label>
+          <label><input type="radio" name="lang" value="ar"><span lang="ar">العربية</span></label>
+      </div>
+    </details>
   </section>
 
   <details class="card" id="proxies">

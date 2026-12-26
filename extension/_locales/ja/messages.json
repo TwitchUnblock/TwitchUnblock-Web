@@ -8,9 +8,6 @@
   "actionTitle": {
     "message": "TwitchUnblock Connect"
   },
-  "subtitle": {
-    "message": "TwitchUnblock で使う Twitch セッション"
-  },
   "stateTitle": {
     "message": "状態"
   },

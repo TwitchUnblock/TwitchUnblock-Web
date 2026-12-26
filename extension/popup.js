@@ -78,7 +78,9 @@ function setDot(el, kind) {
 function localize() {
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
-  $("lang").value = LANG;
+  const picked = document.querySelector('#lang input[value="' + LANG + '"]');
+  picked.checked = true;
+  $("lang-name").textContent = picked.nextElementSibling.textContent;
   for (const el of document.querySelectorAll("[data-i18n]")) {
     const text = t(el.dataset.i18n);
     if (text) el.textContent = text;
@@ -188,6 +190,7 @@ async function loadSettings() {
     box.addEventListener("change", () => saveSetting(k, box.checked));
   }
   updateDependents();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
 }
 
 // --- Autorisations (surtout Firefox, où l'utilisateur peut les retirer) --------
@@ -242,10 +245,6 @@ async function diagnose() {
   const outS = $("diag-session");
   const outI = $("diag-integrity");
   diagState("busy");
-  outS.className = "result";
-  outS.textContent = "";
-  outI.className = "result";
-  outI.textContent = "";
   const shown = new Promise((done) => setTimeout(done, MIN_BUSY_MS));
   let r = null;
   try {
@@ -258,6 +257,7 @@ async function diagnose() {
   if (!r || !r.session) {
     outS.className = "result err";
     outS.textContent = t("diagFailed");
+    outI.textContent = "";
     return;
   }
   const s = r.session;
@@ -621,6 +621,13 @@ async function loadProxies() {
 
 async function start() {
   await loadMessages();
+  for (const fold of document.querySelectorAll("details")) {
+    fold.addEventListener("toggle", () => {
+      if (!fold.open) return;
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => fold.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" }), 210);
+    });
+  }
   localize();
   // Ouverte dans un onglet par le site (proxy.settings) : plus large, centrée.
   try {
@@ -630,7 +637,11 @@ async function start() {
   }
   $("session-text").textContent = t("sessionChecking");
   $("diag").addEventListener("click", diagnose);
-  $("lang").addEventListener("change", (e) => pickLanguage(e.target.value));
+  // le clic et l'espace choisissent ; les flèches parcourent sans recharger
+  for (const radio of document.querySelectorAll("#lang input")) {
+    radio.parentElement.addEventListener("click", (e) => { if (e.target !== radio) pickLanguage(radio.value); });
+    radio.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") pickLanguage(radio.value); });
+  }
   $("grant").addEventListener("click", grant);
   $("proxy-add").addEventListener("click", addProxy);
   $("proxy-grant").addEventListener("click", grantProxy);

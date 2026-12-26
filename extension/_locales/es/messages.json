@@ -3,13 +3,10 @@
     "message": "TwitchUnblock Connect"
   },
   "extDescription": {
-    "message": "Conecta TwitchUnblock con Twitch: puntos, drops, recompensas y encuestas. Tu sesión se queda en tu navegador."
+    "message": "Usa tu cuenta de Twitch en TwitchUnblock: puntos, drops, recompensas y encuestas. Tu sesión se queda aquí."
   },
   "actionTitle": {
     "message": "TwitchUnblock Connect"
-  },
-  "subtitle": {
-    "message": "Tu sesión de Twitch en TwitchUnblock"
   },
   "stateTitle": {
     "message": "Estado"
@@ -29,16 +26,16 @@
     "message": "Inicia sesión en twitch.tv"
   },
   "sessionInvalid": {
-    "message": "Tu sesión caducó. Vuelve a iniciar sesión en twitch.tv."
+    "message": "Tu sesión caducó. Inicia sesión de nuevo en twitch.tv."
   },
   "sessionError": {
-    "message": "No pudimos comprobar tu sesión. Revisa tu conexión."
+    "message": "No pudimos comprobar tu sesión"
   },
   "openTwitch": {
     "message": "Abrir twitch.tv"
   },
   "integrityUntil": {
-    "message": "Verificado hasta el $DATE$",
+    "message": "Navegador verificado hasta el $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +43,7 @@
     }
   },
   "integrityNone": {
-    "message": "Sin verificar todavía"
+    "message": "Navegador sin verificar"
   },
   "permsMissing": {
     "message": "Faltan permisos."
@@ -64,13 +61,13 @@
     "message": "Conectar con TwitchUnblock"
   },
   "setSiteHelp": {
-    "message": "Puntos, drops, encuestas y 1440p con tu cuenta"
+    "message": "Puntos, drops, encuestas y 1440p"
   },
   "setClaim": {
     "message": "Reclamar automáticamente"
   },
   "setClaimHelp": {
-    "message": "Cofres extra y drops completados"
+    "message": "Cofres extra y drops"
   },
   "setSpend": {
     "message": "Predicciones, votos y recompensas"
@@ -79,22 +76,22 @@
     "message": "Te pedimos confirmar antes"
   },
   "setOpenOnSite": {
-    "message": "Abrir enlaces de Twitch aquí"
+    "message": "Abrir enlaces de Twitch en TwitchUnblock"
   },
   "setOpenOnSiteHelp": {
-    "message": "Agrega ?tu=0 a un enlace para quedarte en Twitch"
+    "message": "Agrega ?tu=0 para quedarte en Twitch"
   },
   "diagTitle": {
-    "message": "Prueba de conexión"
+    "message": "Conexión"
   },
   "diagButton": {
-    "message": "Probar conexión"
+    "message": "Probar"
   },
   "diagRunning": {
     "message": "Probando…"
   },
   "diagFailed": {
-    "message": "La extensión no respondió. Recárgala e inténtalo otra vez."
+    "message": "Sin respuesta. Recarga la extensión e inténtalo de nuevo."
   },
   "diagSessionOk": {
     "message": "Conectado como @$LOGIN$",
@@ -108,7 +105,7 @@
     "message": "Inicia sesión en twitch.tv y vuelve a probar."
   },
   "diagSessionInvalid": {
-    "message": "Tu sesión caducó. Vuelve a iniciar sesión en twitch.tv."
+    "message": "Tu sesión caducó. Inicia sesión de nuevo en twitch.tv."
   },
   "diagSessionError": {
     "message": "No pudimos comprobar tu sesión ($CODE$).",
@@ -130,7 +127,7 @@
     "message": "Seguridad"
   },
   "securityText": {
-    "message": "Tu sesión y tus tokens nunca salen de la extensión. El sitio solo puede pedir acciones de una lista fija, y apostar, votar o canjear requiere tu clic. Solo enviamos datos a Twitch. Para 1440p el sitio recibe las direcciones del video, nunca tu token de reproducción. Con tu proxy, el token y las listas pasan por él, cifrados hasta Twitch."
+    "message": "El sitio nunca recibe tu sesión ni tus tokens. Solo puede pedir acciones de una lista fija, y las predicciones, votos y recompensas requieren tu clic. Solo enviamos datos a Twitch. Para 1440p, el sitio recibe las direcciones del video, no tu token de reproducción. Con tu proxy, el token y las listas pasan por él, cifrados hasta Twitch."
   },
   "versionLabel": {
     "message": "Versión $VERSION$",
@@ -144,7 +141,7 @@
     "message": "Mis proxies"
   },
   "proxyIntro": {
-    "message": "Las transmisiones inician a través de tu proxy HTTP. El video va directo. Máximo 5. Pega usuario:contraseña@host:puerto y se llenan los campos."
+    "message": "Los streams inician por tu proxy HTTP; el video va directo. Máximo 5. Puedes pegar usuario:contraseña@host:puerto."
   },
   "proxyChromeNote": {
     "message": "En Chrome también se usa en twitch.tv."
@@ -200,10 +197,10 @@
     "message": "El proxy funciona"
   },
   "proxyUnreachable": {
-    "message": "El proxy no respondió. Revisa la dirección y el puerto."
+    "message": "Sin respuesta. Revisa la dirección y el puerto."
   },
   "proxyAuth": {
-    "message": "El proxy rechazó el usuario o la contraseña"
+    "message": "Usuario o contraseña incorrectos"
   },
   "proxyRefused": {
     "message": "Twitch rechazó este proxy ($CODE$)",
@@ -220,7 +217,7 @@
     "message": "Otra extensión o tu organización controla el proxy"
   },
   "proxyPermission": {
-    "message": "Falta el permiso de Firefox para usar un proxy"
+    "message": "Falta el permiso de Firefox"
   },
   "proxyInUse": {
     "message": "en uso"
