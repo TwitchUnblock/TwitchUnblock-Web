@@ -175,6 +175,23 @@
     label.toggle input:not(:checked) { background: rgb(255 255 255 / 0.16); }
     summary { margin: -14px; padding: 14px; }
     details[open] > summary { margin-bottom: 0; }
+    /* le bouton se resserre en rond, tourne, puis dessine le résultat */
+    #diag { position: relative; display: block; height: 36px; margin: 0 auto; padding: 0; overflow: hidden; white-space: nowrap;
+      transition: width 300ms var(--ease), background-color 200ms var(--ease), scale 120ms var(--ease); }
+    #diag:not([data-state="idle"]) { width: 36px; }
+    #diag:disabled { opacity: 1; }
+    #diag[data-state="ok"] { background: #17915f; box-shadow: none; }
+    #diag[data-state="err"] { background: #c93c46; box-shadow: none; }
+    #diag > * { position: absolute; top: 50%; left: 50%; translate: -50% -50%; transition: opacity 200ms var(--ease), filter 200ms var(--ease), scale 200ms var(--ease); }
+    #diag > i { width: 16px; height: 16px; border: 2px solid rgb(255 255 255 / 0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    #diag > svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    #diag > svg path { stroke-dasharray: 1; stroke-dashoffset: 1; visibility: hidden; }
+    #diag:not([data-state="idle"]) > span, #diag:not([data-state="busy"]) > i, #diag:not([data-state="ok"], [data-state="err"]) > svg { opacity: 0; filter: blur(2px); scale: 0.6; }
+    #diag[data-state="ok"] .yes, #diag[data-state="err"] .no { visibility: visible; stroke-dashoffset: 0; transition: stroke-dashoffset 350ms var(--ease) 150ms; }
+    @keyframes spin { to { rotate: 360deg; } }
+    .result { transition: opacity 250ms var(--ease), translate 250ms var(--ease); }
+    @starting-style { .result:not(:empty) { opacity: 0; translate: 0 4px; } }
+    @media (prefers-reduced-motion: reduce) { #diag > i { animation-duration: 2s; } }
     /* la hauteur s'anime là où le navigateur sait le faire */
     details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 200ms var(--ease), opacity 200ms var(--ease), content-visibility 200ms allow-discrete; }
     details[open]::details-content { height: auto; opacity: 1; }
@@ -236,7 +253,14 @@
 
   <details class="card">
     <summary data-i18n="diagTitle"></summary>
-    <button type="button" id="diag" data-i18n="diagButton"></button>
+    <button type="button" id="diag" data-state="idle">
+      <span data-i18n="diagButton"></span>
+      <i aria-hidden="true"></i>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="yes" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/>
+        <path class="no" pathLength="1" d="M7 7l10 10M17 7L7 17"/>
+      </svg>
+    </button>
     <pre class="result" id="diag-session"></pre>
     <pre class="result" id="diag-integrity"></pre>
   </details>

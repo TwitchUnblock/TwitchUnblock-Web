@@ -210,22 +210,37 @@ function grant() {
 
 // --- Diagnostic ------------------------------------------------------------------
 
-async function diagnose() {
+// le bouton dit où en est le diagnostic, puis reprend son texte
+const RESULT_MS = 1800;
+const MIN_BUSY_MS = 500;
+let diagTimer;
+function diagState(state) {
+  clearTimeout(diagTimer);
   const btn = $("diag");
+  btn.dataset.state = state;
+  btn.disabled = state === "busy";
+  if (state === "busy") btn.setAttribute("aria-label", t("diagRunning"));
+  else btn.removeAttribute("aria-label");
+  if (state === "ok" || state === "err") diagTimer = setTimeout(() => diagState("idle"), RESULT_MS);
+}
+
+async function diagnose() {
   const outS = $("diag-session");
   const outI = $("diag-integrity");
-  btn.disabled = true;
+  diagState("busy");
   outS.className = "result";
-  outS.textContent = t("diagRunning");
+  outS.textContent = "";
   outI.className = "result";
   outI.textContent = "";
+  const shown = new Promise((done) => setTimeout(done, MIN_BUSY_MS));
   let r = null;
   try {
     r = await ask("diagnose");
   } catch (e) {
     r = null;
   }
-  btn.disabled = false;
+  await shown;
+  diagState(r && r.session && r.session.ok && (!r.integrity || r.integrity.ok) ? "ok" : "err");
   if (!r || !r.session) {
     outS.className = "result err";
     outS.textContent = t("diagFailed");
