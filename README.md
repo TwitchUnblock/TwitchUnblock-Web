@@ -16,7 +16,7 @@
 
 <br>
 
-<img src=".github/images/home.webp" width="100%" alt="The home page: followed channels on the left, a live in the center and the trending categories below">
+<img src=".github/images/home.webp" width="100%" alt="The home page: followed Twitch and Kick channels on the left, a live in the center and recommended channels below">
 
 </div>
 
@@ -28,7 +28,7 @@
 <table>
   <tr>
     <td width="50%"><img src=".github/images/channel.webp" alt="A channel page: the live, the channel’s description and the chat"></td>
-    <td width="50%"><img src=".github/images/multi-live.webp" alt="Four lives playing side by side"></td>
+    <td width="50%"><img src=".github/images/multi-live.webp" alt="Four lives from Twitch and Kick playing side by side"></td>
   </tr>
   <tr>
     <td align="center"><b>Channel page</b>, with the real chat</td>
