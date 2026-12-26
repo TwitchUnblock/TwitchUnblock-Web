@@ -6,14 +6,15 @@
 import * as api from '../../../public/assets/js/api.js'
 import { t } from '../../../public/assets/js/i18n.js'
 import { esc, formatViewers, thumb } from '../../../public/assets/js/util.js'
-import { bindCards, emptyHtml, errorHtml, loadingHtml, screenEl, streamCard } from '../ui.js'
+import { getKickLives, isKick } from '../kick.js'
+import { bindCards, emptyHtml, errorHtml, loadingHtml, screenEl, siteBadge, streamCard } from '../ui.js'
 import { tt } from '../strings.js'
 
 export function categoryScreen(cat) {
   const root = screenEl('category')
   const page = root.querySelector('.page')
   page.innerHTML = `<header class="hero" data-block>
-      ${cat.box ? `<img class="hero-box" src="${esc(thumb(cat.box, 285, 380))}" alt="" onerror="this.remove()">` : ''}
+      ${cat.box ? `<span class="hero-pic"><img class="hero-box" src="${esc(thumb(cat.box, 285, 380))}" alt="" onerror="this.remove()">${siteBadge(cat.id)}</span>` : ''}
       <div class="hero-text"><h1>${esc(cat.name)}</h1><p class="hero-sub"></p></div>
     </header>
     <section class="block" id="cat-streams"><h2 class="block-title">${esc(tt('tv_streams'))}</h2><div class="grid"></div></section>
@@ -30,7 +31,7 @@ export function categoryScreen(cat) {
     loading = true
     if (first) grid.innerHTML = loadingHtml()
     try {
-      const pg = await api.getCategoryStreams(cat.id, first ? null : cursor)
+      const pg = isKick(cat.id) ? await getKickLives(cat.slug, first ? 1 : cursor) : await api.getCategoryStreams(cat.id, first ? null : cursor)
       cursor = pg.cursor
       const fresh = pg.items.filter((s) => !seen.has(s.login))
       for (const s of fresh) seen.add(s.login)
@@ -44,7 +45,7 @@ export function categoryScreen(cat) {
     }
   }
 
-  api.getCategoriesByIds([cat.id]).then(([c]) => {
+  if (!isKick(cat.id)) api.getCategoriesByIds([cat.id]).then(([c]) => {
     if (c?.viewers != null) page.querySelector('.hero-sub').textContent = `${formatViewers(c.viewers)} ${t('viewers')}`
   }).catch(() => {})
   moreBtn.addEventListener('click', () => load(false))

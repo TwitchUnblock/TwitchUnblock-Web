@@ -15,6 +15,7 @@ import { QUALITY_PREFS, validQualityPref } from '../../../public/assets/js/playe
 import { esc, icon, toast } from '../../../public/assets/js/util.js'
 import { logout, onAuthChange, removeAccount, savedAccounts, switchAccount, user } from '../auth.js'
 import { forgetWebSession, mismatch, onWebSessionChange, webSession } from '../websession.js'
+import { canPlayKick, sites } from '../kick.js'
 import { focusEl } from '../nav.js'
 import { actions, screenEl } from '../ui.js'
 import { tt } from '../strings.js'
@@ -30,13 +31,15 @@ export function settingsScreen() {
   const root = screenEl('settings')
   const page = root.querySelector('.page')
 
-  const choice = (key, label, options, current, sub = '') => `<section class="block setting" data-block>
-      <h2 class="block-title">${esc(label)}</h2>${sub ? `<p class="setting-sub">${esc(sub)}</p>` : ''}
-      <div class="choices" data-row>${options.map(([v, text]) => {
+  /** Un réglage : ce qu'il fait à gauche, ses boutons à droite. */
+  const setting = (text, side) => `<section class="block setting" data-block>
+      <div class="setting-text">${text}</div><div class="setting-side">${side}</div>
+    </section>`
+
+  const choice = (key, label, options, current, sub = '') => setting(`<h2 class="block-title">${esc(label)}</h2>${sub ? `<p class="setting-sub">${esc(sub)}</p>` : ''}`, `<div class="choices" data-row>${options.map(([v, text]) => {
         const on = String(v) === String(current)
         return `<button class="choice${on ? ' on' : ''}" type="button" data-set="${esc(key)}" data-v="${esc(String(v))}">${on ? icon('check', 26) : ''}<span>${esc(text)}</span></button>`
-      }).join('')}</div>
-    </section>`
+      }).join('')}</div>`)
 
   const yesNo = [['1', tt('tv_on')], ['0', tt('tv_off')]]
   const bool = (v) => (v ? '1' : '0')
@@ -51,12 +54,9 @@ export function settingsScreen() {
     // Dernière session refusée : elle était d'un autre compte que celui de
     // la TV (websession.js, comme l'app iPhone).
     const refused = !ws && mismatch ? `<p class="setting-sub setting-status">${esc(tt('tv_ws_mismatch', { w: mismatch.web, a: mismatch.account }))}</p>` : ''
-    return `<section class="block setting" data-block>
-        <h2 class="block-title">${esc(tt('tv_ws_title'))}</h2>
+    return setting(`<h2 class="block-title">${esc(tt('tv_ws_title'))}</h2>
         ${ws ? `<p class="setting-sub setting-status">${esc(ws.expired ? tt('tv_ws_expired', { u: name }) : tt('tv_ws_connected', { u: name }))}</p>` : ''}${refused}
-        <p class="setting-sub">${esc(tt('tv_ws_sub'))}</p>
-        <div class="choices" data-row>${ws ? `${ws.expired ? connect : ''}${forget}` : connect}</div>
-      </section>`
+        <p class="setting-sub">${esc(tt('tv_ws_sub'))}</p>`, `<div class="choices" data-row>${ws ? `${ws.expired ? connect : ''}${forget}` : connect}</div>`)
   }
 
   /** Comptes rangés sur la TV (auth.js) : passer à l'un d'eux (l'app
@@ -76,27 +76,24 @@ export function settingsScreen() {
     const tvLang = deviceTopLang()
     const langName = (code) => { try { return new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'language' }).of(code.replace('_', '-')) } catch { return code } }
     page.innerHTML = `<h1 class="screen-title">${esc(tt('tv_settings'))}</h1>
-      <section class="block setting" data-block>
-        <h2 class="block-title">${esc(tt('tv_account'))}</h2>
-        <p class="setting-sub">${esc(user ? tt('tv_logged_as', { u: user.name }) : tt('tv_login_sub'))}</p>
-        <div class="choices" data-row>${user
+      ${setting(`<h2 class="block-title">${esc(tt('tv_account'))}</h2>
+        <p class="setting-sub">${esc(user ? tt('tv_logged_as', { u: user.name }) : tt('tv_login_sub'))}</p>`, `<div class="choices" data-row>${user
           ? `<button class="choice" type="button" data-act="add-account">${icon('plus', 26)}<span>${esc(tt('tv_add_account'))}</span></button>
             <button class="choice" type="button" data-act="logout">${icon('logout', 26)}<span>${esc(t('logout'))}</span></button>`
           : `<button class="choice" type="button" data-act="login">${icon('twitch', 26)}<span>${esc(tt('tv_login'))}</span></button>`}</div>
-        ${savedAccountsHtml()}
-      </section>
+        ${savedAccountsHtml()}`)}
+      ${canPlayKick
+        ? choice('sites', tt('tv_sites'), [['all', tt('tv_sites_all')], ['twitch', 'Twitch'], ['kick', 'Kick']], sites())
+        : setting(`<h2 class="block-title">Kick</h2>`, `<p class="setting-sub">${esc(tt('tv_kick_old'))}</p>`)}
       ${webSessionBlock()}
       ${webSession ? choice('tvPoints', tt('tv_points'), yesNo, bool(p.tvPoints !== false), tt('tv_points_sub')) : ''}
       ${webSession ? choice('tvStreak', tt('tv_streak'), yesNo, bool(p.tvStreak !== false), tt('tv_streak_sub')) : ''}
       ${choice('lang', tt('tv_language'), [['auto', t('lang_auto')], ...LANGS.map((l) => [l.id, l.label])], p.lang || 'auto')}
-      <section class="block setting" data-block>
-        <h2 class="block-title">${esc(tt('tv_sources'))}</h2><p class="setting-sub">${esc(tt('tv_sources_sub'))}</p>
-        <div class="sources">${order.map((id, i) => `<div class="source" data-row>
+      ${setting(`<h2 class="block-title">${esc(tt('tv_sources'))}</h2><p class="setting-sub">${esc(tt('tv_sources_sub'))}</p>`, `<div class="sources">${order.map((id, i) => `<div class="source" data-row>
           <span class="rank">${i + 1}</span><span class="src-name">${esc(sourceName(id))}</span>
           <button class="choice sm" type="button" data-src-up="${esc(id)}" ${i === 0 ? 'disabled' : ''}>${icon('chevronUp', 26)}<span>${esc(t('src_up'))}</span></button>
           <button class="choice sm" type="button" data-src-down="${esc(id)}" ${i === order.length - 1 ? 'disabled' : ''}>${icon('chevronDown', 26)}<span>${esc(t('src_down'))}</span></button>
-        </div>`).join('')}</div>
-      </section>
+        </div>`).join('')}</div>`)}
       ${choice('qualityPref', t('pref_quality'), QUALITY_PREFS.map((q) => [q, QUALITY_LABEL[q]?.() ?? `${q}p`]), validQualityPref(p.qualityPref) ? p.qualityPref : 'auto')}
       ${choice('lowLatency', t('low_latency'), yesNo, bool(p.lowLatency !== false), t('low_latency_sub'))}
       ${choice('tvTopAll', tt('tv_top_lang'), [['0', tt('tv_top_lang_tv', { l: tvLang ? langName(tvLang) : '—' })], ['1', t('cat_lang_all')]], bool(p.tvTopAll))}
@@ -106,10 +103,7 @@ export function settingsScreen() {
       ${choice('chatSync', t('chat_sync'), yesNo, bool(p.chatSync !== false))}
       ${choice('timestamps', t('timestamps'), yesNo, bool(p.timestamps))}
       ${choice('hideBots', t('hide_bots'), yesNo, bool(p.hideBots))}
-      <section class="block setting" data-block>
-        <h2 class="block-title">${esc(tt('tv_about'))}</h2>
-        <p class="setting-sub">TwitchUnblock · ${esc(tt('tv_version', { v: VERSION }))}${BUILD ? ` (${esc(BUILD)})` : ''} · github.com/TwitchUnblock/TwitchUnblock-Web</p>
-      </section>`
+      ${setting(`<h2 class="block-title">${esc(tt('tv_about'))}</h2>`, `<p class="setting-sub">Unblock · ${esc(tt('tv_version', { v: VERSION }))}${BUILD ? ` (${esc(BUILD)})` : ''} · github.com/TwitchUnblock/TwitchUnblock-Web</p>`)}`
   }
 
   /** Valeur d'un bouton → réglage. */
@@ -122,6 +116,7 @@ export function settingsScreen() {
         // Toute l'app est dans l'ancienne langue : on repart.
         location.reload()
         return
+      case 'sites': p.showTwitch = v !== 'kick'; p.showKick = v !== 'twitch'; break
       case 'qualityPref': p.qualityPref = v; break
       case 'tvChatSide': case 'tvChatSize': p[key] = v; break
       case 'lowLatency': case 'chatOpen': case 'chatSync': case 'timestamps': case 'hideBots': case 'tvTopAll':
@@ -131,7 +126,7 @@ export function settingsScreen() {
       default: return
     }
     store.savePrefs()
-    if (key === 'tvTopAll') actions.topChanged?.()
+    if (key === 'tvTopAll' || key === 'sites') actions.topChanged?.()
   }
 
   /** Bouton à reprendre quand l'écran revient (repeint pendant qu'un écran

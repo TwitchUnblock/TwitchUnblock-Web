@@ -131,6 +131,7 @@ export function revealEl(el) {
     } else {
       const target = el.closest('[data-block]') && c.contains(el.closest('[data-block]')) ? el.closest('[data-block]') : el
       const r = target.getBoundingClientRect()
+      if (c.dataset.snap !== undefined) { c.scrollTop += r.top - cr.top; continue }
       const pad = Number(c.dataset.pad || 40)
       // Premier bloc de la page : tout en haut (le titre de l'écran se voit).
       if (target.matches?.('[data-block]:first-child') && c.scrollTop > 0 && r.top < cr.top + pad) c.scrollTop = 0

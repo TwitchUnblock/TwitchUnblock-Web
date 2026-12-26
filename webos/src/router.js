@@ -44,6 +44,7 @@ function paintTopbar() {
   const bar = topbar()
   const onTab = stack.length === 1
   bar.hidden = !onTab
+  bar.classList.toggle('over', currentTab === 'home')
   for (const b of bar.querySelectorAll('[data-tab]')) b.classList.toggle('on', b.dataset.tab === currentTab)
 }
 

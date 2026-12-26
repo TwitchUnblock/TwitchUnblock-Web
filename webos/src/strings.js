@@ -9,6 +9,7 @@ import { lang, t } from '../../public/assets/js/i18n.js'
 
 const TV = {
   fr: {
+    tv_sites: 'Sites affichés', tv_sites_all: 'Tous', tv_kick_old: 'Le lecteur de Kick demande une TV de 2024 ou plus récente.',
     tv_home: 'Accueil', tv_search: 'Rechercher', tv_settings: 'Réglages',
     tv_search_hint: 'Une chaîne ou une catégorie', tv_search_more: 'Au moins 2 lettres',
     tv_kb_space: 'Espace', tv_kb_delete: 'Effacer', tv_kb_clear: 'Tout effacer',
@@ -56,6 +57,7 @@ const TV = {
     tv_pts_chest_phone: 'Coffre disponible : ramasse-le sur ton téléphone', tv_pts_chest_done: 'Coffre ramassé',
   },
   en: {
+    tv_sites: 'Sites shown', tv_sites_all: 'All', tv_kick_old: 'Kick’s player needs a TV from 2024 or newer.',
     tv_home: 'Home', tv_search: 'Search', tv_settings: 'Settings',
     tv_search_hint: 'A channel or a category', tv_search_more: 'At least 2 letters',
     tv_kb_space: 'Space', tv_kb_delete: 'Delete', tv_kb_clear: 'Clear',
@@ -103,6 +105,7 @@ const TV = {
     tv_pts_chest_phone: 'Bonus chest available: claim it on your phone', tv_pts_chest_done: 'Bonus chest claimed',
   },
   es: {
+    tv_sites: 'Sitios que se muestran', tv_sites_all: 'Todos', tv_kick_old: 'El reproductor de Kick necesita un televisor de 2024 o más reciente.',
     tv_home: 'Inicio', tv_search: 'Buscar', tv_settings: 'Ajustes',
     tv_search_hint: 'Un canal o una categoría', tv_search_more: 'Al menos 2 letras',
     tv_kb_space: 'Espacio', tv_kb_delete: 'Borrar', tv_kb_clear: 'Borrar todo',
@@ -150,6 +153,7 @@ const TV = {
     tv_pts_chest_phone: 'Cofre disponible: recógelo en tu móvil', tv_pts_chest_done: 'Cofre recogido',
   },
   ru: {
+    tv_sites: 'Показываемые сайты', tv_sites_all: 'Все', tv_kick_old: 'Плееру Kick нужен телевизор 2024 года или новее.',
     tv_home: 'Главная', tv_search: 'Поиск', tv_settings: 'Настройки',
     tv_search_hint: 'Канал или категория', tv_search_more: 'Не меньше 2 букв',
     tv_kb_space: 'Пробел', tv_kb_delete: 'Стереть', tv_kb_clear: 'Очистить',
@@ -197,6 +201,7 @@ const TV = {
     tv_pts_chest_phone: 'Доступен бонусный сундук: заберите его на телефоне', tv_pts_chest_done: 'Бонусный сундук получен',
   },
   it: {
+    tv_sites: 'Siti mostrati', tv_sites_all: 'Tutti', tv_kick_old: 'Il player di Kick richiede una TV del 2024 o più recente.',
     tv_home: 'Home', tv_search: 'Cerca', tv_settings: 'Impostazioni',
     tv_search_hint: 'Un canale o una categoria', tv_search_more: 'Almeno 2 lettere', tv_kb_space: 'Spazio',
     tv_kb_delete: 'Cancella', tv_kb_clear: 'Svuota', tv_channels: 'Canali',
@@ -226,6 +231,7 @@ const TV = {
     tv_streak_sub: 'Il badge della tua serie di visione per il canale, nel lettore.', tv_pts_chest_phone: 'Scrigno bonus disponibile: riscuotilo sul telefono', tv_pts_chest_done: 'Scrigno bonus riscosso',
   },
   'zh-Hant': {
+    tv_sites: '顯示的網站', tv_sites_all: '全部', tv_kick_old: 'Kick 播放器需要 2024 年或更新的電視。',
     tv_home: '首頁', tv_search: '搜尋', tv_settings: '設定',
     tv_search_hint: '頻道或分類', tv_search_more: '至少輸入 2 個字',
     tv_kb_space: '空格', tv_kb_delete: '刪除', tv_kb_clear: '全部清除',
@@ -273,6 +279,7 @@ const TV = {
     tv_pts_chest_phone: '有獎勵寶箱可領取：請在手機上領取', tv_pts_chest_done: '已領取獎勵寶箱',
   },
   ar: {
+    tv_sites: 'المواقع المعروضة', tv_sites_all: 'الكل', tv_kick_old: 'يحتاج مشغّل Kick إلى تلفزيون من عام 2024 أو أحدث.',
     tv_home: "الرئيسية",
     tv_search: "بحث",
     tv_settings: "الإعدادات",

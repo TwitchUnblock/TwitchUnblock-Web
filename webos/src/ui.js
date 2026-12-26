@@ -6,9 +6,10 @@
 //  se connaître entre eux.
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { esc, formatClock, formatDuration, formatViewers, thumb } from '../../public/assets/js/util.js'
+import { esc, formatClock, formatDuration, formatViewers, thumb, uptimeSince } from '../../public/assets/js/util.js'
 import { lang, t } from '../../public/assets/js/i18n.js'
 import { store } from '../../public/assets/js/store.js'
+import { isKick, sites } from './kick.js'
 import { tt } from './strings.js'
 
 /** Rempli par main.js : openChannel(login), playLive(login, preset),
@@ -29,21 +30,39 @@ const img = (src, cls, alt = '') => (src
   ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">`
   : `<span class="${cls} ph"></span>`)
 
+const SITES = {
+  twitch: '<path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>',
+  kick: '<path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/>',
+}
+export const siteIcon = (site) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SITES[site]}</svg>`
+
+/** only where both sites are mixed */
+export function siteBadge(login, always = false) {
+  if (!always && sites() !== 'all') return ''
+  const site = isKick(login) ? 'kick' : 'twitch'
+  return `<span class="site" data-site="${site}">${siteIcon(site)}</span>`
+}
+
+/** what the home's stage shows of the card chosen */
+export const shownStreams = new Map()
+
 export function streamCard(s) {
+  shownStreams.set(s.login, s)
   return `<button class="card live" type="button" data-live="${esc(s.login)}">
     <span class="thumb">${img(thumb(s.thumb, 440, 248), 'thumb-img')}
       <span class="badge red">${esc(t('live_now'))}</span>
-      <span class="badge dark corner">${esc(viewersText(s.viewers))}</span></span>
-    <span class="meta">${img(s.avatar, 'avatar sm')}
-      <span class="lines"><b class="name">${esc(s.name || s.login)}</b>
-      <span class="title">${esc(s.title)}</span>
+      <span class="badge dark corner">${esc(formatViewers(s.viewers))}</span>
+      ${s.startedAt ? `<span class="badge dark corner right">${esc(uptimeSince(s.startedAt))}</span>` : ''}</span>
+    <span class="meta"><span class="pic">${img(s.avatar, 'avatar sm')}${siteBadge(s.login)}</span>
+      <span class="lines"><span class="title">${esc(s.title || s.name || s.login)}</span>
+      <span class="name">${esc(s.name || s.login)}</span>
       <span class="sub">${esc(s.game || '')}</span></span></span>
   </button>`
 }
 
 export function categoryCard(c) {
-  return `<button class="card cat" type="button" data-cat="${esc(c.id)}" data-cat-name="${esc(c.name)}" data-cat-box="${esc(c.box || '')}">
-    <span class="box">${img(thumb(c.box, 285, 380), 'box-img')}</span>
+  return `<button class="card cat" type="button" data-cat="${esc(c.id)}" data-cat-name="${esc(c.name)}" data-cat-box="${esc(c.box || '')}" data-cat-slug="${esc(c.slug || '')}" data-viewers="${c.viewers ?? ''}">
+    <span class="box">${img(thumb(c.box, 285, 380), 'box-img')}${siteBadge(c.id)}</span>
     <span class="lines"><b class="name">${esc(c.name)}</b>
     ${c.viewers != null ? `<span class="sub">${esc(viewersText(c.viewers))}</span>` : ''}</span>
   </button>`
@@ -58,7 +77,7 @@ export function vodCard(v, { streamer = '' } = {}) {
   const date = v.publishedAt ? new Date(v.publishedAt).toLocaleDateString(lang(), { day: 'numeric', month: 'short' }) : ''
   return `<button class="card vod" type="button" data-vod="${esc(v.id)}" data-title="${esc(v.title || '')}" data-thumb="${esc(v.previewThumbnailURL || '')}" data-streamer="${esc(streamer)}">
     <span class="thumb">${img(v.previewThumbnailURL, 'thumb-img')}
-      ${length ? `<span class="badge dark corner">${esc(formatClock(length))}</span>` : ''}
+      ${length ? `<span class="badge dark corner right">${esc(formatClock(length))}</span>` : ''}
       ${ratio ? `<span class="progress"><i style="width:${(ratio * 100).toFixed(1)}%"></i></span>` : ''}</span>
     <span class="meta"><span class="lines"><b class="name">${esc(v.title || `VOD ${v.id}`)}</b>
       <span class="sub">${esc([streamer, date, length ? formatDuration(length) : ''].filter(Boolean).join(' · '))}</span></span></span>
@@ -69,9 +88,9 @@ export function vodCard(v, { streamer = '' } = {}) {
 export function channelCard(u) {
   const live = Boolean(u.stream)
   return `<button class="card chan" type="button" data-channel="${esc(u.login)}">
-    <span class="chan-pic">${img(u.profileImageURL || u.avatar, 'avatar lg')}${live ? `<span class="badge red">${esc(t('live_now'))}</span>` : ''}</span>
+    <span class="chan-pic">${img(u.profileImageURL || u.avatar, 'avatar lg')}${live ? `<span class="badge red">${esc(t('live_now'))}</span>` : ''}${siteBadge(u.login)}</span>
     <span class="lines"><b class="name">${esc(u.displayName || u.name || u.login)}</b>
-    <span class="sub">${live ? esc(viewersText(u.stream.viewersCount ?? u.stream.viewers ?? 0)) : esc(t('offline'))}</span></span>
+    <span class="sub">${esc(live ? (u.stream.viewers === null ? t('live_now') : viewersText(u.stream.viewersCount ?? u.stream.viewers ?? 0)) : t('offline'))}</span></span>
   </button>`
 }
 
@@ -104,7 +123,7 @@ export function bindCards(root) {
     const d = card.dataset
     if (d.live) actions.playLive?.(d.live)
     else if (d.vod) actions.playVod?.(d.vod, { title: d.title, thumb: d.thumb, streamer: d.streamer })
-    else if (d.cat) actions.openCategory?.({ id: d.cat, name: d.catName, box: d.catBox })
+    else if (d.cat) actions.openCategory?.({ id: d.cat, name: d.catName, box: d.catBox, slug: d.catSlug })
     else if (d.channel) actions.openChannel?.(d.channel)
   })
 }
