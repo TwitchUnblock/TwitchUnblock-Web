@@ -178,12 +178,14 @@ Bugs, ideas, translations and code are welcome. Start with the [contributing gui
 
 <table>
   <tr>
-    <td align="center" width="16%"><a href="https://github.com/MXFia19"><img src="https://github.com/MXFia19.png?size=120" width="60" alt=""><br><b>MXFia19</b></a><br><sub>Creator</sub></td>
-    <td align="center" width="16%"><a href="https://github.com/emiliioaguirre"><img src="https://github.com/emiliioaguirre.png?size=120" width="60" alt=""><br><b>emiliioaguirre</b></a><br><sub>Interface and Kick</sub></td>
-    <td align="center" width="16%"><a href="https://github.com/trend0522"><img src="https://github.com/trend0522.png?size=120" width="60" alt=""><br><b>trend0522</b></a><br><sub>Traditional Chinese</sub></td>
-    <td align="center" width="16%"><a href="https://github.com/Domenico-lel"><img src="https://github.com/Domenico-lel.png?size=120" width="60" alt=""><br><b>Domenico-lel</b></a><br><sub>Italian</sub></td>
-    <td align="center" width="16%"><a href="https://github.com/ipapplus"><img src="https://github.com/ipapplus.png?size=120" width="60" alt=""><br><b>ipapplus</b></a><br><sub>Arabic</sub></td>
-    <td align="center" width="16%"><a href="https://github.com/CreepsoOff"><img src="https://github.com/CreepsoOff.png?size=120" width="60" alt=""><br><b>CreepsoOff</b></a><br><sub>Hover thumbnails</sub></td>
+    <td align="center" width="33%"><a href="https://github.com/MXFia19"><img src="https://github.com/MXFia19.png?size=120" width="64" height="64" alt=""><br><b>MXFia19</b></a><br><sub>Creator</sub></td>
+    <td align="center" width="33%"><a href="https://github.com/emiliioaguirre"><img src="https://github.com/emiliioaguirre.png?size=120" width="64" height="64" alt=""><br><b>emiliioaguirre</b></a><br><sub>Interface and Kick</sub></td>
+    <td align="center" width="33%"><a href="https://github.com/trend0522"><img src="https://github.com/trend0522.png?size=120" width="64" height="64" alt=""><br><b>trend0522</b></a><br><sub>Traditional Chinese</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="https://github.com/Domenico-lel"><img src="https://github.com/Domenico-lel.png?size=120" width="64" height="64" alt=""><br><b>Domenico-lel</b></a><br><sub>Italian</sub></td>
+    <td align="center" width="33%"><a href="https://github.com/ipapplus"><img src="https://github.com/ipapplus.png?size=120" width="64" height="64" alt=""><br><b>ipapplus</b></a><br><sub>Arabic</sub></td>
+    <td align="center" width="33%"><a href="https://github.com/CreepsoOff"><img src="https://github.com/CreepsoOff.png?size=120" width="64" height="64" alt=""><br><b>CreepsoOff</b></a><br><sub>Hover thumbnails</sub></td>
   </tr>
 </table>
 
