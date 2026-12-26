@@ -266,4 +266,10 @@
 .is-handed:not(.mtile) > .p-ui, .mtile.is-handed > :is(.player, .mt-top) { opacity: 0; pointer-events: none; }
 .is-handed .player * { pointer-events: none !important; }
 .is-freeing > .kick-frame { pointer-events: auto; }
-.is-freeing :is(.player, .p-ui, .p-ui *) { pointer-events: none !important; }
+/* the browser wants a click in Kick: ours goes through to its play button */
+.kick-frame.is-narrow { --kick-scale: var(--kick-start); }
+.is-waiting > .kick-frame { pointer-events: auto; clip-path: circle(22px); }
+.is-waiting .p-ui, .is-waiting .player .p-big { pointer-events: none !important; }
+.is-waiting .player :is(.p-top, .p-bottom), .is-waiting > .p-ui > :is(.p-top, .p-bottom) { pointer-events: auto; }
+.is-waiting :is(.p-play, .p-unmute) { display: none !important; }
+.is-freeing :is(.player, .p-ui, .p-ui *, .mt-state) { pointer-events: none !important; }

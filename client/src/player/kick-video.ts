@@ -21,12 +21,30 @@ const SCALE = 0.77
 // from 768 px down it has other controls, and getting there turns its sound on
 const MIN_WIDTH = 800
 const SOUND_WIDTH = 760
+// this narrow, its play button is in the middle and as big as ours
+const START_WIDTH = 240
+// once the page has been open for a bit
+const ASK_MS = 1500
+// the whole click, before its page changes
+const PRESS_MS = 400
 
 const FAKED = ['paused', 'muted', 'readyState', 'play', 'pause', 'webkitEnterFullscreen']
 
 // Safari keeps a new player muted unless the click is inside it
 const isSafari = 'GestureEvent' in window
 const canSound = () => !isSafari && Boolean(navigator.userActivation?.hasBeenActive)
+
+// the browser can want a click even without sound, and Kick does not say so.
+// right after loading or a click it says yes to this page and still no to Kick: only a no counts
+let isStrict = false
+function askBrowser() {
+  if (isStrict) return
+  const probe = document.createElement('video')
+  probe.muted = true
+  // with nothing to play, it only answers when it is refused
+  probe.play().catch((e: DOMException) => { isStrict = e.name === 'NotAllowedError' })
+}
+setTimeout(askBrowser, ASK_MS)
 
 /** returns how to give the <video> back */
 export function playKick(video: HTMLVideoElement, slug: string, speaker: HTMLElement) {
@@ -41,9 +59,12 @@ export function playKick(video: HTMLVideoElement, slug: string, speaker: HTMLEle
   let spare: HTMLIFrameElement | null = null
   const ready = new WeakSet<HTMLIFrameElement>()
   let takeBack = () => {}
+  let waiting: AbortController | null = null
 
   const sizes = new ResizeObserver(() => {
-    if (host.clientWidth) host.style.setProperty('--kick-scale', String(Math.min(SCALE, host.clientWidth / MIN_WIDTH)))
+    if (!host.clientWidth) return
+    host.style.setProperty('--kick-scale', String(Math.min(SCALE, host.clientWidth / MIN_WIDTH)))
+    host.style.setProperty('--kick-start', String(host.clientWidth / START_WIDTH))
   })
   sizes.observe(host)
 
@@ -63,9 +84,50 @@ export function playKick(video: HTMLVideoElement, slug: string, speaker: HTMLEle
     tell('loadeddata', 'playing', 'timeupdate')
   }
 
+  const stopWaiting = () => {
+    waiting?.abort()
+    waiting = null
+    host.classList.remove('is-waiting')
+  }
+  const letGo = () => {
+    // or the keys would stay with Kick. Safari only lets go of its frame this way
+    speaker.focus({ preventScroll: true })
+    speaker.blur()
+  }
+  /** our big play button lets the click through to Kick's, right under it */
+  const waitForClick = (on: HTMLIFrameElement) => {
+    stopWaiting()
+    waiting = new AbortController()
+    isPaused = true
+    clear(on)
+    // getting this narrow turns its sound on, starting this narrow does not
+    const isNarrowed = !on.matches('.is-narrow')
+    on.classList.add('is-narrow')
+    host.classList.add('is-waiting')
+    tell('pause', 'loadeddata', 'canplay')
+    window.addEventListener('blur', () => setTimeout(() => {
+      if (!waiting || document.activeElement !== on) return
+      stopWaiting()
+      letGo()
+      on.classList.remove('is-narrow')
+      isPaused = false
+      tell('play', 'waiting')
+      if (isNarrowed) setMuted(false)
+      host.addEventListener('pointermove', freeKick, { once: true, signal })
+      // its controls show for a moment
+      setTimeout(() => { if (frame === on && !isPaused) show(on) }, SETTLE_MS)
+    }, PRESS_MS), { signal: waiting.signal })
+  }
+  const reveal = (on: HTMLIFrameElement) => {
+    if (isPaused) return
+    if (isStrict) waitForClick(on)
+    else show(on)
+  }
+
   const make = (startsMuted: boolean) => {
     const next = document.createElement('iframe')
     next.className = 'kick-frame'
+    next.classList.toggle('is-narrow', isStrict && startsMuted)
     next.ariaLabel = `Kick: ${slug}`
     next.tabIndex = -1
     next.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'
@@ -78,9 +140,10 @@ export function playKick(video: HTMLVideoElement, slug: string, speaker: HTMLEle
         setMuted(startsMuted)
         tell('waiting')
       }
+      setTimeout(askBrowser, SETTLE_MS - 100)
       setTimeout(() => {
         ready.add(next)
-        if (frame === next) show(next)
+        if (frame === next) reveal(next)
       }, SETTLE_MS)
     })
     video.after(next)
@@ -93,11 +156,12 @@ export function playKick(video: HTMLVideoElement, slug: string, speaker: HTMLEle
     spare = null
     frame = next
     clear(next, kept)
-    if (ready.has(next)) show(next)
+    if (ready.has(next)) reveal(next)
     else tell('waiting')
   }
   const drop = () => {
     clearTimeout(undo)
+    stopWaiting()
     takeBack()
     frame = null
     spare = null
@@ -153,9 +217,7 @@ export function playKick(video: HTMLVideoElement, slug: string, speaker: HTMLEle
       host.classList.remove('is-handed')
       if (isInKick()) {
         setMuted(false)
-        // or the keys would stay with Kick. Safari only lets go of its frame this way
-        speaker.focus({ preventScroll: true })
-        speaker.blur()
+        letGo()
       }
       if (isInside) host.addEventListener('pointermove', freeKick, { once: true, signal })
     }
@@ -199,8 +261,8 @@ export function playKick(video: HTMLVideoElement, slug: string, speaker: HTMLEle
         }
         else {
           setMuted(value)
-          if (isPaused) drop()
-          else load()
+          if (!isPaused) load()
+          else if (!waiting) drop()
         }
       },
     },
@@ -209,8 +271,8 @@ export function playKick(video: HTMLVideoElement, slug: string, speaker: HTMLEle
     play: {
       configurable: true,
       value: async () => {
-        if (!isPaused) return
-        if (!isMuted && !isOn() && !canSound()) throw new DOMException('', 'NotAllowedError')
+        if (!isPaused || waiting) return
+        if (!isMuted && !isOn() && !canSound() && !isStrict) throw new DOMException('', 'NotAllowedError')
         isPaused = false
         clearTimeout(undo)
         tell('play')
