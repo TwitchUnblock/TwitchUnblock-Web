@@ -2000,11 +2000,11 @@ keeps using the official backend.
 
 ## Credits
 
-Made by [MXFia19](https://github.com/MXFia19).
+Made by [MXFia19](https://github.com/MXFia19) and [contributors](https://github.com/TwitchUnblock/TwitchUnblock-Web/graphs/contributors).
 
-Thanks to [hls.js](https://github.com/video-dev/hls.js), [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [7TV](https://7tv.app), [recent-messages](https://recent-messages.robotty.de), [Lucide](https://lucide.dev) for the icons and [Inter](https://rsms.me/inter/) for the font.
+Thanks to [hls.js](https://github.com/video-dev/hls.js), [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [7TV](https://7tv.app), [recent-messages](https://recent-messages.robotty.de), [Keyline](https://keylineicons.com) and [Lucide](https://lucide.dev) for the icons, and [Allo](https://allo.joshpuckett.me) and [Inter](https://rsms.me/inter/) for the fonts.
 
-Traditional Chinese translation by [trend0522](https://github.com/trend0522), Arabic by [ipapplus](https://github.com/ipapplus).
+Traditional Chinese translation by [trend0522](https://github.com/trend0522), Italian by [Domenico-lel](https://github.com/Domenico-lel), Arabic by [ipapplus](https://github.com/ipapplus).
 
 Hover thumbnails (VOD progress bar and cards) by [CreepsoOff](https://github.com/CreepsoOff).
 
