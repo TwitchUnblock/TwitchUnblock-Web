@@ -3,13 +3,13 @@
     "message": "TwitchUnblock Connect"
   },
   "extDescription": {
-    "message": "Une el sitio TwitchUnblock a tu sesión de Twitch: puntos, cofres, drops, recompensas, predicciones, encuestas. Tu sesión no sale."
+    "message": "Conecta TwitchUnblock con tu sesión de Twitch: puntos, drops, recompensas y encuestas. Tu sesión no sale."
   },
   "actionTitle": {
     "message": "TwitchUnblock Connect"
   },
   "subtitle": {
-    "message": "Tu sesión de Twitch para el sitio TwitchUnblock"
+    "message": "Tu sesión de Twitch en TwitchUnblock"
   },
   "stateTitle": {
     "message": "Estado"
@@ -46,52 +46,52 @@
     }
   },
   "integrityNone": {
-    "message": "Aún no hay token de integridad: se obtiene con la primera acción que lo necesite."
+    "message": "Aún sin token de integridad. Lo pedimos cuando haga falta."
   },
   "permsMissing": {
-    "message": "El navegador no ha concedido todos los accesos que necesita la extensión (twitch.tv y el sitio TwitchUnblock)."
+    "message": "Faltan permisos."
   },
   "permsGrant": {
     "message": "Permitir el acceso"
   },
   "permsHint": {
-    "message": "Si no pasa nada: abre el administrador de complementos, elige TwitchUnblock Connect, luego Permisos, y permite todos los sitios."
+    "message": "¿No pasa nada? En complementos, abre Permisos y permite todos los sitios."
   },
   "settingsTitle": {
     "message": "Ajustes"
   },
   "setSite": {
-    "message": "Conexión con el sitio TwitchUnblock"
+    "message": "Conectar con TwitchUnblock"
   },
   "setSiteHelp": {
-    "message": "El sitio puede leer tus puntos, drops, recompensas, predicciones y encuestas, reproducir directos en 1440p o más con tu cuenta y usar tu sesión para las acciones de abajo."
+    "message": "Puntos, drops, encuestas y 1440p con tu cuenta"
   },
   "setClaim": {
-    "message": "Reclamar automáticamente (cofres y drops)"
+    "message": "Reclamar solo"
   },
   "setClaimHelp": {
-    "message": "Reclama los cofres de bonificación y los drops terminados mientras ves un directo en el sitio."
+    "message": "Cofres y drops terminados"
   },
   "setSpend": {
-    "message": "Predicciones, votos y recompensas desde el sitio"
+    "message": "Apuestas, votos y recompensas"
   },
   "setSpendHelp": {
-    "message": "Siempre tras un clic real en el sitio y su confirmación."
+    "message": "Solo con tu clic y confirmación"
   },
   "setOpenOnSite": {
-    "message": "Abrir twitch.tv en TwitchUnblock"
+    "message": "Abrir enlaces de Twitch aquí"
   },
   "setOpenOnSiteHelp": {
-    "message": "Las páginas de canal, VOD, clip y categoría de twitch.tv se abren en el sitio. El inicio de sesión y los ajustes siguen en Twitch; añade ?tu=0 a la dirección para quedarte allí."
+    "message": "Añade ?tu=0 a un enlace para quedarte en Twitch"
   },
   "diagTitle": {
     "message": "Diagnóstico"
   },
   "diagButton": {
-    "message": "Ejecutar el diagnóstico"
+    "message": "Comprobar"
   },
   "diagRunning": {
-    "message": "Comprobando la sesión y obteniendo un nuevo token de integridad… (unos segundos)"
+    "message": "Comprobando…"
   },
   "diagFailed": {
     "message": "El segundo plano de la extensión no respondió."
@@ -198,7 +198,7 @@
     "message": "Seguridad"
   },
   "securityText": {
-    "message": "Tu sesión de Twitch y tus tokens nunca salen de la extensión. El sitio solo puede pedir una lista cerrada de acciones; las predicciones, los votos y las recompensas exigen un clic real. Solo se envía información a Twitch. Para el 1440p, el sitio solo recibe las playlists del directo, reescritas: las direcciones de los fragmentos de vídeo, nunca tu token de reproducción. Con «Mi proxy», el token y las playlists del directo pasan por tu proxy, cifrados de extremo a extremo con Twitch."
+    "message": "Tu sesión y tus tokens nunca salen de la extensión. El sitio solo puede pedir una lista fija de acciones, y las apuestas, votos y recompensas piden tu clic. Solo enviamos datos a Twitch. En 1440p el sitio recibe las direcciones del video, nunca tu token de reproducción. Con tu proxy, el token y las listas pasan por él, cifrados hasta Twitch."
   },
   "versionLabel": {
     "message": "Versión $VERSION$",
@@ -212,16 +212,16 @@
     "message": "Mis proxies"
   },
   "proxyIntro": {
-    "message": "Para el sitio TwitchUnblock: el token y las playlists del directo pasan por tu proxy HTTP; el vídeo se sigue leyendo directamente. Hasta 5, probados en el orden de fuentes del sitio (Ajustes → Reproductor). Pega «usuario:contraseña@host:puerto» para rellenar los tres campos."
+    "message": "El token y las listas del directo pasan por tu proxy HTTP. El video va directo. Hasta 5. Pega usuario:contraseña@host:puerto para llenar los campos."
   },
   "proxyChromeNote": {
-    "message": "Chrome: mientras un directo pasa por un proxy, las direcciones de los directos de Twitch pasan por él en todo el navegador (twitch.tv incluido)."
+    "message": "En Chrome, el proxy también aplica a los directos en twitch.tv."
   },
   "proxyFirefoxNote": {
     "message": "Firefox: solo las solicitudes de la extensión pasan por el proxy."
   },
   "proxyStoredNote": {
-    "message": "La dirección, el usuario y la contraseña se quedan en la extensión, en este navegador: el sitio solo conoce el número del proxy."
+    "message": "Se guarda solo en este navegador."
   },
   "proxyName": {
     "message": "Mi proxy"
@@ -241,7 +241,7 @@
     "message": "Permitir que Firefox use el proxy"
   },
   "proxyPermHint": {
-    "message": "Sin este permiso, Firefox no deja que la extensión use un proxy. Puedes concederlo más tarde en about:addons."
+    "message": "Firefox pide este permiso para usar un proxy. Puedes darlo después en about:addons."
   },
   "proxyAddress": {
     "message": "host:puerto"
@@ -285,7 +285,7 @@
     "message": "Otro proxy está en uso ahora mismo: inténtalo de nuevo en unos segundos"
   },
   "proxyConflict": {
-    "message": "Otra extensión (VPN, TTV LOL PRO…) o una política de Chrome ya controla su proxy"
+    "message": "Otra extensión o una política controla el proxy"
   },
   "proxyPermission": {
     "message": "Firefox no ha permitido a la extensión usar un proxy"

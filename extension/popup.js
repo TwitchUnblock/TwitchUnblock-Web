@@ -591,7 +591,10 @@ async function loadProxies() {
   $("proxy-browser-note").textContent = t(IS_FIREFOX ? "proxyFirefoxNote" : "proxyChromeNote");
   renderProxies();
   checkProxyPermission();
-  if (location.hash === "#proxies") $("proxies").scrollIntoView({ block: "start" });
+  if (location.hash === "#proxies") {
+    $("proxies").open = true;
+    $("proxies").scrollIntoView({ block: "start" });
+  }
 }
 
 // --- Démarrage ---------------------------------------------------------------------

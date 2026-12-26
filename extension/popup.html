@@ -153,6 +153,31 @@
     .proxy-status.err { color: var(--err); }
     .proxy-status.warn { color: var(--warn); }
     [hidden] { display: none !important; }
+    html { scrollbar-width: none; interpolate-size: allow-keywords; }
+    ::-webkit-scrollbar { display: none; }
+    summary { display: flex; align-items: center; justify-content: space-between; margin: -12px; padding: 12px; font-weight: 700; list-style: none; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: ""; width: 7px; height: 7px; margin-right: 4px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate 200ms var(--ease); }
+    details[open] > summary { margin-bottom: 0; }
+    details[open] > summary::after { rotate: 225deg; }
+    /* formes arrondies : rayons emboîtés (carte 22, bloc 14, 8 d'écart) */
+    .card { border-radius: 22px; padding: 14px; }
+    button { border-radius: 999px; }
+    .proxy input { border-radius: 999px; padding: 6px 14px; }
+    header img { border-radius: 10px; }
+    .card:not(details) { padding: 8px; }
+    .card:not(details) > h2 { margin: 6px 8px 10px; }
+    .row { padding: 10px 12px; border-radius: 14px; background: var(--field); }
+    .row .dot { margin-top: 6px; }
+    label.toggle { margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--field); }
+    label.toggle + label.toggle { margin-top: 6px; }
+    label.toggle:hover { background: var(--raised); }
+    label.toggle input:not(:checked) { background: rgb(255 255 255 / 0.16); }
+    summary { margin: -14px; padding: 14px; }
+    details[open] > summary { margin-bottom: 0; }
+    /* la hauteur s'anime là où le navigateur sait le faire */
+    details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 200ms var(--ease), opacity 200ms var(--ease), content-visibility 200ms allow-discrete; }
+    details[open]::details-content { height: auto; opacity: 1; }
     @media (prefers-reduced-motion: reduce) { * , *::before { transition: none !important; } }
   </style>
 </head>
@@ -198,8 +223,8 @@
     </label>
   </section>
 
-  <section class="card" id="proxies">
-    <h2 data-i18n="proxiesTitle"></h2>
+  <details class="card" id="proxies">
+    <summary data-i18n="proxiesTitle"></summary>
     <p class="small muted" data-i18n="proxyIntro"></p>
     <p class="small muted" id="proxy-browser-note"></p>
     <p class="small muted" data-i18n="proxyStoredNote"></p>
@@ -207,19 +232,19 @@
     <button type="button" class="secondary" id="proxy-grant" data-i18n="proxyGrant" hidden></button>
     <button type="button" class="secondary" id="proxy-add" data-i18n="proxyAdd"></button>
     <p class="small muted" id="proxy-perm-hint" data-i18n="proxyPermHint" hidden></p>
-  </section>
+  </details>
 
-  <section class="card">
-    <h2 data-i18n="diagTitle"></h2>
+  <details class="card">
+    <summary data-i18n="diagTitle"></summary>
     <button type="button" id="diag" data-i18n="diagButton"></button>
     <pre class="result" id="diag-session"></pre>
     <pre class="result" id="diag-integrity"></pre>
-  </section>
+  </details>
 
-  <section class="card">
-    <h2 data-i18n="securityTitle"></h2>
+  <details class="card">
+    <summary data-i18n="securityTitle"></summary>
     <p class="small muted" data-i18n="securityText"></p>
-  </section>
+  </details>
 
   <footer id="version"></footer>
 

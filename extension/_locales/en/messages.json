@@ -3,13 +3,13 @@
     "message": "TwitchUnblock Connect"
   },
   "extDescription": {
-    "message": "Links the TwitchUnblock site to your Twitch session: points, chests, drops, rewards, predictions, polls. Session stays here."
+    "message": "Connects TwitchUnblock to your Twitch session: points, drops, rewards and polls. Your session stays here."
   },
   "actionTitle": {
     "message": "TwitchUnblock Connect"
   },
   "subtitle": {
-    "message": "Your Twitch session for the TwitchUnblock site"
+    "message": "Your Twitch session on TwitchUnblock"
   },
   "stateTitle": {
     "message": "Status"
@@ -46,52 +46,52 @@
     }
   },
   "integrityNone": {
-    "message": "No integrity token yet: it is obtained at the first action that needs one."
+    "message": "No integrity token yet. We get one when needed."
   },
   "permsMissing": {
-    "message": "The browser has not granted all the access the extension needs (twitch.tv and the TwitchUnblock site)."
+    "message": "Some access is missing."
   },
   "permsGrant": {
     "message": "Allow access"
   },
   "permsHint": {
-    "message": "If nothing happens: open the add-ons manager, choose TwitchUnblock Connect, then Permissions, and allow every site."
+    "message": "Nothing happens? In the add-ons manager, open Permissions and allow all sites."
   },
   "settingsTitle": {
     "message": "Settings"
   },
   "setSite": {
-    "message": "Connection to the TwitchUnblock site"
+    "message": "Connect to TwitchUnblock"
   },
   "setSiteHelp": {
-    "message": "Lets the site read your points, drops, rewards, predictions and polls, play lives in 1440p and above through your account, and use your session for the actions below."
+    "message": "Points, drops, polls and 1440p with your account"
   },
   "setClaim": {
-    "message": "Claim automatically (chests and drops)"
+    "message": "Claim automatically"
   },
   "setClaimHelp": {
-    "message": "Claims bonus chests and finished drops while you watch a live stream on the site."
+    "message": "Bonus chests and finished drops"
   },
   "setSpend": {
-    "message": "Predictions, votes and rewards from the site"
+    "message": "Bets, votes and rewards"
   },
   "setSpendHelp": {
-    "message": "Always after a real click on the site and its confirmation."
+    "message": "Only after your click and confirmation"
   },
   "setOpenOnSite": {
-    "message": "Open twitch.tv on TwitchUnblock"
+    "message": "Open Twitch links here"
   },
   "setOpenOnSiteHelp": {
-    "message": "Channel, VOD, clip and category pages of twitch.tv open on the site. Sign-in and settings stay on Twitch; add ?tu=0 to the address to stay there."
+    "message": "Add ?tu=0 to a link to stay on Twitch"
   },
   "diagTitle": {
     "message": "Diagnostic"
   },
   "diagButton": {
-    "message": "Run the diagnostic"
+    "message": "Run a check"
   },
   "diagRunning": {
-    "message": "Checking the session and getting a new integrity token… (a few seconds)"
+    "message": "Checking…"
   },
   "diagFailed": {
     "message": "The extension's background did not answer."
@@ -198,7 +198,7 @@
     "message": "Security"
   },
   "securityText": {
-    "message": "Your Twitch session and tokens never leave the extension. The site can only ask for a closed list of actions; predictions, votes and rewards need a real click. Nothing is sent anywhere but Twitch. For 1440p, the site only gets the live's playlists, rewritten: the addresses of the video pieces, never your playback token. With “My proxy”, the live’s token and playlists go through your proxy, encrypted end to end with Twitch."
+    "message": "Your session and tokens never leave the extension. The site can only ask for a fixed list of actions, and bets, votes and rewards need your click. We only send data to Twitch. For 1440p the site gets video addresses, never your playback token. With your own proxy, the token and playlists go through it, encrypted up to Twitch."
   },
   "versionLabel": {
     "message": "Version $VERSION$",
@@ -212,16 +212,16 @@
     "message": "My proxies"
   },
   "proxyIntro": {
-    "message": "For the TwitchUnblock site: the live’s token and playlists go through your HTTP proxy, the video is still read directly. Up to 5, tried in the site’s source order (Settings → Player). Paste “user:password@host:port” to fill the three fields."
+    "message": "The live’s token and playlists go through your HTTP proxy. Video stays direct. Up to 5. Paste user:password@host:port to fill all fields."
   },
   "proxyChromeNote": {
-    "message": "Chrome: while a live goes through a proxy, Twitch’s live addresses go through it for the whole browser (twitch.tv included)."
+    "message": "In Chrome, the proxy also applies to Twitch lives on twitch.tv."
   },
   "proxyFirefoxNote": {
     "message": "Firefox: only the extension’s requests go through the proxy."
   },
   "proxyStoredNote": {
-    "message": "Address, username and password stay in the extension, in this browser: the site only learns the proxy’s number."
+    "message": "Saved only in this browser."
   },
   "proxyName": {
     "message": "My proxy"
@@ -241,7 +241,7 @@
     "message": "Allow Firefox to use the proxy"
   },
   "proxyPermHint": {
-    "message": "Without this permission, Firefox doesn’t let the extension use a proxy. You can grant it later in about:addons."
+    "message": "Firefox needs this permission for a proxy. You can grant it later in about:addons."
   },
   "proxyAddress": {
     "message": "host:port"
@@ -285,7 +285,7 @@
     "message": "Another proxy is in use right now: try again in a few seconds"
   },
   "proxyConflict": {
-    "message": "Another extension (VPN, TTV LOL PRO…) or a Chrome policy already controls its proxy"
+    "message": "Another extension or a policy controls the proxy"
   },
   "proxyPermission": {
     "message": "Firefox hasn’t allowed the extension to use a proxy"

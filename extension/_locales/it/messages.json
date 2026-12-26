@@ -3,13 +3,13 @@
     "message": "TwitchUnblock Connect"
   },
   "extDescription": {
-    "message": "Collega il sito TwitchUnblock alla tua sessione Twitch: punti, forzieri, drop, premi, pronostici, sondaggi. La sessione resta qui."
+    "message": "Collega TwitchUnblock alla tua sessione Twitch: punti, drop, premi e sondaggi. La sessione resta qui."
   },
   "actionTitle": {
     "message": "TwitchUnblock Connect"
   },
   "subtitle": {
-    "message": "La tua sessione Twitch per il sito TwitchUnblock"
+    "message": "La tua sessione Twitch su TwitchUnblock"
   },
   "stateTitle": {
     "message": "Stato"
@@ -46,52 +46,52 @@
     }
   },
   "integrityNone": {
-    "message": "Ancora nessun token di integrità: viene ottenuto alla prima azione che lo richiede."
+    "message": "Ancora nessun token di integrità. Lo chiediamo quando serve."
   },
   "permsMissing": {
-    "message": "Il browser non ha concesso tutti gli accessi necessari all'estensione (twitch.tv e il sito TwitchUnblock)."
+    "message": "Mancano dei permessi."
   },
   "permsGrant": {
     "message": "Consenti l'accesso"
   },
   "permsHint": {
-    "message": "Se non succede nulla: apri la gestione dei componenti aggiuntivi, scegli TwitchUnblock Connect, poi Permessi, e consenti tutti i siti."
+    "message": "Non succede nulla? Nei componenti aggiuntivi, apri Permessi e consenti tutti i siti."
   },
   "settingsTitle": {
     "message": "Impostazioni"
   },
   "setSite": {
-    "message": "Connessione al sito TwitchUnblock"
+    "message": "Collega a TwitchUnblock"
   },
   "setSiteHelp": {
-    "message": "Il sito può leggere punti, drop, ricompense, pronostici e sondaggi, riprodurre le dirette in 1440p e oltre con il tuo account e usare la tua sessione per le azioni qui sotto."
+    "message": "Punti, drop, sondaggi e 1440p con il tuo account"
   },
   "setClaim": {
-    "message": "Riscatta automaticamente (forzieri e drop)"
+    "message": "Riscatta da solo"
   },
   "setClaimHelp": {
-    "message": "Riscatta i forzieri bonus e i drop completati mentre guardi una diretta sul sito."
+    "message": "Forzieri e drop completati"
   },
   "setSpend": {
-    "message": "Pronostici, voti e ricompense dal sito"
+    "message": "Scommesse, voti e premi"
   },
   "setSpendHelp": {
-    "message": "Sempre dopo un vero clic sul sito e la sua conferma."
+    "message": "Solo con il tuo clic e conferma"
   },
   "setOpenOnSite": {
-    "message": "Apri twitch.tv su TwitchUnblock"
+    "message": "Apri qui i link di Twitch"
   },
   "setOpenOnSiteHelp": {
-    "message": "Le pagine di canale, VOD, clip e categoria di twitch.tv si aprono sul sito. Accesso e impostazioni restano su Twitch; aggiungi ?tu=0 all’indirizzo per restarci."
+    "message": "Aggiungi ?tu=0 a un link per restare su Twitch"
   },
   "diagTitle": {
     "message": "Diagnostica"
   },
   "diagButton": {
-    "message": "Avvia la diagnostica"
+    "message": "Verifica"
   },
   "diagRunning": {
-    "message": "Verifica della sessione e nuovo token di integrità… (qualche secondo)"
+    "message": "Verifica…"
   },
   "diagFailed": {
     "message": "Il processo in background dell'estensione non ha risposto."
@@ -198,7 +198,7 @@
     "message": "Sicurezza"
   },
   "securityText": {
-    "message": "La tua sessione Twitch e i tuoi token non escono mai dall'estensione. Il sito può chiedere solo un elenco chiuso di azioni; pronostici, voti e ricompense richiedono un vero clic. Nulla viene inviato altrove se non a Twitch. Per il 1440p, il sito riceve solo le playlist della diretta, riscritte: gli indirizzi dei pezzi di video, mai il tuo token di riproduzione. Con «Il mio proxy», il token e le playlist della diretta passano dal tuo proxy, cifrati da un capo all’altro con Twitch."
+    "message": "La sessione e i token non lasciano mai l’estensione. Il sito può chiedere solo un elenco fisso di azioni, e scommesse, voti e premi richiedono il tuo clic. Inviamo dati solo a Twitch. In 1440p il sito riceve gli indirizzi video, mai il tuo token di riproduzione. Con il tuo proxy, token e playlist passano da lì, cifrati fino a Twitch."
   },
   "versionLabel": {
     "message": "Versione $VERSION$",
@@ -212,16 +212,16 @@
     "message": "I miei proxy"
   },
   "proxyIntro": {
-    "message": "Per il sito TwitchUnblock: il token e le playlist della diretta passano dal tuo proxy HTTP, il video resta letto direttamente. Fino a 5, provati nell’ordine delle fonti del sito (Impostazioni → Lettore). Incolla «utente:password@host:porta» per compilare i tre campi."
+    "message": "Token e playlist della diretta passano dal tuo proxy HTTP. Il video resta diretto. Fino a 5. Incolla utente:password@host:porta per compilare i campi."
   },
   "proxyChromeNote": {
-    "message": "Chrome: mentre una diretta passa da un proxy, gli indirizzi delle dirette di Twitch passano da lui per tutto il browser (twitch.tv compreso)."
+    "message": "Su Chrome, il proxy vale anche per le dirette su twitch.tv."
   },
   "proxyFirefoxNote": {
     "message": "Firefox: solo le richieste dell’estensione passano dal proxy."
   },
   "proxyStoredNote": {
-    "message": "Indirizzo, utente e password restano nell’estensione, in questo browser: il sito conosce solo il numero del proxy."
+    "message": "Salvato solo in questo browser."
   },
   "proxyName": {
     "message": "Il mio proxy"
@@ -241,7 +241,7 @@
     "message": "Consenti a Firefox di usare il proxy"
   },
   "proxyPermHint": {
-    "message": "Senza questa autorizzazione, Firefox non lascia che l’estensione usi un proxy. Puoi concederla più tardi in about:addons."
+    "message": "Firefox richiede questo permesso per un proxy. Puoi concederlo dopo in about:addons."
   },
   "proxyAddress": {
     "message": "host:porta"
@@ -285,7 +285,7 @@
     "message": "Un altro proxy è in uso in questo momento: riprova tra qualche secondo"
   },
   "proxyConflict": {
-    "message": "Un’altra estensione (VPN, TTV LOL PRO…) o un criterio di Chrome controlla già il suo proxy"
+    "message": "Un’altra estensione o una policy controlla il proxy"
   },
   "proxyPermission": {
     "message": "Firefox non ha permesso all’estensione di usare un proxy"
