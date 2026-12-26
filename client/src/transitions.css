@@ -134,8 +134,8 @@
   .t-dialog[open] { transform: scale(var(--modal-scale)); }
 }
 
-/* slower, from blurred to sharp (SupportDialog.tsx) */
-.t-dialog-soft { --modal-open-dur: 700ms; --modal-close-dur: 300ms; }
+/* slower, from blurred to sharp, and still: at this pace a scale shows (SupportDialog.tsx) */
+.t-dialog-soft { --modal-scale: 1; --modal-scale-close: 1; --modal-open-dur: 700ms; --modal-close-dur: 300ms; }
 .t-dialog.t-dialog-soft { transition-property: opacity, transform, filter; }
 .t-dialog-soft[data-closing] { filter: blur(8px); }
 @starting-style { .t-dialog-soft[open] { filter: blur(8px); } }
