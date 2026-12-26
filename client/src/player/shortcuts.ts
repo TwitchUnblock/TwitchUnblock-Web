@@ -5,8 +5,9 @@ import type { EnginePlayer } from './engine-player'
 const SKIP_S = 5
 const CHAIN_MS = 800
 const LEVEL_MS = 900
-// Kick's player takes none of these
-const NOT_IN_KICK = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'j', 'l', 'i', 'k', 'm', ' ']
+// a Kick live can't go back, and without the extension its player takes none of the rest
+const NOT_IN_KICK = ['arrowleft', 'arrowright', 'j', 'l', 'i']
+const NOR_ALONE = ['arrowup', 'arrowdown', 'k', 'm', ' ']
 
 export function addShortcuts(root: HTMLElement, player: EnginePlayer, isActive: () => boolean) {
   const skip = chainedSkip(player)
@@ -17,11 +18,13 @@ export function addShortcuts(root: HTMLElement, player: EnginePlayer, isActive: 
     && !(e.target instanceof Element && e.target.closest('input, textarea, [contenteditable]'))
 
   const isInKick = () => root.matches('.is-kick')
+  const isBridged = () => root.matches('.is-bridged')
 
   // capture: before the engine, which skips handled keys
   document.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || !isOurs(e)) return
-    if (isInKick() && NOT_IN_KICK.includes(e.key.toLowerCase())) return e.preventDefault()
+    const key = e.key.toLowerCase()
+    if (isInKick() && (NOT_IN_KICK.includes(key) || (!isBridged() && NOR_ALONE.includes(key)))) return e.preventDefault()
     const run = {
       arrowleft: () => skip(-SKIP_S),
       arrowright: () => skip(SKIP_S),
@@ -35,7 +38,7 @@ export function addShortcuts(root: HTMLElement, player: EnginePlayer, isActive: 
 
   // after the engine, which changes the volume
   document.addEventListener('keydown', (e) => {
-    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && isOurs(e) && !isInKick()) showLevel()
+    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && isOurs(e) && (!isInKick() || isBridged())) showLevel()
   })
 }
 

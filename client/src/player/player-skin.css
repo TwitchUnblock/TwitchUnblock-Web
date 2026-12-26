@@ -261,10 +261,16 @@
 .kick-frame.is-small { width: min(100%, 760px); }
 .kick-frame:not(.is-on) { pointer-events: none; }
 /* of ours, only the big play once stopped. in Safari, anything over it leaves its bar stuck */
-html:not(.tv) .player.is-kick {
+html:not(.tv) .player.is-kick:not(.is-bridged) {
   &:not(.paused) .p-ui, .p-ui > :not(.p-big) { display: none; }
 }
 /* the tv's remote can't get into it */
+/* with the extension it is a picture: ours on top, as with any live. resizing it now would reset Kick's sound */
+.kick-frame.is-bridged { pointer-events: none; }
+.player.is-bridged :is(.p-pip, .p-delay, .p-knob) { display: none; }
+.player.is-bridged .p-progress { pointer-events: none; }
+/* a tile has no list of Kick's qualities */
+.mtile .player.is-bridged .p-quality { display: none; }
 html.tv .kick-frame { pointer-events: none; }
 html.tv .player.is-kick :is(.p-quality .p-q-speed, .p-pip, .p-delay, .p-vol, .p-knob), html.tv .mtile .player.is-kick .p-quality { display: none; }
 html.tv .player.is-kick .p-progress { pointer-events: none; }

@@ -212,14 +212,25 @@ export function playKickLive(player: EnginePlayer, { slug, thumb, startedAt }: {
   root.classList.add('is-kick')
   // muted from another live, there would be no way back
   if (isPhone()) video.muted = false
-  const stop = playKick(video, slug)
+  const engine = player as EnginePlayer & {
+    links: Record<string, string>; quality: string | null
+    setQuality: (key: string) => void; updateQualityLabel: () => void
+  }
+  const kick = playKick(video, slug, ({ names, current }) => {
+    engine.links = Object.fromEntries(['Auto', ...names].map((name) => [name, '']))
+    engine.quality = current
+    engine.updateQualityLabel()
+  })
+  engine.setQuality = (key) => kick.setQuality(key)
   video.poster = thumb
   // full, and not to be moved: Kick's player can't go back
   player.setLiveTimeline({ startedAt: Date.parse(startedAt ?? ''), onRewind: () => true })
   player.togglePlay()
   return () => {
+    // back to the engine's own
+    Reflect.deleteProperty(engine, 'setQuality')
     player.stop()
-    stop()
+    kick.stop()
     root.classList.remove('is-kick')
   }
 }
