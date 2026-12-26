@@ -224,5 +224,8 @@
   },
   "proxyInUse": {
     "message": "en uso"
+  },
+  "language": {
+    "message": "Idioma"
   }
 }

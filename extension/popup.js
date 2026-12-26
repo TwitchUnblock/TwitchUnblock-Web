@@ -31,20 +31,36 @@ const DEFAULT_SETTINGS = { siteEnabled: true, autoClaim: true, allowSpend: true,
 
 const $ = (id) => document.getElementById(id);
 
-const LANG = (() => {
+// la fenêtre est en anglais tant qu'une autre langue n'est pas choisie : api.i18n
+// suit le navigateur sans pouvoir en changer, les textes sont donc lus ici
+const LANG_KEY = "popupLang";
+const LANGS = ["en", "es", "fr", "it", "ru", "ja", "ar"];
+let LANG = "en";
+let messages = {};
+
+async function loadMessages() {
   try {
-    return api.i18n.getUILanguage() || "en";
+    const got = await api.storage.local.get(LANG_KEY);
+    if (got && LANGS.includes(got[LANG_KEY])) LANG = got[LANG_KEY];
   } catch (e) {
-    return "en";
+    // rien d'enregistré : anglais
   }
-})();
+  const res = await fetch(api.runtime.getURL("_locales/" + LANG + "/messages.json"));
+  messages = await res.json();
+}
 
 function t(key, subs) {
-  try {
-    return api.i18n.getMessage(key, subs) || key;
-  } catch (e) {
-    return key;
-  }
+  const entry = messages[key];
+  if (!entry) return key;
+  return entry.message.replace(/\$(\w+)\$/g, (all, name) => {
+    const place = (entry.placeholders || {})[name.toLowerCase()];
+    return place && subs ? String(subs[Number(place.content.slice(1)) - 1]) : all;
+  });
+}
+
+async function pickLanguage(lang) {
+  await api.storage.local.set({ [LANG_KEY]: lang });
+  location.reload();
 }
 
 function fmtDate(ms) {
@@ -61,6 +77,8 @@ function setDot(el, kind) {
 
 function localize() {
   document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  $("lang").value = LANG;
   for (const el of document.querySelectorAll("[data-i18n]")) {
     const text = t(el.dataset.i18n);
     if (text) el.textContent = text;
@@ -601,25 +619,31 @@ async function loadProxies() {
 
 // --- Démarrage ---------------------------------------------------------------------
 
-localize();
-// Ouverte dans un onglet par le site (proxy.settings) : plus large, centrée.
-try {
-  if (new URLSearchParams(location.search).get("tab") === "1") document.body.classList.add("tab");
-} catch (e) {
-  // fenêtre normale
+async function start() {
+  await loadMessages();
+  localize();
+  // Ouverte dans un onglet par le site (proxy.settings) : plus large, centrée.
+  try {
+    if (new URLSearchParams(location.search).get("tab") === "1") document.body.classList.add("tab");
+  } catch (e) {
+    // fenêtre normale
+  }
+  $("session-text").textContent = t("sessionChecking");
+  $("diag").addEventListener("click", diagnose);
+  $("lang").addEventListener("change", (e) => pickLanguage(e.target.value));
+  $("grant").addEventListener("click", grant);
+  $("proxy-add").addEventListener("click", addProxy);
+  $("proxy-grant").addEventListener("click", grantProxy);
+  $("open-twitch").addEventListener("click", () => {
+    Promise.resolve(api.tabs.create({ url: "https://www.twitch.tv/login" })).catch(() => {});
+    window.close();
+  });
+  // Fenêtre fermée avant l'enregistrement d'une frappe : enregistrée quand même.
+  window.addEventListener("pagehide", () => { flushProxySaves(); });
+  loadSettings();
+  checkPermissions();
+  showState();
+  loadProxies();
 }
-$("session-text").textContent = t("sessionChecking");
-$("diag").addEventListener("click", diagnose);
-$("grant").addEventListener("click", grant);
-$("proxy-add").addEventListener("click", addProxy);
-$("proxy-grant").addEventListener("click", grantProxy);
-$("open-twitch").addEventListener("click", () => {
-  Promise.resolve(api.tabs.create({ url: "https://www.twitch.tv/login" })).catch(() => {});
-  window.close();
-});
-// Fenêtre fermée avant l'enregistrement d'une frappe : enregistrée quand même.
-window.addEventListener("pagehide", () => { flushProxySaves(); });
-loadSettings();
-checkPermissions();
-showState();
-loadProxies();
+
+start();
