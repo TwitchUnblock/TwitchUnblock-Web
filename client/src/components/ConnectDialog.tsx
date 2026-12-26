@@ -1,3 +1,4 @@
+import { OWN_URL } from '../../../public/assets/js/connect.js'
 import { SITES } from '../../../public/assets/js/move.js'
 import { closeConnect, showConnect, useConnect, useConnectDrawer, type ConnectView } from '../connect'
 import type { IconName } from '../icons'
@@ -16,7 +17,7 @@ import { Spinner } from './Spinner'
 export function ConnectDialog() {
   const { isOpen, opened, view } = useConnectDrawer()
   const { availability, session, version } = useConnect()
-  const title = { home: 'TwitchUnblock Connect', drops: t('dp_title'), badge: ui('chatBadge'), recap: t('rc_title') }[view]
+  const title = { home: 'Unblock Connect', drops: t('dp_title'), badge: ui('chatBadge'), recap: t('rc_title') }[view]
   const account = availability === 'on' && session ? `@${session.login}${version ? ` · ${version}` : ''}` : undefined
   return (
     <Dialog isDrawer isOpen={isOpen} onClose={closeConnect} title={title} subtitle={view === 'home' ? account : undefined} onBack={view === 'home' ? undefined : () => showConnect('home')}>
@@ -35,7 +36,7 @@ const lightRows = (list: HTMLElement | null) => (list ? hoverBackground(list, 'i
 function Home() {
   const { availability, session, mismatch, update, installUrl, hasDrops, hasBadge, hasRecap } = useConnect()
   if (availability === 'idle' || availability === 'detecting') return <div className="grid h-24 place-items-center"><Spinner /></div>
-  if (availability === 'absent' && !SITES.includes(location.origin)) {
+  if (availability === 'absent' && !OWN_URL && !SITES.includes(location.origin)) {
     const site = new URL(SITES[0]).host
     return (
       <div className="grid gap-4">
@@ -49,7 +50,7 @@ function Home() {
       <div className="grid gap-4">
         <p className="text-pretty text-sm text-muted">{ui('connectPitch')}</p>
         <a href={installUrl} target="_blank" rel="noopener noreferrer" className={MAIN_LINK}>{t('connect_install')}</a>
-        <p className="text-pretty text-center text-xs text-muted">{ui('connectSafe')}</p>
+        <p className="text-pretty text-center text-xs text-muted">{ui(OWN_URL ? 'connectLoad' : 'connectSafe')}</p>
       </div>
     )
   }
