@@ -145,7 +145,7 @@ async function bundle(info) {
     format: 'iife',
     define: { TU_TV_VERSION: JSON.stringify(info.version), TU_TV_BUILD: JSON.stringify(gitSha()) },
   }).catch((e) => fail(`esbuild (app.js) : ${e.message}`))
-  const css = await esbuild.build({ ...common, entryPoints: [join(SRC, 'app.css')], outfile: join(APP, 'app.css') })
+  const css = await esbuild.build({ ...common, entryPoints: [join(SRC, 'app.css')], external: ['fonts/*'], outfile: join(APP, 'app.css') })
     .catch((e) => fail(`esbuild (app.css) : ${e.message}`))
   const warnings = [...js.warnings, ...css.warnings]
   if (warnings.length) {
@@ -235,6 +235,8 @@ rmSync(APP, { recursive: true, force: true })
 mkdirSync(APP, { recursive: true })
 for (const f of ['appinfo.json', info.icon, info.largeIcon]) copyFileSync(join(WEBOS, f), join(APP, f))
 for (const f of ['index.html', 'config.js']) copyFileSync(join(SRC, f), join(APP, f))
+mkdirSync(join(APP, 'fonts'), { recursive: true })
+for (const f of ['Allo-latin.woff2', 'Allo-cyrillic.woff2', 'Allo-LICENSE.txt']) copyFileSync(join(ROOT, 'public/assets/vendor', f), join(APP, 'fonts', f))
 const hls = await vendorHls()
 step(`hls.js ${hls} : vendor/hls.min.js (empreinte vérifiée)`)
 const size = await bundle(info)
