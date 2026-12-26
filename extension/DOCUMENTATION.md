@@ -196,6 +196,9 @@ published one.
   site's address (content script, injected again into tabs already open after an
   install or an update: under Chrome, the old one is left orphaned and goes silent). A
   setting changed in the window is announced right away to these tabs.
+  `player.kick.com` (content script in the page's world): takes messages only from the
+  site that embeds it. It hides Kick's own controls there and never goes above 720p, what
+  Kick offers outside its site. It reads no account and sends nothing anywhere.
 
 ## Development notes
 
@@ -206,6 +209,7 @@ published one.
 | `manifest.json` | MV3, Chrome version (`service_worker`); `dev/build-firefox.mjs` derives the Firefox version from it (`scripts`, gecko ID) |
 | `background.js` | protocol operations, session, integrity token, limits, cache |
 | `content.js` | page ↔ background bridge, nothing else |
+| `kick.js` | inside Kick's official player (`player.kick.com`): the site's play, sound, volume and quality controls. Does nothing until the site, its parent page, says hello |
 | `redirect.js` | twitch.tv → site, only while *Open twitch.tv on TwitchUnblock* is on |
 | `popup.html`, `popup.js` | window: status, settings, diagnostic |
 | `_locales/*/messages.json` | texts in en, fr, es, ru, it, ja, ar |
@@ -257,9 +261,10 @@ variables, same headers.
 | current drop | `dropCurrentSession(channelID:)` | iOS `refreshSession` |
 | claim a drop | `DropsPage_ClaimDropRewards` | iOS `claim` |
 | pulse | `streamPlaybackAccessToken` on behalf of the account, usher, last variant, HEAD of the new segments | iOS `accountPlaybackToken`, `lowestVariant`, `poll` |
-| rewards | `communityPointsSettings { isEnabled customRewards … }` | iOS `fetchRewards` |
+| rewards | `communityPointsSettings { isEnabled customRewards … automaticRewards … }` | iOS `fetchRewards`; `automaticRewards` (“Highlight My Message” only): raw request, **not in the iOS app** |
 | end of cooldown | `customRewards { id cooldownExpiresAt }` | raw request, **not in the iOS app** |
 | redemption | `redeemCommunityPointsCustomReward` (mutation written out in plain text) | iOS `redeem` |
+| highlighted message | `sendHighlightedChatMessage` (mutation written out in plain text) | raw request, **not in the iOS app** |
 | higher qualities | `streamPlaybackAccessToken` on behalf of the account, usher with `supported_codecs`, then each variant's playlist | iOS `accountPlaybackToken`, `HigherQualities`, `usherLiveLinks` |
 | follow | `user(login) { id self { follower { followedAt } } }`, `FollowButton_FollowUser`, `FollowButton_UnfollowUser` | iOS `FollowButton` |
 | clip | `user(login) { id stream { id createdAt } }`, then `CreateClip` (plain text; without `broadcastID` and `error` if Twitch's schema refuses them) | iOS `ClipCreator` |

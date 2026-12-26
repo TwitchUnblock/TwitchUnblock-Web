@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="icons/icon-128.png" width="96" alt="TwitchUnblock Connect icon">
+<img src="icons/icon-128.png" width="96" alt="Unblock Connect icon">
 
-# TwitchUnblock Connect
+# Unblock Connect
 
-**Lets the [TwitchUnblock website](https://twitchunblock-web.pages.dev) use your twitch.tv session,<br>without the session ever leaving the extension.**
+**Lets the [Unblock website](https://twitchunblock-web.pages.dev) use your twitch.tv session,<br>without the session ever leaving the extension.**
 
 <a href="https://addons.mozilla.org/firefox/addon/twitchunblock-connect/"><img src="https://img.shields.io/badge/Firefox-Add--ons-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Get it on Firefox Add-ons"></a>
 <a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest"><img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Brave-zip-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Download for Chrome, Edge and Brave"></a>

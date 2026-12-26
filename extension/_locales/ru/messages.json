@@ -1,15 +1,12 @@
 {
   "extName": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Связывает сайт TwitchUnblock с вашей сессией Twitch: баллы, сундуки, Drops, награды, прогнозы, опросы. Сессия остаётся здесь."
+    "message": "Связывает Unblock с сессией Twitch: баллы, дропсы, награды и опросы. Сессия остаётся здесь."
   },
   "actionTitle": {
-    "message": "TwitchUnblock Connect"
-  },
-  "subtitle": {
-    "message": "Ваша сессия Twitch для сайта TwitchUnblock"
+    "message": "Unblock Connect"
   },
   "stateTitle": {
     "message": "Состояние"
@@ -26,19 +23,19 @@
     }
   },
   "sessionNone": {
-    "message": "Войдите в twitch.tv в этом браузере."
+    "message": "Войдите на twitch.tv"
   },
   "sessionInvalid": {
-    "message": "Twitch отклонил сессию: войдите в twitch.tv заново."
+    "message": "Сессия истекла. Войдите на twitch.tv снова."
   },
   "sessionError": {
-    "message": "Не удалось проверить сессию Twitch (сеть?)."
+    "message": "Не удалось проверить сессию. Проверьте подключение."
   },
   "openTwitch": {
     "message": "Открыть twitch.tv"
   },
   "integrityUntil": {
-    "message": "Токен целостности действителен до $DATE$",
+    "message": "Подтверждено до $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,151 +43,75 @@
     }
   },
   "integrityNone": {
-    "message": "Токена целостности пока нет: он будет получен при первом действии, которому он нужен."
+    "message": "Ещё не подтверждено"
   },
   "permsMissing": {
-    "message": "Браузер выдал расширению не все нужные доступы (twitch.tv и сайт TwitchUnblock)."
+    "message": "Не хватает доступов."
   },
   "permsGrant": {
     "message": "Разрешить доступ"
   },
   "permsHint": {
-    "message": "Если ничего не происходит: откройте управление дополнениями, выберите TwitchUnblock Connect, затем «Разрешения», и разрешите все сайты."
+    "message": "Ничего не происходит? В дополнениях откройте «Разрешения» и разрешите все сайты."
   },
   "settingsTitle": {
     "message": "Настройки"
   },
   "setSite": {
-    "message": "Подключение к сайту TwitchUnblock"
+    "message": "Подключить Unblock"
   },
   "setSiteHelp": {
-    "message": "Сайт может читать ваши баллы, Drops, награды, прогнозы и опросы, воспроизводить трансляции в 1440p и выше через ваш аккаунт и использовать вашу сессию для действий ниже."
+    "message": "Баллы, дропсы, опросы и 1440p с вашим аккаунтом"
   },
   "setClaim": {
-    "message": "Получать автоматически (сундуки и Drops)"
+    "message": "Забирать автоматически"
   },
   "setClaimHelp": {
-    "message": "Получает бонусные сундуки и завершённые Drops, пока вы смотрите трансляцию на сайте."
+    "message": "Сундуки и готовые дропсы"
   },
   "setSpend": {
-    "message": "Прогнозы, голоса и награды с сайта"
+    "message": "Прогнозы, голоса и награды"
   },
   "setSpendHelp": {
-    "message": "Только после настоящего клика на сайте и его подтверждения."
+    "message": "Только после клика и подтверждения"
   },
   "setOpenOnSite": {
-    "message": "Открывать twitch.tv в TwitchUnblock"
+    "message": "Открывать ссылки Twitch здесь"
   },
   "setOpenOnSiteHelp": {
-    "message": "Страницы каналов, VOD, клипов и категорий twitch.tv открываются на сайте. Вход и настройки остаются на Twitch; добавьте ?tu=0 к адресу, чтобы остаться там."
+    "message": "Добавьте ?tu=0 к ссылке, чтобы остаться на Twitch"
   },
   "diagTitle": {
-    "message": "Диагностика"
+    "message": "Проверка связи"
   },
   "diagButton": {
-    "message": "Запустить диагностику"
+    "message": "Проверить связь"
   },
   "diagRunning": {
-    "message": "Проверка сессии и получение нового токена целостности… (несколько секунд)"
+    "message": "Проверка…"
   },
   "diagFailed": {
-    "message": "Фоновая часть расширения не ответила."
-  },
-  "diagSessionOk": {
-    "message": "Сессия в порядке — @$LOGIN$ (id $ID$)",
-    "placeholders": {
-      "login": {
-        "content": "$1"
-      },
-      "id": {
-        "content": "$2"
-      }
-    }
+    "message": "Расширение не ответило. Перезагрузите его и повторите."
   },
   "diagSessionNone": {
-    "message": "Нет сессии Twitch: отсутствует cookie auth-token. Войдите в twitch.tv."
+    "message": "Войдите на twitch.tv и проверьте снова."
   },
   "diagSessionInvalid": {
-    "message": "Twitch отклонил сессию (истекла или недействительна)."
+    "message": "Сессия истекла. Войдите на twitch.tv снова."
   },
   "diagSessionError": {
-    "message": "Не удалось проверить сессию: $CODE$",
+    "message": "Не удалось проверить сессию ($CODE$).",
     "placeholders": {
       "code": {
         "content": "$1"
       }
     }
   },
-  "diagClientId": {
-    "message": "Client-ID токена: $ID$",
-    "placeholders": {
-      "id": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagAuthToken": {
-    "message": "auth-token: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityOk": {
-    "message": "Токен целостности получен: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityUntil": {
-    "message": "Истекает: $DATE$",
-    "placeholders": {
-      "date": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagDevice": {
-    "message": "Устройство: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagVia": {
-    "message": "Получен через $VIA$",
-    "placeholders": {
-      "via": {
-        "content": "$1"
-      }
-    }
-  },
-  "viaTab": {
-    "message": "уже открытую вкладку twitch.tv"
-  },
-  "viaTemp": {
-    "message": "временную вкладку twitch.tv (затем закрыта)"
-  },
   "diagIntegrityFail": {
-    "message": "Не удалось получить токен целостности ($DETAIL$).",
+    "message": "Twitch не подтвердил этот браузер ($DETAIL$).",
     "placeholders": {
       "detail": {
         "content": "$1"
-      }
-    }
-  },
-  "maskFormat": {
-    "message": "$HEAD$… ($LEN$ симв.)",
-    "placeholders": {
-      "head": {
-        "content": "$1"
-      },
-      "len": {
-        "content": "$2"
       }
     }
   },
@@ -198,7 +119,7 @@
     "message": "Безопасность"
   },
   "securityText": {
-    "message": "Ваша сессия Twitch и токены никогда не покидают расширение. Сайт может запрашивать только закрытый список действий; прогнозы, голоса и награды требуют настоящего клика. Данные отправляются только в Twitch. Для 1440p сайт получает только переписанные плейлисты трансляции — адреса фрагментов видео, но не ваш токен воспроизведения. С «Мой прокси» токен и плейлисты трансляции идут через ваш прокси, со сквозным шифрованием до Twitch."
+    "message": "Сессия и токены не покидают расширение. Сайт может запросить только заданный список действий, а ставки, голоса и награды требуют вашего клика. Мы отправляем данные только в Twitch. Для 1440p сайт получает адреса видео, но не токен воспроизведения. С вашим прокси токен и плейлисты идут через него, зашифрованные до Twitch."
   },
   "versionLabel": {
     "message": "Версия $VERSION$",
@@ -212,16 +133,16 @@
     "message": "Мои прокси"
   },
   "proxyIntro": {
-    "message": "Для сайта TwitchUnblock: токен и плейлисты трансляции идут через ваш HTTP-прокси, видео по-прежнему загружается напрямую. До 5 штук, по порядку источников сайта (Настройки → Плеер). Вставьте «логин:пароль@хост:порт», чтобы заполнить три поля."
+    "message": "Токен и плейлисты эфира идут через ваш HTTP-прокси, видео напрямую. До 5. Вставьте логин:пароль@хост:порт, чтобы заполнить поля."
   },
   "proxyChromeNote": {
-    "message": "Chrome: пока трансляция идёт через прокси, адреса трансляций Twitch во всём браузере (включая twitch.tv) тоже идут через него."
+    "message": "В Chrome прокси действует и на эфиры на twitch.tv."
   },
   "proxyFirefoxNote": {
     "message": "Firefox: через прокси идут только запросы расширения."
   },
   "proxyStoredNote": {
-    "message": "Адрес, логин и пароль остаются в расширении, в этом браузере: сайт знает только номер прокси."
+    "message": "Сохраняется только в этом браузере."
   },
   "proxyName": {
     "message": "Мой прокси"
@@ -241,7 +162,7 @@
     "message": "Разрешить Firefox использовать прокси"
   },
   "proxyPermHint": {
-    "message": "Без этого разрешения Firefox не позволит расширению использовать прокси. Его можно выдать позже в about:addons."
+    "message": "Firefox требует это разрешение для прокси. Его можно выдать позже в about:addons."
   },
   "proxyAddress": {
     "message": "хост:порт"
@@ -262,16 +183,16 @@
     "message": "Проверка…"
   },
   "proxyBadAddress": {
-    "message": "Адрес отклонён: хост:порт (http:// необязательно)."
+    "message": "Формат: хост:порт"
   },
   "proxyOk": {
     "message": "Twitch отвечает через этот прокси"
   },
   "proxyUnreachable": {
-    "message": "Прокси не отвечает (адрес, порт, сеть)"
+    "message": "Прокси не ответил. Проверьте адрес и порт."
   },
   "proxyAuth": {
-    "message": "Учётные данные отсутствуют или отклонены прокси (407)"
+    "message": "Прокси отклонил логин или пароль"
   },
   "proxyRefused": {
     "message": "Twitch отказывает через этот прокси ($CODE$)",
@@ -285,12 +206,18 @@
     "message": "Сейчас используется другой прокси: повторите через несколько секунд"
   },
   "proxyConflict": {
-    "message": "Прокси Chrome уже управляет другое расширение (VPN, TTV LOL PRO…) или политика"
+    "message": "Прокси управляет другое расширение или политика"
   },
   "proxyPermission": {
     "message": "Firefox не разрешил расширению использовать прокси"
   },
   "proxyInUse": {
     "message": "используется"
+  },
+  "language": {
+    "message": "Язык"
+  },
+  "diagOk": {
+    "message": "Всё в порядке"
   }
 }

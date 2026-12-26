@@ -31,6 +31,12 @@
       "js": ["content.js"],
       "run_at": "document_start",
       "all_frames": false
+    },
+    {
+      "matches": ["https://player.kick.com/*"],
+      "js": ["kick.js"],
+      "all_frames": true,
+      "world": "MAIN"
     }
   ],
   "permissions": [

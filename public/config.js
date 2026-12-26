@@ -4,5 +4,7 @@
 // Clés possibles : apiUrl, twitchClientId, redirectUri, fallbackApiUrls
 // (Workers de secours quand le quota du jour est atteint, README
 // « Fallback Worker ») et relayUrl (relais vidéo sur un serveur à soi,
-// README « Video relay »).
+// README « Video relay »). kickClientId : application Kick du site, pour
+// connecter un compte Kick (DOCUMENTATION.md, KICK_CLIENT_ID). connectUrl :
+// zip de l'extension faite pour ce site, l'officielle n'y marchant pas.
 window.TU_CONFIG = window.TU_CONFIG || {}

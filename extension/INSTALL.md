@@ -1,7 +1,7 @@
-# Install TwitchUnblock Connect
+# Install Unblock Connect
 
-TwitchUnblock Connect is a small extension for desktop browsers. It lets the
-[TwitchUnblock website](https://twitchunblock-web.pages.dev) use the Twitch session of your
+Unblock Connect is a small extension for desktop browsers. It lets the
+[Unblock website](https://twitchunblock-web.pages.dev) use the Twitch session of your
 browser, so that while you watch a live on the site you can:
 
 - earn channel points (balance and watch streak above the chat),
@@ -16,7 +16,7 @@ browser, so that while you watch a live on the site you can:
 - clip the live with your account, see all your drops campaigns on one page, and get your
   points, chests, predictions and drops live (new in 0.3.0).
 
-Your Twitch session never leaves the extension: nothing goes through TwitchUnblock's servers,
+Your Twitch session never leaves the extension: nothing goes through Unblock's servers,
 and spending points always needs a click from you. For 1440p, the site only gets the live's
 playlists, rewritten by the extension (the addresses of the video pieces), never your session
 or your playback token.
@@ -47,12 +47,12 @@ themselves; reload them if the site doesn't see it.
 
 ## Firefox (version 140 or later)
 
-1. Open [TwitchUnblock Connect on Firefox Add-ons](https://addons.mozilla.org/firefox/addon/twitchunblock-connect/)
+1. Open [Unblock Connect on Firefox Add-ons](https://addons.mozilla.org/firefox/addon/twitchunblock-connect/)
    and click **Add to Firefox**.
 2. Firefox lists what the extension can access and the data it sends to Twitch: click
    **Add**.
 3. Open the extension from the Extensions menu (puzzle icon). If it asks for access to
-   twitch.tv and the TwitchUnblock site, allow it (or `about:addons` → TwitchUnblock
+   twitch.tv and the Unblock site, allow it (or `about:addons` → Unblock
    Connect → Permissions).
 
 **Updating**: nothing to do. Firefox installs each new version by itself once Mozilla has
@@ -69,10 +69,10 @@ from Firefox Add-ons once.
 
 1. Log in to [twitch.tv](https://www.twitch.tv) in the same browser.
 2. Open [twitchunblock-web.pages.dev](https://twitchunblock-web.pages.dev) → **Settings →
-   TwitchUnblock Connect**: it should show the extension as installed, with your account.
+   Unblock Connect**: it should show the extension as installed, with your account.
 3. Watch a live: your points balance shows above the chat, chests are claimed for you, and
    predictions, polls, rewards and drops get their buttons. With 0.3.0: **Clip** next to
-   the live's title, and **Settings → TwitchUnblock Connect → My drops** for all your
+   the live's title, and **Settings → Unblock Connect → My drops** for all your
    campaigns.
 4. For 1440p and above: **Settings → Player → Higher qualities (1440p and above)** (needs
    version 0.2.0). Only channels streaming above 1080p (Enhanced Broadcasting) have them;

@@ -4,8 +4,8 @@
 // Fenêtre de TwitchUnblock Connect.
 //
 // Elle ne voit jamais les jetons : l'arrière-plan lui donne un état nettoyé
-// (pseudo, échéance du jeton d'intégrité) et, pour le diagnostic, des jetons
-// masqués (4 premiers caractères et longueur). Les réglages ne se changent
+// (pseudo, date de fin du jeton d'intégrité) ; aucun jeton n'est affiché,
+// même masqué. Les réglages ne se changent
 // qu'ici, dans storage.local ; la page du site ne peut pas les toucher.
 // ---------------------------------------------------------------------------
 
@@ -31,43 +31,78 @@ const DEFAULT_SETTINGS = { siteEnabled: true, autoClaim: true, allowSpend: true,
 
 const $ = (id) => document.getElementById(id);
 
-const LANG = (() => {
+// la fenêtre est en anglais tant qu'une autre langue n'est pas choisie : api.i18n
+// suit le navigateur sans pouvoir en changer, les textes sont donc lus ici
+const LANG_KEY = "popupLang";
+const LANGS = ["en", "es", "fr", "it", "ru", "ja", "ar"];
+let LANG = "en";
+let messages = {};
+
+async function loadMessages() {
   try {
-    return api.i18n.getUILanguage() || "en";
+    const got = await api.storage.local.get(LANG_KEY);
+    if (got && LANGS.includes(got[LANG_KEY])) LANG = got[LANG_KEY];
   } catch (e) {
-    return "en";
+    // rien d'enregistré : anglais
   }
-})();
+  messages = await readMessages(LANG);
+}
+
+async function readMessages(lang) {
+  const res = await fetch(api.runtime.getURL("_locales/" + lang + "/messages.json"));
+  return res.json();
+}
 
 function t(key, subs) {
-  try {
-    return api.i18n.getMessage(key, subs) || key;
-  } catch (e) {
-    return key;
-  }
+  const entry = messages[key];
+  if (!entry) return key;
+  return entry.message.replace(/\$(\w+)\$/g, (all, name) => {
+    const place = (entry.placeholders || {})[name.toLowerCase()];
+    return place && subs ? String(subs[Number(place.content.slice(1)) - 1]) : all;
+  });
+}
+
+// les textes changent sur place : recharger refermait tout et perdait le défilement
+let wanted = "";
+async function pickLanguage(lang) {
+  wanted = lang;
+  const next = await readMessages(lang);
+  if (wanted !== lang) return;
+  LANG = lang;
+  messages = next;
+  localize(true);
+  $("diag-session").textContent = "";
+  $("diag-integrity").textContent = "";
+  showProxyNote();
+  renderProxies();
+  showState();
+  await api.storage.local.set({ [LANG_KEY]: lang });
 }
 
 function fmtDate(ms) {
   try {
-    return new Date(ms).toLocaleString(LANG, { dateStyle: "short", timeStyle: "short" });
+    return new Date(ms).toLocaleDateString(LANG, { dateStyle: "short" });
   } catch (e) {
-    return new Date(ms).toLocaleString();
+    return new Date(ms).toLocaleDateString();
   }
-}
-
-function fmtMask(m) {
-  return m && typeof m.head === "string" ? t("maskFormat", [m.head, String(m.len)]) : "—";
 }
 
 function setDot(el, kind) {
   el.className = "dot" + (kind ? " " + kind : "");
 }
 
-function localize() {
+function localize(isSwap) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  const picked = document.querySelector('#lang input[value="' + LANG + '"]');
+  picked.checked = true;
+  $("lang-name").textContent = picked.nextElementSibling.textContent;
   for (const el of document.querySelectorAll("[data-i18n]")) {
     const text = t(el.dataset.i18n);
-    if (text) el.textContent = text;
+    if (!text || el.textContent === text) continue;
+    el.textContent = text;
+    if (isSwap && !calm) el.animate({ opacity: [0, 1], filter: ["blur(2px)", "none"] }, { duration: 150, easing: "ease-out" });
   }
   $("version").textContent = t("versionLabel", [api.runtime.getManifest().version]);
 }
@@ -174,6 +209,7 @@ async function loadSettings() {
     box.addEventListener("change", () => saveSetting(k, box.checked));
   }
   updateDependents();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
 }
 
 // --- Autorisations (surtout Firefox, où l'utilisateur peut les retirer) --------
@@ -210,35 +246,46 @@ function grant() {
 
 // --- Diagnostic ------------------------------------------------------------------
 
-async function diagnose() {
+// le bouton dit où en est le diagnostic, puis reprend son texte
+const RESULT_MS = 1800;
+const MIN_BUSY_MS = 500;
+let diagTimer;
+function diagState(state) {
+  clearTimeout(diagTimer);
   const btn = $("diag");
+  btn.dataset.state = state;
+  btn.disabled = state === "busy";
+  if (state === "busy") btn.setAttribute("aria-label", t("diagRunning"));
+  else btn.removeAttribute("aria-label");
+  if (state === "ok" || state === "err") diagTimer = setTimeout(() => diagState("idle"), RESULT_MS);
+}
+
+async function diagnose() {
   const outS = $("diag-session");
   const outI = $("diag-integrity");
-  btn.disabled = true;
-  outS.className = "result";
-  outS.textContent = t("diagRunning");
-  outI.className = "result";
-  outI.textContent = "";
+  diagState("busy");
+  $("diag-session").textContent = "";
+  $("diag-integrity").textContent = "";
+  const shown = new Promise((done) => setTimeout(done, MIN_BUSY_MS));
   let r = null;
   try {
     r = await ask("diagnose");
   } catch (e) {
     r = null;
   }
-  btn.disabled = false;
+  await shown;
+  diagState(r && r.session && r.session.ok && (!r.integrity || r.integrity.ok) ? "ok" : "err");
   if (!r || !r.session) {
     outS.className = "result err";
     outS.textContent = t("diagFailed");
+    outI.textContent = "";
     return;
   }
   const s = r.session;
   if (s.ok) {
-    outS.className = "result ok";
-    outS.textContent = [
-      t("diagSessionOk", [s.login, s.userId]),
-      t("diagClientId", [s.clientId || "—"]),
-      t("diagAuthToken", [fmtMask(s.token)])
-    ].join("\n");
+    // lu à voix haute seulement : à l'écran, la coche suffit
+    outS.className = "result spoken";
+    outS.textContent = r.integrity && !r.integrity.ok ? "" : t("diagOk");
   } else {
     outS.className = "result err";
     outS.textContent =
@@ -248,13 +295,7 @@ async function diagnose() {
   }
   const i = r.integrity;
   if (i && i.ok) {
-    outI.className = "result ok";
-    outI.textContent = [
-      t("diagIntegrityOk", [fmtMask(i.token)]),
-      t("diagIntegrityUntil", [fmtDate(i.until)]),
-      t("diagDevice", [fmtMask(i.device)]),
-      t("diagVia", [t(i.via === "tab" ? "viaTab" : "viaTemp")])
-    ].join("\n");
+    outI.textContent = "";
   } else if (i) {
     outI.className = "result err";
     outI.textContent = t("diagIntegrityFail", [i.detail || "—"]);
@@ -571,6 +612,15 @@ function grantProxy() {
   requestProxyPermission().then(() => checkProxyPermission());
 }
 
+function closeLanguages() {
+  $("lang").querySelector("summary").focus({ preventScroll: true });
+  $("lang").open = false;
+}
+
+function showProxyNote() {
+  $("proxy-browser-note").textContent = t(IS_FIREFOX ? "proxyFirefoxNote" : "proxyChromeNote");
+}
+
 async function loadProxies() {
   try {
     const got = await api.storage.local.get(PROXY_KEY);
@@ -588,33 +638,59 @@ async function loadProxies() {
   } catch (e) {
     // pas de résultat connu
   }
-  $("proxy-browser-note").textContent = t(IS_FIREFOX ? "proxyFirefoxNote" : "proxyChromeNote");
+  showProxyNote();
   renderProxies();
   checkProxyPermission();
-  if (location.hash === "#proxies") $("proxies").scrollIntoView({ block: "start" });
+  if (location.hash === "#proxies") {
+    $("proxies").open = true;
+    $("proxies").scrollIntoView({ block: "start" });
+  }
 }
 
 // --- Démarrage ---------------------------------------------------------------------
 
-localize();
-// Ouverte dans un onglet par le site (proxy.settings) : plus large, centrée.
-try {
-  if (new URLSearchParams(location.search).get("tab") === "1") document.body.classList.add("tab");
-} catch (e) {
-  // fenêtre normale
+async function start() {
+  await loadMessages();
+  for (const fold of document.querySelectorAll("details")) {
+    fold.addEventListener("toggle", () => {
+      if (!fold.open) return;
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => fold.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" }), 210);
+    });
+  }
+  localize();
+  // Ouverte dans un onglet par le site (proxy.settings) : plus large, centrée.
+  try {
+    if (new URLSearchParams(location.search).get("tab") === "1") document.body.classList.add("tab");
+  } catch (e) {
+    // fenêtre normale
+  }
+  $("session-text").textContent = t("sessionChecking");
+  $("diag").addEventListener("click", diagnose);
+  // un clic ou Entrée choisit et referme la liste ; les flèches la parcourent
+  let arrows = false;
+  for (const radio of document.querySelectorAll("#lang input")) {
+    radio.addEventListener("keydown", (e) => {
+      arrows = e.key.startsWith("Arrow");
+      if (e.key === "Enter") closeLanguages();
+    });
+    radio.addEventListener("keyup", () => { arrows = false; });
+    radio.addEventListener("change", () => pickLanguage(radio.value));
+    radio.addEventListener("click", () => { if (!arrows) closeLanguages(); });
+  }
+  $("grant").addEventListener("click", grant);
+  $("proxy-add").addEventListener("click", addProxy);
+  $("proxy-grant").addEventListener("click", grantProxy);
+  $("open-twitch").addEventListener("click", () => {
+    Promise.resolve(api.tabs.create({ url: "https://www.twitch.tv/login" })).catch(() => {});
+    window.close();
+  });
+  // Fenêtre fermée avant l'enregistrement d'une frappe : enregistrée quand même.
+  window.addEventListener("pagehide", () => { flushProxySaves(); });
+  loadSettings();
+  checkPermissions();
+  showState();
+  loadProxies();
 }
-$("session-text").textContent = t("sessionChecking");
-$("diag").addEventListener("click", diagnose);
-$("grant").addEventListener("click", grant);
-$("proxy-add").addEventListener("click", addProxy);
-$("proxy-grant").addEventListener("click", grantProxy);
-$("open-twitch").addEventListener("click", () => {
-  Promise.resolve(api.tabs.create({ url: "https://www.twitch.tv/login" })).catch(() => {});
-  window.close();
-});
-// Fenêtre fermée avant l'enregistrement d'une frappe : enregistrée quand même.
-window.addEventListener("pagehide", () => { flushProxySaves(); });
-loadSettings();
-checkPermissions();
-showState();
-loadProxies();
+
+start();
