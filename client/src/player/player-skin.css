@@ -251,25 +251,22 @@
 .player .p-adbreak-hint { display: none; }
 @media (prefers-reduced-motion: reduce) { .player .p-adbreak { transition: none; } }
 
-/* Kick's own player, under ours (kick-video.ts) */
+/* Kick's own player, with its own controls (kick-video.ts) */
 .kick-frame {
-  position: absolute; top: 0; left: 0; border: 0; pointer-events: none;
-  width: calc(100% / var(--kick-scale)); height: calc(100% / var(--kick-scale));
+  position: absolute; top: 0; left: 0; border: 0;
+  /* not from --kick-scale, which comes a moment later: at 768 px or less it loses its volume and turns its sound on */
+  width: max(100%, 800px); height: calc(100% / var(--kick-scale));
   transform: scale(var(--kick-scale)); transform-origin: 0 0;
 }
-.player.is-kick :is(.p-quality .p-q-speed, .p-pip, .p-delay, .p-vol), .mtile .player.is-kick .p-quality { display: none; }
-/* always full: there is no going back in it */
-.player.is-kick .p-progress { pointer-events: none; }
-.player.is-kick .p-knob { display: none; }
-/* Kick's controls, while they are the ones to click */
-.is-handed > .kick-frame { pointer-events: auto; }
-.is-handed:not(.mtile) > .p-ui, .mtile.is-handed > :is(.player, .mt-top) { opacity: 0; pointer-events: none; }
-.is-handed .player * { pointer-events: none !important; }
-.is-freeing > .kick-frame { pointer-events: auto; }
-/* the browser wants a click in Kick: ours goes through to its play button */
-.kick-frame.is-narrow { --kick-scale: var(--kick-start); }
-.is-waiting > .kick-frame { pointer-events: auto; clip-path: circle(22px); }
-.is-waiting .p-ui, .is-waiting .player .p-big { pointer-events: none !important; }
-.is-waiting .player :is(.p-top, .p-bottom), .is-waiting > .p-ui > :is(.p-top, .p-bottom) { pointer-events: auto; }
-.is-waiting :is(.p-play, .p-unmute) { display: none !important; }
-.is-freeing :is(.player, .p-ui, .p-ui *, .mt-state) { pointer-events: none !important; }
+.kick-frame.is-small { width: min(100%, 760px); }
+.kick-frame:not(.is-on) { pointer-events: none; }
+/* of ours, only the big play once stopped. in Safari, anything over it leaves its bar stuck */
+html:not(.tv) .player.is-kick {
+  &:not(.paused) .p-ui, .p-ui > :not(.p-big) { display: none; }
+}
+/* the tv's remote can't get into it */
+html.tv .kick-frame { pointer-events: none; }
+html.tv .player.is-kick :is(.p-quality .p-q-speed, .p-pip, .p-delay, .p-vol, .p-knob), html.tv .mtile .player.is-kick .p-quality { display: none; }
+html.tv .player.is-kick .p-progress { pointer-events: none; }
+/* on phones its bar has no speaker: a tap on the tile gives it the sound */
+@media (pointer: coarse) and (max-width: 47.98rem) { .mtile:not(.audible) .kick-frame { pointer-events: none; } }

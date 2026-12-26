@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { mountChat } from '../chat/engine-chat'
 import { openKickChat } from '../chat/kick-chat'
 import { t, ui } from '../i18n'
@@ -39,7 +39,7 @@ export function WatchKick({ slug }: { slug: string }) {
       mount={mount}
       overlay={<Overlay phase={phase} slug={slug} onRetry={retry} />}
       isLoading={phase.kind === 'loading'}
-      header={channel && <KickHeader channel={channel} />}
+      header={(switches) => channel && <KickHeader channel={channel} switches={switches} />}
       about={channel && <PlainAbout about={channel.about} login={channel.login} name={channel.name} />}
       mini={channel && { ...channel, title: channel.stream?.title }}
     />
@@ -117,7 +117,7 @@ function Overlay({ phase, slug, onRetry }: { phase: Phase; slug: string; onRetry
   }
 }
 
-function KickHeader({ channel: c }: { channel: KickChannel }) {
+function KickHeader({ channel: c, switches }: { channel: KickChannel; switches: ReactNode }) {
   const s = c.stream
   const viewers = useViewers(c.login, s?.viewers ?? 0)
   return (
@@ -129,6 +129,7 @@ function KickHeader({ channel: c }: { channel: KickChannel }) {
       meta={s?.game && <a href={PATHS.category(c.gameSlug, 'kick')} title={s.game} className="truncate text-accent-hi transition-colors duration-150 hover:text-fg max-sm:max-w-3/5 max-sm:shrink-0">{s.game}</a>}
       actions={(
         <>
+          {switches}
           <KickFollow channel={c} />
           <ShareButton path={PATHS.channel(c.login)} outside={{ url: pageOf(c.slug), label: ui('kickLink') }} />
         </>

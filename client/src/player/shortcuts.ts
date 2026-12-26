@@ -5,8 +5,8 @@ import type { EnginePlayer } from './engine-player'
 const SKIP_S = 5
 const CHAIN_MS = 800
 const LEVEL_MS = 900
-// Kick's player has none of these
-const NOT_IN_KICK = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'j', 'l', 'i']
+// Kick's player takes none of these
+const NOT_IN_KICK = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'j', 'l', 'i', 'k', 'm', ' ']
 
 export function addShortcuts(root: HTMLElement, player: EnginePlayer, isActive: () => boolean) {
   const skip = chainedSkip(player)

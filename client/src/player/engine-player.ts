@@ -14,7 +14,7 @@ import { airedAt } from './aired-at'
 import { liveBadge } from './live-badge'
 import { liveBar } from './live-bar'
 import { liveDelay } from './live-delay'
-import { playKick } from './kick-video'
+import { isPhone, playKick } from './kick-video'
 import { clearMedia, showMedia, type Heading } from './media-keys'
 import type { QualityNote } from './quality-note'
 import { settingsMenu } from './settings-menu'
@@ -210,7 +210,9 @@ export function playKickLive(player: EnginePlayer, { slug, thumb, startedAt }: {
   // what plays can't be measured
   Object.assign(player, { health: null })
   root.classList.add('is-kick')
-  const stop = playKick(video, slug, root.querySelector<HTMLElement>('.p-mute')!)
+  // muted from another live, there would be no way back
+  if (isPhone()) video.muted = false
+  const stop = playKick(video, slug)
   video.poster = thumb
   // full, and not to be moved: Kick's player can't go back
   player.setLiveTimeline({ startedAt: Date.parse(startedAt ?? ''), onRewind: () => true })

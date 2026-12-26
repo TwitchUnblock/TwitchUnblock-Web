@@ -147,6 +147,11 @@
 .mt-btns { transition: opacity 150ms ease; }
 .mtile:has(> .player:not(.ui, .paused)) .mt-btns { position: absolute; right: 8px; opacity: 0; pointer-events: none; }
 
+/* the pointer over Kick's player tells the page nothing */
+.mtile:hover:has(> .player.is-kick) .mt-btns { position: static; opacity: 1; pointer-events: auto; }
+/* Kick writes the same name and title right under ours */
+.mtile:hover:has(> .player.is-kick) > .mt-top { background: linear-gradient(#000 calc(76px * var(--kick-scale)), transparent); }
+
 /* narrow tiles */
 .mtile .player .p-bar { height: 40px; }
 @container (max-width: 456px) { .mtile .icon-btn { width: 34px; margin-inline: -1px; } }

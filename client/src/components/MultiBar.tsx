@@ -68,7 +68,7 @@ export function MultiBar({ followed, isChatOn, onChat, isTheatre, onTheatre }: P
 
 const BAR_BUTTON = 'size-9 text-muted hover:bg-surface hover:text-fg'
 
-function BarButton({ icon, label, isOn, onClick, className }: { icon: IconName; label: string; isOn?: boolean; onClick: () => void; className?: string }) {
+export function BarButton({ icon, label, isOn, onClick, className }: { icon: IconName; label: string; isOn?: boolean; onClick: () => void; className?: string }) {
   return (
     <button
       type="button"

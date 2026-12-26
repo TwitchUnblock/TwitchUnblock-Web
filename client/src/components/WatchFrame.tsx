@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import '../chat/chat-base.css'
 import '../chat/chat-skin.css'
 import '../chat/chat-connect.css'
+import { t } from '../i18n'
 import { cn } from '../lib/cn'
 import { glide, WIDE } from '../lib/glide'
 import { useTheatre } from '../lib/useTheatre'
@@ -9,6 +10,7 @@ import { useMini } from '../mini'
 import '../player/player-base.css'
 import '../player/player-skin.css'
 import { ChatPanel } from './ChatPanel'
+import { BarButton } from './MultiBar'
 import { MiniControls, MiniMove, type MiniInfo } from './MiniPlayer'
 import { SkeletonReveal } from './SkeletonReveal'
 import { HeaderSkeleton, WatchLoading } from './WatchParts'
@@ -26,7 +28,8 @@ type Props = {
   mount: (hosts: Hosts, controls: FrameControls) => () => void
   overlay: ReactNode
   isLoading: boolean
-  header: ReactNode
+  /** as a function, for a player without our bar: it places the chat and theatre buttons */
+  header: ReactNode | ((switches: ReactNode) => ReactNode)
   about: ReactNode
   mini?: MiniInfo | null
 }
@@ -41,6 +44,13 @@ export function WatchFrame({ mount, overlay, isLoading, header, about, mini = nu
   const isMini = miniHref !== null
   const [isTheatre, toggleTheatre] = useTheatre(isMini)
 
+  const setChat = useCallback((open: boolean | ((v: boolean) => boolean), isSmooth = true) => {
+    isChatOpenRef.current = typeof open === 'function' ? open(isChatOpenRef.current) : open
+    const draw = () => setIsChatOpen(isChatOpenRef.current)
+    if (isSmooth && WIDE.matches) glide(draw)
+    else draw()
+  }, [])
+
   useEffect(() => {
     if (!frame.current || !playerHost.current || !chatHost.current) return
     // the next video of a collection keeps this page
@@ -50,18 +60,22 @@ export function WatchFrame({ mount, overlay, isLoading, header, about, mini = nu
       { frame: frame.current, player: playerHost.current, chat: chatHost.current },
       {
         isChatOpen: () => isChatOpenRef.current,
-        setChat: (open) => {
-          isChatOpenRef.current = typeof open === 'function' ? open(isChatOpenRef.current) : open
-          const draw = () => setIsChatOpen(isChatOpenRef.current)
-          if (isMounted && WIDE.matches) glide(draw)
-          else draw()
-        },
+        setChat: (open) => setChat(open, isMounted),
         toggleTheatre,
       },
     )
     isMounted = true
     return unmount
-  }, [mount, toggleTheatre])
+  }, [mount, setChat, toggleTheatre])
+
+  const hasSwitches = typeof header === 'function'
+  const switches = hasSwitches && (
+    <div className="flex">
+      <BarButton icon="message-square" label={t('multi_chat')} isOn={isChatOpen} onClick={() => setChat((v) => !v)} />
+      <BarButton icon="theatre" label={t('theatre')} isOn={isTheatre} onClick={toggleTheatre} className="max-lg:hidden" />
+    </div>
+  )
+  const top = hasSwitches ? header(switches) : header
 
   return (
     <div className={cn('relative flex h-full flex-col overflow-clip md:-ms-[276px] md:ps-[276px] lg:flex-row lg:pb-3 lg:pe-3 lg:ps-[288px]', isTheatre && 'lg:bg-black lg:pb-0 lg:pe-0 lg:ps-[276px]')}>
@@ -76,6 +90,7 @@ export function WatchFrame({ mount, overlay, isLoading, header, about, mini = nu
               ? 'visible fixed bottom-4 end-4 w-80 rounded-2xl shadow-float max-md:bottom-[calc(4.25rem+env(safe-area-inset-bottom))] max-md:end-3 max-md:w-48 max-md:rounded-xl'
               : 'relative mx-auto w-full lg:max-w-[calc((100dvh-200px)*16/9)] lg:rounded-2xl',
             isTheatre && 'lg:aspect-auto lg:h-full lg:max-w-none lg:rounded-none',
+            isTheatre && hasSwitches && 'lg:h-[calc(100%-2.75rem)]',
           )}
         >
           <div ref={playerHost} className="contents" />
@@ -83,8 +98,9 @@ export function WatchFrame({ mount, overlay, isLoading, header, about, mini = nu
           {overlay}
           {isMini && <MiniControls href={miniHref} info={mini} frame={frame} />}
         </div>
+        {isTheatre && hasSwitches && <div className="flex h-11 items-center justify-end px-2 max-lg:hidden">{switches}</div>}
         <div className={cn(isTheatre && 'lg:hidden')}>
-          {(isLoading || header) && <SkeletonReveal isLoading={!header} skeleton={<HeaderSkeleton />}>{header}</SkeletonReveal>}
+          {(isLoading || top) && <SkeletonReveal isLoading={!top} skeleton={<HeaderSkeleton />}>{top}</SkeletonReveal>}
           {/* on phones the chat takes this space */}
           <div data-glide className={cn(isChatOpen && 'max-lg:hidden')}>{about}</div>
         </div>
