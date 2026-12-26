@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src=".github/images/banner.webp" width="100%" alt="The TwitchUnblock logo over soft patches of blue, violet and pink">
+<img src=".github/images/banner.webp" width="100%" alt="The Unblock logo over soft patches of blue, violet and pink">
 
-# TwitchUnblock
+# Unblock
 
 **Born from annoying ads**
 
@@ -60,7 +60,7 @@
 
 **Everything, in detail:** [DOCUMENTATION.md](DOCUMENTATION.md#features) · **every setting:** [Settings reference](DOCUMENTATION.md#settings-reference)
 
-## TwitchUnblock Connect
+## Unblock Connect
 
 A website can't use your twitch.tv session. This small browser extension lets the site use it, and the session never leaves the extension. It adds **channel points and bonus chests, drops, predictions, polls, raids, follows, clips, your chat badge, 1440p and ad-free lives with your sub, your yearly Twitch Recap, live channels picked for your account**.
 
