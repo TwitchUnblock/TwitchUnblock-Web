@@ -3,11 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <!-- Scripts permis : voir tools/csp-check.mjs (--fix pour la réécrire). -->
-    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-hibRn9jWPtnhoM/ngOA+nlBtwZ97LO9icTp89lW+uOI=' 'sha256-RckGwGUSbD2Fj+H9ZTAFp8HqAMWeBNS+BvIkbqa5edc=' 'sha256-2Mn4WnwXghT+pDnXjFQviO/2vNmPLY/j8tbPQao+d8c=' 'sha256-7HCSQTkCR4js1HvtOpHhyJzYzUpwxPEKmBQ7d94JXAI=' 'unsafe-hashes' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c=' 'sha256-HEtgAEnR39SNMgVKr/R3ondtleYyoCfgCR4MmOCP4KU=' https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.20/hls.min.js; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-hibRn9jWPtnhoM/ngOA+nlBtwZ97LO9icTp89lW+uOI=' 'sha256-RckGwGUSbD2Fj+H9ZTAFp8HqAMWeBNS+BvIkbqa5edc=' 'sha256-2Mn4WnwXghT+pDnXjFQviO/2vNmPLY/j8tbPQao+d8c=' 'sha256-gYRx+9ey0dLPbsohHa2WGKmObARNvYtItuvXSMgawLc=' 'unsafe-hashes' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c=' 'sha256-HEtgAEnR39SNMgVKr/R3ondtleYyoCfgCR4MmOCP4KU=' https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.20/hls.min.js; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0f0c16" />
-    <meta name="description" content="Regarder les lives et VODs Twitch sans abonnement, avec le chat." />
-    <title>TwitchUnblock</title>
+    <meta name="description" content="Watch Twitch and Kick lives and videos in one place, with their chats." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Unblock" />
+    <meta property="og:title" content="Unblock" />
+    <meta property="og:description" content="Watch Twitch and Kick lives and videos in one place, with their chats." />
+    <meta property="og:image" content="https://twitchunblock-web.pages.dev/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Unblock logo over soft patches of blue, violet and pink" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Unblock</title>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -103,13 +112,13 @@
       (function () {
         if ('popover' in HTMLElement.prototype) return
         var texts = {
-          en: ['This browser is too old for TwitchUnblock. Update it, or use the app.', 'See the apps'],
-          fr: ['Ce navigateur est trop ancien pour TwitchUnblock. Mets-le à jour ou utilise l’app.', 'Voir les apps'],
-          es: ['Este navegador es muy antiguo para TwitchUnblock. Actualízalo o usa la app.', 'Ver las apps'],
-          it: ['Questo browser è troppo vecchio per TwitchUnblock. Aggiornalo o usa l’app.', 'Vedi le app'],
-          ru: ['Этот браузер слишком старый для TwitchUnblock. Обновите его или используйте приложение.', 'Приложения'],
-          zh: ['這個瀏覽器太舊，無法使用 TwitchUnblock。請更新瀏覽器或使用 App。', '查看 App'],
-          ar: ['هذا المتصفح قديم جدًا على TwitchUnblock. حدّثه أو استخدم التطبيق.', 'عرض التطبيقات']
+          en: ['This browser is too old for Unblock. Update it, or use the app.', 'See the apps'],
+          fr: ['Ce navigateur est trop ancien pour Unblock. Mets-le à jour ou utilise l’app.', 'Voir les apps'],
+          es: ['Este navegador es muy antiguo para Unblock. Actualízalo o usa la app.', 'Ver las apps'],
+          it: ['Questo browser è troppo vecchio per Unblock. Aggiornalo o usa l’app.', 'Vedi le app'],
+          ru: ['Этот браузер слишком старый для Unblock. Обновите его или используйте приложение.', 'Приложения'],
+          zh: ['這個瀏覽器太舊，無法使用 Unblock。請更新瀏覽器或使用 App。', '查看 App'],
+          ar: ['هذا المتصفح قديم جدًا على Unblock. حدّثه أو استخدم التطبيق.', 'عرض التطبيقات']
         }
         var code = (navigator.language || 'en').slice(0, 2)
         var text = texts[code] || texts.en
