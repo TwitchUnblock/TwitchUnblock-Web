@@ -25,79 +25,31 @@
 
 ## Features
 
-<table>
-  <tr>
-    <td width="50%"><img src=".github/images/channel.webp" alt="A channel page: the live, the channel’s description and the chat"></td>
-    <td width="50%"><img src=".github/images/multi-live.webp" alt="Four lives from Twitch and Kick playing side by side"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Channel page</b>, with the real chat</td>
-    <td align="center"><b>Multi-live</b>, up to nine at once</td>
-  </tr>
-</table>
+<p align="center">
+  <img src=".github/images/channel.webp" width="49%" alt="A channel page: the live, the channel’s description and the chat">
+  <img src=".github/images/multi-live.webp" width="49%" alt="Four lives from Twitch and Kick playing side by side">
+  <img src=".github/images/browse.webp" width="49%" alt="Categories from Twitch and Kick, the most watched first">
+  <img src=".github/images/category.webp" width="49%" alt="The lives of a category">
+  <img src=".github/images/kick-channel.webp" width="49%" alt="A Kick live with its chat">
+  <img src=".github/images/following.webp" width="49%" alt="Following: live channels from both sites and followed categories">
+  <img src=".github/images/search.webp" width="49%" alt="The search, with channels and categories from both sites">
+  <img src=".github/images/mini-player.webp" width="49%" alt="A live playing in the corner over the Browse page">
+  <img src=".github/images/clips.webp" width="49%" alt="The clips of a channel, the most watched first">
+  <img src=".github/images/settings.webp" width="49%" alt="The settings menu open over the home page">
+  <img src=".github/images/light.webp" width="49%" alt="The home page in the light theme">
+  <img src=".github/images/green.webp" width="49%" alt="A live and its chat in a black and green theme">
+</p>
 
-### Player
-- **Lives from the source you pick:** the Moldova relay (test) or official Twitch, a few seconds behind live. Channel ad breaks are explained, and the sound comes back after them; during a break, the live keeps going on your other source, or in 360p through Twitch’s preview stream.
-- **Rewind a live**, pick the quality (Source, including 1440p on VODs, or 1440p and up on lives with the extension), change the speed, skip ±10 s, and use theatre mode or picture in picture.
-- **VODs** resume where you left off, with chapters, muted parts, preview thumbnails and the real time of day. Download a whole VOD or a part of it.
-- **Multi-live:** up to nine lives and VODs side by side (four on a phone), with the chat of the one you hear.
+<p align="center">
+  <img src=".github/images/phone-home.webp" width="24%" alt="The home page on a phone">
+  <img src=".github/images/phone-browse.webp" width="24%" alt="Categories on a phone">
+  <img src=".github/images/phone-following.webp" width="24%" alt="Followed channels on a phone">
+  <img src=".github/images/phone-channel.webp" width="24%" alt="A channel and its chat on a phone">
+</p>
 
-### Chat
-- **Straight from Twitch IRC:** Twitch, BTTV, FFZ and 7TV emotes, badges, recent messages, an emote picker and favorites.
-- **Pinned messages, predictions, hype trains, the drops card and bot commands.** On VODs, the chat replays in sync.
-- Highlighted mentions, filters, and the chat of offline channels.
-- **Who's in the chat**, and tools for moderators: delete a message, timeout, ban.
-
-### Browse
-- **Top streams without logging in**, your followed channels once logged in (by viewers or the ones you watch most), categories, search (even while watching), schedules and clips.
-- Pin streamers and preview a card by hovering it.
-- **Live channels for you** under your followed channels, and what a channel's viewers also watch, like Twitch's left column.
-- **Twitch-style links:** replace `twitch.tv` with the site's address, as in `/xqc`, `/xqc/clips` or `/videos/…`.
-
-<table>
-  <tr>
-    <td width="50%"><img src=".github/images/following.webp" alt="The Following page: live channels from Twitch and Kick, with followed categories"></td>
-    <td width="50%"><img src=".github/images/search.webp" alt="The search, with channels and categories from both sites"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Following</b>, both sites in one list</td>
-    <td align="center"><b>Search</b> channels and categories</td>
-  </tr>
-</table>
-
-### Kick
-- **Next to Twitch everywhere:** Home, Browse, search, the sidebar, Following and the multi-live. A switch for each site shows or hides it.
-- **Its lives and chat** at `/kick/<name>`. Connect a Kick account to write.
-- **With the extension**, Kick lives get our own controls.
-
-<table>
-  <tr>
-    <td width="50%"><img src=".github/images/kick-channel.webp" alt="A Kick live with its chat"></td>
-    <td width="50%"><img src=".github/images/mini-player.webp" alt="A live playing in the corner over the Browse page"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>A Kick channel</b>, with the extension</td>
-    <td align="center"><b>Mini player</b>, while you browse</td>
-  </tr>
-</table>
-
-### And also
-- **Live notifications**, even with the site closed. History, progress and settings are synced with your Twitch account.
-- Themes, keyboard shortcuts, 7 languages, and you can **install it as an app** (PWA).
-
-<table>
-  <tr>
-    <td width="56%"><img src=".github/images/settings.webp" alt="The settings menu open over the home page"></td>
-    <td width="22%"><img src=".github/images/phone-home.webp" alt="The home page on a phone"></td>
-    <td width="22%"><img src=".github/images/phone-channel.webp" alt="A channel on a phone"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Settings</b>, all in one menu</td>
-    <td align="center" colspan="2"><b>On a phone</b></td>
-  </tr>
-</table>
-
-**Everything, in detail:** [DOCUMENTATION.md](DOCUMENTATION.md#features) · **every setting:** [Settings reference](DOCUMENTATION.md#settings-reference)
+<p align="center">
+  <a href="DOCUMENTATION.md#features">Everything, in detail</a> · <a href="DOCUMENTATION.md#settings-reference">Every setting</a>
+</p>
 
 ## Unblock Connect
 
@@ -119,25 +71,27 @@ A website can't use your twitch.tv session. This small browser extension lets th
   </tr>
 </table>
 
-[![Firefox Add-ons](https://shieldcn.dev/badge/Firefox%20Add--ons-ff7139.svg?logo=firefoxbrowser)](https://addons.mozilla.org/firefox/addon/twitchunblock-connect/)
-[![Chrome, Edge and Brave](https://shieldcn.dev/badge/Chrome%2C%20Edge%2C%20Brave-27272a.svg?logo=googlechrome)](https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest)
+<p align="center">
+  <a href="https://addons.mozilla.org/firefox/addon/twitchunblock-connect/"><img src="https://shieldcn.dev/badge/Firefox-ff7139.svg?logo=firefoxbrowser" alt="Firefox"></a>
+  <a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest"><img src="https://shieldcn.dev/badge/Chrome-4285f4.svg?logo=googlechrome" alt="Chrome"></a>
+  <a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest"><img src="https://shieldcn.dev/badge/Edge-0078d7.svg?logo=ri:FaEdge" alt="Edge"></a>
+  <a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest"><img src="https://shieldcn.dev/badge/Brave-fb542b.svg?logo=brave" alt="Brave"></a>
+</p>
 
-[Install guide](extension/INSTALL.md) · [More about it](extension/README.md) · [Privacy](extension/PRIVACY.md)
+<p align="center">
+  <a href="extension/INSTALL.md">Install guide</a> · <a href="extension/README.md">More about it</a> · <a href="extension/PRIVACY.md">Privacy</a>
+</p>
 
 ## LG TV (webOS)
 
-An app made for the remote, on webOS 6 or newer: your followed lives, search, categories, and a full-screen player with the chat. You sign in with a code.
+An app made for the remote, on webOS 6 or newer: Twitch and Kick, search, categories, and a full-screen player with the chat. You sign in to Twitch with a code. Kick needs webOS 24 or newer.
 
-<table>
-  <tr>
-    <td width="50%"><img src=".github/images/tv-home.webp" alt="The TV app: top streams and categories in rows"></td>
-    <td width="50%"><img src=".github/images/tv-category.webp" alt="The lives of a category in the TV app"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Home</b>, in rows</td>
-    <td align="center"><b>A category</b> and its lives</td>
-  </tr>
-</table>
+<p align="center">
+  <img src=".github/images/tv-home.webp" width="49%" alt="The TV app: a large picture of the live chosen, over the followed channels">
+  <img src=".github/images/tv-player.webp" width="49%" alt="A Kick live on the TV, with its chat">
+  <img src=".github/images/tv-search.webp" width="49%" alt="The search on the TV, with its keyboard in the middle">
+  <img src=".github/images/tv-channel.webp" width="49%" alt="A Kick channel on the TV, with more lives of its category">
+</p>
 
 Add this source in the Homebrew Channel, or [use Developer Mode](DOCUMENTATION.md#lg-tv-webos):
 
@@ -176,21 +130,18 @@ Bugs, ideas, translations and code are welcome. Start with the [contributing gui
 
 ## Credits
 
-<table>
-  <tr>
-    <td align="center" width="33%"><a href="https://github.com/MXFia19"><img src="https://github.com/MXFia19.png?size=120" width="64" height="64" alt=""><br><b>MXFia19</b></a><br><sub>Creator</sub></td>
-    <td align="center" width="33%"><a href="https://github.com/emiliioaguirre"><img src="https://github.com/emiliioaguirre.png?size=120" width="64" height="64" alt=""><br><b>emiliioaguirre</b></a><br><sub>Interface and Kick</sub></td>
-    <td align="center" width="33%"><a href="https://github.com/trend0522"><img src="https://github.com/trend0522.png?size=120" width="64" height="64" alt=""><br><b>trend0522</b></a><br><sub>Traditional Chinese</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="33%"><a href="https://github.com/Domenico-lel"><img src="https://github.com/Domenico-lel.png?size=120" width="64" height="64" alt=""><br><b>Domenico-lel</b></a><br><sub>Italian</sub></td>
-    <td align="center" width="33%"><a href="https://github.com/ipapplus"><img src="https://github.com/ipapplus.png?size=120" width="64" height="64" alt=""><br><b>ipapplus</b></a><br><sub>Arabic</sub></td>
-    <td align="center" width="33%"><a href="https://github.com/CreepsoOff"><img src="https://github.com/CreepsoOff.png?size=120" width="64" height="64" alt=""><br><b>CreepsoOff</b></a><br><sub>Hover thumbnails</sub></td>
-  </tr>
-</table>
+<div align="center">
 
-**Built with** [hls.js](https://github.com/video-dev/hls.js), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com) and [Vite](https://vite.dev).<br>
-**Emotes and chat history** from [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [7TV](https://7tv.app) and [recent-messages](https://recent-messages.robotty.de).<br>
-**Icons and fonts:** [Keyline](https://keylineicons.com), [Lucide](https://lucide.dev), [Allo](https://allo.joshpuckett.me) and [Inter](https://rsms.me/inter/). Badges by [shieldcn](https://shieldcn.dev).
+<a href="https://github.com/emiliioaguirre/Unblock/graphs/contributors"><img src="https://contrib.rocks/image?repo=emiliioaguirre/Unblock" alt="Everyone who has contributed"></a>
+
+Created by [MXFia19](https://github.com/MXFia19) · Interface and Kick by [emiliioaguirre](https://github.com/emiliioaguirre)<br>
+Hover thumbnails by [CreepsoOff](https://github.com/CreepsoOff)<br>
+Translated by [trend0522](https://github.com/trend0522) (Traditional Chinese), [Domenico-lel](https://github.com/Domenico-lel) (Italian) and [ipapplus](https://github.com/ipapplus) (Arabic)
+
+**Built with** [hls.js](https://github.com/video-dev/hls.js), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com) and [Vite](https://vite.dev)<br>
+**Emotes and chat history** from [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [7TV](https://7tv.app) and [recent-messages](https://recent-messages.robotty.de)<br>
+**Icons and fonts** from [Keyline](https://keylineicons.com), [Lucide](https://lucide.dev), [Allo](https://allo.joshpuckett.me) and [Inter](https://rsms.me/inter/) · Badges by [shieldcn](https://shieldcn.dev)
 
 <sub>Independent project, not affiliated with Twitch or Kick.</sub>
+
+</div>
