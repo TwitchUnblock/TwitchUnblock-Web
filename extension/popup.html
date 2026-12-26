@@ -121,7 +121,6 @@
       color: var(--muted);
     }
     .result:empty { display: none; }
-    .result.ok { color: var(--ok); }
     .result.err { color: var(--err); }
     footer { color: var(--muted); font-size: 11px; text-align: center; padding-top: 2px; font-variant-numeric: tabular-nums; }
     /* Fenêtre ouverte dans un onglet (proxy.settings du site) */
@@ -198,6 +197,7 @@
     .langs label:hover { background: rgb(255 255 255 / 0.06); }
     .langs label:has(:checked) { background: var(--accent); color: #fff; }
     .langs label:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .result.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .langs input { position: absolute; opacity: 0; pointer-events: none; }
     /* le point d'état bat comme un direct */
     .dot { position: relative; }
@@ -256,8 +256,8 @@
       <span><b data-i18n="setOpenOnSite"></b><small data-i18n="setOpenOnSiteHelp"></small></span>
     </label>
     <details class="language" id="lang">
-      <summary><b data-i18n="language"></b><span id="lang-name"></span></summary>
-      <div class="langs" role="radiogroup">
+      <summary><b id="lang-label" data-i18n="language"></b><span id="lang-name"></span></summary>
+      <div class="langs" role="radiogroup" aria-labelledby="lang-label">
           <label><input type="radio" name="lang" value="en"><span lang="en">English</span></label>
           <label><input type="radio" name="lang" value="es"><span lang="es">Español</span></label>
           <label><input type="radio" name="lang" value="fr"><span lang="fr">Français</span></label>
@@ -293,8 +293,10 @@
         <path class="no" pathLength="1" d="M7 7l10 10M17 7L7 17"/>
       </svg>
     </button>
-    <pre class="result" id="diag-session"></pre>
-    <pre class="result" id="diag-integrity"></pre>
+    <div aria-live="polite">
+      <pre class="result" id="diag-session"></pre>
+      <pre class="result" id="diag-integrity"></pre>
+    </div>
     </div>
   </details>
 

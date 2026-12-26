@@ -245,6 +245,8 @@ async function diagnose() {
   const outS = $("diag-session");
   const outI = $("diag-integrity");
   diagState("busy");
+  $("diag-session").textContent = "";
+  $("diag-integrity").textContent = "";
   const shown = new Promise((done) => setTimeout(done, MIN_BUSY_MS));
   let r = null;
   try {
@@ -262,8 +264,9 @@ async function diagnose() {
   }
   const s = r.session;
   if (s.ok) {
-    outS.className = "result ok";
-    outS.textContent = t("diagSessionOk", [s.login]);
+    // lu à voix haute seulement : à l'écran, la coche suffit
+    outS.className = "result spoken";
+    outS.textContent = r.integrity && !r.integrity.ok ? "" : t("diagOk");
   } else {
     outS.className = "result err";
     outS.textContent =
@@ -273,8 +276,7 @@ async function diagnose() {
   }
   const i = r.integrity;
   if (i && i.ok) {
-    outI.className = "result ok";
-    outI.textContent = t("integrityUntil", [fmtDate(i.until)]);
+    outI.textContent = "";
   } else if (i) {
     outI.className = "result err";
     outI.textContent = t("diagIntegrityFail", [i.detail || "—"]);
@@ -637,10 +639,15 @@ async function start() {
   }
   $("session-text").textContent = t("sessionChecking");
   $("diag").addEventListener("click", diagnose);
-  // le clic et l'espace choisissent ; les flèches parcourent sans recharger
+  // un clic choisit, d'où qu'il vienne ; les flèches parcourent sans recharger
+  let arrows = false;
   for (const radio of document.querySelectorAll("#lang input")) {
-    radio.parentElement.addEventListener("click", (e) => { if (e.target !== radio) pickLanguage(radio.value); });
-    radio.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") pickLanguage(radio.value); });
+    radio.addEventListener("keydown", (e) => {
+      arrows = e.key.startsWith("Arrow");
+      if (e.key === "Enter") pickLanguage(radio.value);
+    });
+    radio.addEventListener("keyup", () => { arrows = false; });
+    radio.addEventListener("click", () => { if (!arrows) pickLanguage(radio.value); });
   }
   $("grant").addEventListener("click", grant);
   $("proxy-add").addEventListener("click", addProxy);

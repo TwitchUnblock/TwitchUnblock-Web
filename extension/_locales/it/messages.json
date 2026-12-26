@@ -93,14 +93,6 @@
   "diagFailed": {
     "message": "L’estensione non ha risposto. Ricaricala e riprova."
   },
-  "diagSessionOk": {
-    "message": "Connesso come @$LOGIN$",
-    "placeholders": {
-      "login": {
-        "content": "$1"
-      }
-    }
-  },
   "diagSessionNone": {
     "message": "Accedi a twitch.tv e verifica di nuovo."
   },
@@ -224,5 +216,8 @@
   },
   "language": {
     "message": "Lingua"
+  },
+  "diagOk": {
+    "message": "Tutto a posto"
   }
 }

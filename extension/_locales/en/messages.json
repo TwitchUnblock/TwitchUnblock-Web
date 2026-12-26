@@ -93,14 +93,6 @@
   "diagFailed": {
     "message": "No response. Reload the extension and try again."
   },
-  "diagSessionOk": {
-    "message": "Connected as @$LOGIN$",
-    "placeholders": {
-      "login": {
-        "content": "$1"
-      }
-    }
-  },
   "diagSessionNone": {
     "message": "Log in to twitch.tv, then check again."
   },
@@ -224,5 +216,8 @@
   },
   "language": {
     "message": "Language"
+  },
+  "diagOk": {
+    "message": "All good"
   }
 }

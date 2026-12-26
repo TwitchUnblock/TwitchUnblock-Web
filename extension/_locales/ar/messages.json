@@ -93,14 +93,6 @@
   "diagFailed": {
     "message": "لم تستجب الإضافة. أعد تحميلها وحاول مرة أخرى."
   },
-  "diagSessionOk": {
-    "message": "متصل باسم @$LOGIN$",
-    "placeholders": {
-      "login": {
-        "content": "$1"
-      }
-    }
-  },
   "diagSessionNone": {
     "message": "سجّل الدخول إلى twitch.tv ثم افحص من جديد."
   },
@@ -224,5 +216,8 @@
   },
   "language": {
     "message": "اللغة"
+  },
+  "diagOk": {
+    "message": "كل شيء سليم"
   }
 }

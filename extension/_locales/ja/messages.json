@@ -93,14 +93,6 @@
   "diagFailed": {
     "message": "拡張機能が応答しません。再読み込みしてもう一度お試しください。"
   },
-  "diagSessionOk": {
-    "message": "@$LOGIN$ としてログイン中",
-    "placeholders": {
-      "login": {
-        "content": "$1"
-      }
-    }
-  },
   "diagSessionNone": {
     "message": "twitch.tv にログインして、もう一度確認してください。"
   },
@@ -224,5 +216,8 @@
   },
   "language": {
     "message": "言語"
+  },
+  "diagOk": {
+    "message": "問題ありません"
   }
 }

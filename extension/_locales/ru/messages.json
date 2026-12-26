@@ -93,14 +93,6 @@
   "diagFailed": {
     "message": "Расширение не ответило. Перезагрузите его и повторите."
   },
-  "diagSessionOk": {
-    "message": "Вход выполнен: @$LOGIN$",
-    "placeholders": {
-      "login": {
-        "content": "$1"
-      }
-    }
-  },
   "diagSessionNone": {
     "message": "Войдите на twitch.tv и проверьте снова."
   },
@@ -224,5 +216,8 @@
   },
   "language": {
     "message": "Язык"
+  },
+  "diagOk": {
+    "message": "Всё в порядке"
   }
 }
