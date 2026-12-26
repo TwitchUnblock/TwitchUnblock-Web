@@ -26,19 +26,19 @@
     }
   },
   "sessionNone": {
-    "message": "سجّل الدخول إلى twitch.tv في هذا المتصفح."
+    "message": "سجّل الدخول إلى twitch.tv"
   },
   "sessionInvalid": {
-    "message": "رفض Twitch هذه الجلسة. سجّل الدخول إلى twitch.tv مرة أخرى."
+    "message": "انتهت جلستك. سجّل الدخول إلى twitch.tv من جديد."
   },
   "sessionError": {
-    "message": "تعذر التحقق من جلسة Twitch. قد تكون المشكلة في الشبكة."
+    "message": "تعذّر التحقق من جلستك. تحقق من الاتصال."
   },
   "openTwitch": {
     "message": "فتح twitch.tv"
   },
   "integrityUntil": {
-    "message": "رمز السلامة صالح حتى $DATE$",
+    "message": "تم التحقق من Twitch حتى $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +46,7 @@
     }
   },
   "integrityNone": {
-    "message": "لا يوجد رمز سلامة بعد. سنطلبه عند الحاجة."
+    "message": "لم يتم التحقق من Twitch بعد"
   },
   "permsMissing": {
     "message": "بعض الأذونات مفقودة."
@@ -94,103 +94,35 @@
     "message": "جارٍ الفحص…"
   },
   "diagFailed": {
-    "message": "لم يستجب المكوّن الخلفي للإضافة."
+    "message": "لم تستجب الإضافة. أعد تحميلها وحاول مرة أخرى."
   },
   "diagSessionOk": {
-    "message": "الجلسة صالحة — @$LOGIN$ (المعرّف $ID$)",
+    "message": "جلسة @$LOGIN$ نشطة",
     "placeholders": {
       "login": {
         "content": "$1"
-      },
-      "id": {
-        "content": "$2"
       }
     }
   },
   "diagSessionNone": {
-    "message": "لا توجد جلسة Twitch: ملف تعريف الارتباط auth-token مفقود. سجّل الدخول إلى twitch.tv."
+    "message": "سجّل الدخول إلى twitch.tv ثم افحص من جديد."
   },
   "diagSessionInvalid": {
-    "message": "رفض Twitch الجلسة لأنها منتهية الصلاحية أو غير صالحة."
+    "message": "انتهت جلستك. سجّل الدخول إلى twitch.tv من جديد."
   },
   "diagSessionError": {
-    "message": "فشل التحقق من الجلسة: $CODE$",
+    "message": "تعذّر التحقق من جلستك ($CODE$).",
     "placeholders": {
       "code": {
         "content": "$1"
       }
     }
   },
-  "diagClientId": {
-    "message": "Client-ID للرمز: $ID$",
-    "placeholders": {
-      "id": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagAuthToken": {
-    "message": "auth-token: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityOk": {
-    "message": "رمز السلامة صالح: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityUntil": {
-    "message": "تاريخ انتهاء الصلاحية: $DATE$",
-    "placeholders": {
-      "date": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagDevice": {
-    "message": "الجهاز: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagVia": {
-    "message": "تم الحصول عليه عبر $VIA$",
-    "placeholders": {
-      "via": {
-        "content": "$1"
-      }
-    }
-  },
-  "viaTab": {
-    "message": "علامة تبويب مفتوحة لموقع twitch.tv"
-  },
-  "viaTemp": {
-    "message": "علامة تبويب مؤقتة لموقع twitch.tv (يتم إغلاقها بعد ذلك)"
-  },
   "diagIntegrityFail": {
-    "message": "رمز السلامة غير متاح ($DETAIL$).",
+    "message": "لم يتحقق Twitch من هذا المتصفح ($DETAIL$).",
     "placeholders": {
       "detail": {
         "content": "$1"
-      }
-    }
-  },
-  "maskFormat": {
-    "message": "$HEAD$… ($LEN$ حرفًا)",
-    "placeholders": {
-      "head": {
-        "content": "$1"
-      },
-      "len": {
-        "content": "$2"
       }
     }
   },
@@ -262,16 +194,16 @@
     "message": "جارٍ الاختبار…"
   },
   "proxyBadAddress": {
-    "message": "تم رفض العنوان. استخدم التنسيق host:port (‏http:// اختياري)."
+    "message": "استخدم الصيغة host:port"
   },
   "proxyOk": {
     "message": "يستجيب Twitch عبر هذا الخادم الوكيل"
   },
   "proxyUnreachable": {
-    "message": "لا توجد استجابة من الخادم الوكيل (العنوان أو المنفذ أو الشبكة)"
+    "message": "لم يستجب الوكيل. تحقق من العنوان والمنفذ."
   },
   "proxyAuth": {
-    "message": "بيانات الاعتماد مفقودة أو رفضها الخادم الوكيل (407)"
+    "message": "رفض الوكيل اسم المستخدم أو كلمة المرور"
   },
   "proxyRefused": {
     "message": "يرفض Twitch الاتصال عبر هذا الخادم الوكيل ($CODE$)",

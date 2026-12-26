@@ -26,19 +26,19 @@
     }
   },
   "sessionNone": {
-    "message": "Log in to twitch.tv in this browser."
+    "message": "Log in to twitch.tv"
   },
   "sessionInvalid": {
-    "message": "Twitch refused the session: log in to twitch.tv again."
+    "message": "Your session expired. Log in to twitch.tv again."
   },
   "sessionError": {
-    "message": "Could not check the Twitch session (network?)."
+    "message": "We couldn’t check your session. Check your connection."
   },
   "openTwitch": {
     "message": "Open twitch.tv"
   },
   "integrityUntil": {
-    "message": "Integrity token valid until $DATE$",
+    "message": "Verified by Twitch until $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +46,7 @@
     }
   },
   "integrityNone": {
-    "message": "No integrity token yet. We get one when needed."
+    "message": "Not verified by Twitch yet"
   },
   "permsMissing": {
     "message": "Some access is missing."
@@ -73,7 +73,7 @@
     "message": "Bonus chests and finished drops"
   },
   "setSpend": {
-    "message": "Bets, votes and rewards"
+    "message": "Predictions, votes and rewards"
   },
   "setSpendHelp": {
     "message": "Only after your click and confirmation"
@@ -94,103 +94,35 @@
     "message": "Checking…"
   },
   "diagFailed": {
-    "message": "The extension's background did not answer."
+    "message": "The extension didn’t answer. Reload it and try again."
   },
   "diagSessionOk": {
-    "message": "Session OK — @$LOGIN$ (id $ID$)",
+    "message": "Signed in as @$LOGIN$",
     "placeholders": {
       "login": {
         "content": "$1"
-      },
-      "id": {
-        "content": "$2"
       }
     }
   },
   "diagSessionNone": {
-    "message": "No Twitch session: the auth-token cookie is missing. Log in to twitch.tv."
+    "message": "Log in to twitch.tv, then check again."
   },
   "diagSessionInvalid": {
-    "message": "Session refused by Twitch (expired or invalid)."
+    "message": "Your session expired. Log in to twitch.tv again."
   },
   "diagSessionError": {
-    "message": "Session check failed: $CODE$",
+    "message": "We couldn’t check your session ($CODE$).",
     "placeholders": {
       "code": {
         "content": "$1"
       }
     }
   },
-  "diagClientId": {
-    "message": "Token Client-ID: $ID$",
-    "placeholders": {
-      "id": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagAuthToken": {
-    "message": "auth-token: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityOk": {
-    "message": "Integrity token OK: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityUntil": {
-    "message": "Expires: $DATE$",
-    "placeholders": {
-      "date": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagDevice": {
-    "message": "Device: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagVia": {
-    "message": "Obtained via $VIA$",
-    "placeholders": {
-      "via": {
-        "content": "$1"
-      }
-    }
-  },
-  "viaTab": {
-    "message": "an open twitch.tv tab"
-  },
-  "viaTemp": {
-    "message": "a temporary twitch.tv tab (closed afterwards)"
-  },
   "diagIntegrityFail": {
-    "message": "Integrity token unavailable ($DETAIL$).",
+    "message": "Twitch didn’t verify this browser ($DETAIL$).",
     "placeholders": {
       "detail": {
         "content": "$1"
-      }
-    }
-  },
-  "maskFormat": {
-    "message": "$HEAD$… ($LEN$ chars)",
-    "placeholders": {
-      "head": {
-        "content": "$1"
-      },
-      "len": {
-        "content": "$2"
       }
     }
   },
@@ -262,16 +194,16 @@
     "message": "Testing…"
   },
   "proxyBadAddress": {
-    "message": "Address refused: host:port (http:// optional)."
+    "message": "Use the format host:port"
   },
   "proxyOk": {
     "message": "Twitch answers through this proxy"
   },
   "proxyUnreachable": {
-    "message": "No answer from the proxy (address, port, network)"
+    "message": "The proxy didn’t answer. Check the address and port."
   },
   "proxyAuth": {
-    "message": "Credentials missing or refused by the proxy (407)"
+    "message": "The proxy refused the username or password"
   },
   "proxyRefused": {
     "message": "Twitch refuses through this proxy ($CODE$)",

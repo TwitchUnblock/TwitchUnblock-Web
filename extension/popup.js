@@ -4,8 +4,8 @@
 // Fenêtre de TwitchUnblock Connect.
 //
 // Elle ne voit jamais les jetons : l'arrière-plan lui donne un état nettoyé
-// (pseudo, échéance du jeton d'intégrité) et, pour le diagnostic, des jetons
-// masqués (4 premiers caractères et longueur). Les réglages ne se changent
+// (pseudo, date de fin du jeton d'intégrité) ; aucun jeton n'est affiché,
+// même masqué. Les réglages ne se changent
 // qu'ici, dans storage.local ; la page du site ne peut pas les toucher.
 // ---------------------------------------------------------------------------
 
@@ -49,14 +49,10 @@ function t(key, subs) {
 
 function fmtDate(ms) {
   try {
-    return new Date(ms).toLocaleString(LANG, { dateStyle: "short", timeStyle: "short" });
+    return new Date(ms).toLocaleDateString(LANG, { dateStyle: "short" });
   } catch (e) {
-    return new Date(ms).toLocaleString();
+    return new Date(ms).toLocaleDateString();
   }
-}
-
-function fmtMask(m) {
-  return m && typeof m.head === "string" ? t("maskFormat", [m.head, String(m.len)]) : "—";
 }
 
 function setDot(el, kind) {
@@ -249,11 +245,7 @@ async function diagnose() {
   const s = r.session;
   if (s.ok) {
     outS.className = "result ok";
-    outS.textContent = [
-      t("diagSessionOk", [s.login, s.userId]),
-      t("diagClientId", [s.clientId || "—"]),
-      t("diagAuthToken", [fmtMask(s.token)])
-    ].join("\n");
+    outS.textContent = t("diagSessionOk", [s.login]);
   } else {
     outS.className = "result err";
     outS.textContent =
@@ -264,12 +256,7 @@ async function diagnose() {
   const i = r.integrity;
   if (i && i.ok) {
     outI.className = "result ok";
-    outI.textContent = [
-      t("diagIntegrityOk", [fmtMask(i.token)]),
-      t("diagIntegrityUntil", [fmtDate(i.until)]),
-      t("diagDevice", [fmtMask(i.device)]),
-      t("diagVia", [t(i.via === "tab" ? "viaTab" : "viaTemp")])
-    ].join("\n");
+    outI.textContent = t("integrityUntil", [fmtDate(i.until)]);
   } else if (i) {
     outI.className = "result err";
     outI.textContent = t("diagIntegrityFail", [i.detail || "—"]);

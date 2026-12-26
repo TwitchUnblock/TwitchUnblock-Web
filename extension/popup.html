@@ -4,8 +4,7 @@
   les réglages, Mon proxy (0.6.0 : jusqu'à 5 proxys HTTP pour le site), un
   diagnostic et une courte note de sécurité. Ouverte aussi dans un onglet
   (popup.html?tab=1#proxies) par le bouton du site.
-  Textes dans _locales (remplis par popup.js). Aucun jeton n'est affiché en
-  clair : au plus ses 4 premiers caractères et sa longueur.
+  Textes dans _locales (remplis par popup.js). Aucun jeton n'est affiché.
   Pas de script en ligne (interdit par la CSP des extensions MV3).
 -->
 <html lang="en">
@@ -155,10 +154,13 @@
     [hidden] { display: none !important; }
     html { scrollbar-width: none; interpolate-size: allow-keywords; }
     ::-webkit-scrollbar { display: none; }
-    summary { display: flex; align-items: center; justify-content: space-between; margin: -12px; padding: 12px; font-weight: 700; list-style: none; cursor: pointer; }
+    details.card { padding: 0; }
+    summary { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font-weight: 700; list-style: none; cursor: pointer; }
     summary::-webkit-details-marker { display: none; }
     summary::after { content: ""; width: 7px; height: 7px; margin-right: 4px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate 200ms var(--ease); }
-    details[open] > summary { margin-bottom: 0; }
+    .fold { padding: 0 14px 14px; }
+    .fold > :first-child { margin-top: 0; }
+    .fold > :last-child { margin-bottom: 0; }
     details[open] > summary::after { rotate: 225deg; }
     /* formes arrondies : rayons emboîtés (carte 22, bloc 14, 8 d'écart) */
     .card { border-radius: 22px; padding: 14px; }
@@ -173,12 +175,8 @@
     label.toggle + label.toggle { margin-top: 6px; }
     label.toggle:hover { background: var(--raised); }
     label.toggle input:not(:checked) { background: rgb(255 255 255 / 0.16); }
-    summary { margin: -14px; padding: 14px; }
-    details[open] > summary { margin-bottom: 0; }
-    /* le bouton se resserre en rond, tourne, puis dessine le résultat */
-    #diag { position: relative; display: block; height: 36px; margin: 0 auto; padding: 0; overflow: hidden; white-space: nowrap;
-      transition: width 300ms var(--ease), background-color 200ms var(--ease), scale 120ms var(--ease); }
-    #diag:not([data-state="idle"]) { width: 36px; }
+    /* le bouton garde sa taille : son texte laisse place au chargement puis au résultat */
+    #diag { position: relative; display: block; height: 36px; overflow: hidden; white-space: nowrap; transition: background-color 200ms var(--ease), scale 120ms var(--ease); }
     #diag:disabled { opacity: 1; }
     #diag[data-state="ok"] { background: #17915f; box-shadow: none; }
     #diag[data-state="err"] { background: #c93c46; box-shadow: none; }
@@ -192,6 +190,7 @@
     .result { transition: opacity 250ms var(--ease), translate 250ms var(--ease); }
     @starting-style { .result:not(:empty) { opacity: 0; translate: 0 4px; } }
     @media (prefers-reduced-motion: reduce) { #diag > i { animation-duration: 2s; } }
+    pre.result { font: inherit; font-size: 12px; text-align: center; }
     /* la hauteur s'anime là où le navigateur sait le faire */
     details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 200ms var(--ease), opacity 200ms var(--ease), content-visibility 200ms allow-discrete; }
     details[open]::details-content { height: auto; opacity: 1; }
@@ -242,6 +241,7 @@
 
   <details class="card" id="proxies">
     <summary data-i18n="proxiesTitle"></summary>
+    <div class="fold">
     <p class="small muted" data-i18n="proxyIntro"></p>
     <p class="small muted" id="proxy-browser-note"></p>
     <p class="small muted" data-i18n="proxyStoredNote"></p>
@@ -249,10 +249,12 @@
     <button type="button" class="secondary" id="proxy-grant" data-i18n="proxyGrant" hidden></button>
     <button type="button" class="secondary" id="proxy-add" data-i18n="proxyAdd"></button>
     <p class="small muted" id="proxy-perm-hint" data-i18n="proxyPermHint" hidden></p>
+    </div>
   </details>
 
   <details class="card">
     <summary data-i18n="diagTitle"></summary>
+    <div class="fold">
     <button type="button" id="diag" data-state="idle">
       <span data-i18n="diagButton"></span>
       <i aria-hidden="true"></i>
@@ -263,11 +265,14 @@
     </button>
     <pre class="result" id="diag-session"></pre>
     <pre class="result" id="diag-integrity"></pre>
+    </div>
   </details>
 
   <details class="card">
     <summary data-i18n="securityTitle"></summary>
+    <div class="fold">
     <p class="small muted" data-i18n="securityText"></p>
+    </div>
   </details>
 
   <footer id="version"></footer>

@@ -26,19 +26,19 @@
     }
   },
   "sessionNone": {
-    "message": "Inicia sesión en twitch.tv en este navegador."
+    "message": "Inicia sesión en twitch.tv"
   },
   "sessionInvalid": {
-    "message": "Twitch rechazó la sesión: vuelve a iniciar sesión en twitch.tv."
+    "message": "Tu sesión caducó. Vuelve a iniciar sesión en twitch.tv."
   },
   "sessionError": {
-    "message": "No se pudo comprobar la sesión de Twitch (¿red?)."
+    "message": "No pudimos comprobar tu sesión. Revisa tu conexión."
   },
   "openTwitch": {
     "message": "Abrir twitch.tv"
   },
   "integrityUntil": {
-    "message": "Token de integridad válido hasta el $DATE$",
+    "message": "Verificado por Twitch hasta el $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +46,7 @@
     }
   },
   "integrityNone": {
-    "message": "Aún sin token de integridad. Lo pedimos cuando haga falta."
+    "message": "Aún sin verificar por Twitch"
   },
   "permsMissing": {
     "message": "Faltan permisos."
@@ -67,13 +67,13 @@
     "message": "Puntos, drops, encuestas y 1440p con tu cuenta"
   },
   "setClaim": {
-    "message": "Reclamar solo"
+    "message": "Reclamar automáticamente"
   },
   "setClaimHelp": {
     "message": "Cofres y drops terminados"
   },
   "setSpend": {
-    "message": "Apuestas, votos y recompensas"
+    "message": "Predicciones, votos y recompensas"
   },
   "setSpendHelp": {
     "message": "Solo con tu clic y confirmación"
@@ -94,103 +94,35 @@
     "message": "Comprobando…"
   },
   "diagFailed": {
-    "message": "El segundo plano de la extensión no respondió."
+    "message": "La extensión no respondió. Recárgala e inténtalo otra vez."
   },
   "diagSessionOk": {
-    "message": "Sesión OK — @$LOGIN$ (id $ID$)",
+    "message": "Sesión de @$LOGIN$ activa",
     "placeholders": {
       "login": {
         "content": "$1"
-      },
-      "id": {
-        "content": "$2"
       }
     }
   },
   "diagSessionNone": {
-    "message": "No hay sesión de Twitch: falta la cookie auth-token. Inicia sesión en twitch.tv."
+    "message": "Inicia sesión en twitch.tv y vuelve a comprobar."
   },
   "diagSessionInvalid": {
-    "message": "Twitch rechazó la sesión (caducada o no válida)."
+    "message": "Tu sesión caducó. Vuelve a iniciar sesión en twitch.tv."
   },
   "diagSessionError": {
-    "message": "No se pudo comprobar la sesión: $CODE$",
+    "message": "No pudimos comprobar tu sesión ($CODE$).",
     "placeholders": {
       "code": {
         "content": "$1"
       }
     }
   },
-  "diagClientId": {
-    "message": "Client-ID del token: $ID$",
-    "placeholders": {
-      "id": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagAuthToken": {
-    "message": "auth-token: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityOk": {
-    "message": "Token de integridad OK: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityUntil": {
-    "message": "Caduca: $DATE$",
-    "placeholders": {
-      "date": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagDevice": {
-    "message": "Dispositivo: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagVia": {
-    "message": "Obtenido mediante $VIA$",
-    "placeholders": {
-      "via": {
-        "content": "$1"
-      }
-    }
-  },
-  "viaTab": {
-    "message": "una pestaña de twitch.tv ya abierta"
-  },
-  "viaTemp": {
-    "message": "una pestaña temporal de twitch.tv (cerrada después)"
-  },
   "diagIntegrityFail": {
-    "message": "No se pudo obtener el token de integridad ($DETAIL$).",
+    "message": "Twitch no verificó este navegador ($DETAIL$).",
     "placeholders": {
       "detail": {
         "content": "$1"
-      }
-    }
-  },
-  "maskFormat": {
-    "message": "$HEAD$… ($LEN$ caract.)",
-    "placeholders": {
-      "head": {
-        "content": "$1"
-      },
-      "len": {
-        "content": "$2"
       }
     }
   },
@@ -262,16 +194,16 @@
     "message": "Probando…"
   },
   "proxyBadAddress": {
-    "message": "Dirección rechazada: host:puerto (http:// opcional)."
+    "message": "Usa el formato host:puerto"
   },
   "proxyOk": {
     "message": "Twitch responde a través de este proxy"
   },
   "proxyUnreachable": {
-    "message": "El proxy no responde (dirección, puerto, red)"
+    "message": "El proxy no respondió. Revisa la dirección y el puerto."
   },
   "proxyAuth": {
-    "message": "Credenciales ausentes o rechazadas por el proxy (407)"
+    "message": "El proxy rechazó el usuario o la contraseña"
   },
   "proxyRefused": {
     "message": "Twitch rechaza a través de este proxy ($CODE$)",

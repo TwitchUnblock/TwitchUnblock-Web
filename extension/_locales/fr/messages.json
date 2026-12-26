@@ -26,19 +26,19 @@
     }
   },
   "sessionNone": {
-    "message": "Connecte-toi à twitch.tv dans ce navigateur."
+    "message": "Connectez-vous à twitch.tv"
   },
   "sessionInvalid": {
-    "message": "Session refusée par Twitch : reconnecte-toi à twitch.tv."
+    "message": "Votre session a expiré. Reconnectez-vous à twitch.tv."
   },
   "sessionError": {
-    "message": "Impossible de vérifier la session Twitch (réseau ?)."
+    "message": "Impossible de vérifier votre session. Vérifiez la connexion."
   },
   "openTwitch": {
     "message": "Ouvrir twitch.tv"
   },
   "integrityUntil": {
-    "message": "Jeton d'intégrité valable jusqu'au $DATE$",
+    "message": "Vérifié par Twitch jusqu’au $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +46,7 @@
     }
   },
   "integrityNone": {
-    "message": "Pas encore de jeton d’intégrité. Nous le demandons au besoin."
+    "message": "Pas encore vérifié par Twitch"
   },
   "permsMissing": {
     "message": "Des accès manquent."
@@ -67,13 +67,13 @@
     "message": "Points, drops, sondages et 1440p avec votre compte"
   },
   "setClaim": {
-    "message": "Réclamer tout seul"
+    "message": "Réclamer automatiquement"
   },
   "setClaimHelp": {
     "message": "Coffres et drops terminés"
   },
   "setSpend": {
-    "message": "Paris, votes et récompenses"
+    "message": "Prédictions, votes et récompenses"
   },
   "setSpendHelp": {
     "message": "Après votre clic et confirmation"
@@ -94,103 +94,35 @@
     "message": "Vérification…"
   },
   "diagFailed": {
-    "message": "L'arrière-plan de l'extension n'a pas répondu."
+    "message": "L’extension n’a pas répondu. Rechargez-la et réessayez."
   },
   "diagSessionOk": {
-    "message": "Session OK — @$LOGIN$ (id $ID$)",
+    "message": "Session de @$LOGIN$ active",
     "placeholders": {
       "login": {
         "content": "$1"
-      },
-      "id": {
-        "content": "$2"
       }
     }
   },
   "diagSessionNone": {
-    "message": "Pas de session Twitch : le cookie auth-token est absent. Connecte-toi à twitch.tv."
+    "message": "Connectez-vous à twitch.tv puis vérifiez à nouveau."
   },
   "diagSessionInvalid": {
-    "message": "Session refusée par Twitch (expirée ou invalide)."
+    "message": "Votre session a expiré. Reconnectez-vous à twitch.tv."
   },
   "diagSessionError": {
-    "message": "Vérification de la session impossible : $CODE$",
+    "message": "Impossible de vérifier votre session ($CODE$).",
     "placeholders": {
       "code": {
         "content": "$1"
       }
     }
   },
-  "diagClientId": {
-    "message": "Client-ID du jeton : $ID$",
-    "placeholders": {
-      "id": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagAuthToken": {
-    "message": "auth-token : $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityOk": {
-    "message": "Jeton d'intégrité OK : $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityUntil": {
-    "message": "Expiration : $DATE$",
-    "placeholders": {
-      "date": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagDevice": {
-    "message": "Appareil : $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagVia": {
-    "message": "Obtenu par $VIA$",
-    "placeholders": {
-      "via": {
-        "content": "$1"
-      }
-    }
-  },
-  "viaTab": {
-    "message": "un onglet twitch.tv déjà ouvert"
-  },
-  "viaTemp": {
-    "message": "un onglet twitch.tv temporaire (refermé ensuite)"
-  },
   "diagIntegrityFail": {
-    "message": "Jeton d'intégrité impossible à obtenir ($DETAIL$).",
+    "message": "Twitch n’a pas vérifié ce navigateur ($DETAIL$).",
     "placeholders": {
       "detail": {
         "content": "$1"
-      }
-    }
-  },
-  "maskFormat": {
-    "message": "$HEAD$… ($LEN$ car.)",
-    "placeholders": {
-      "head": {
-        "content": "$1"
-      },
-      "len": {
-        "content": "$2"
       }
     }
   },
@@ -262,16 +194,16 @@
     "message": "Test…"
   },
   "proxyBadAddress": {
-    "message": "Adresse refusée : hôte:port (http:// facultatif)."
+    "message": "Utilisez le format hôte:port"
   },
   "proxyOk": {
     "message": "Twitch répond par ce proxy"
   },
   "proxyUnreachable": {
-    "message": "Pas de réponse du proxy (adresse, port, réseau)"
+    "message": "Le proxy n’a pas répondu. Vérifiez l’adresse et le port."
   },
   "proxyAuth": {
-    "message": "Identifiants absents ou refusés par le proxy (407)"
+    "message": "Le proxy a refusé l’identifiant ou le mot de passe"
   },
   "proxyRefused": {
     "message": "Twitch refuse par ce proxy ($CODE$)",

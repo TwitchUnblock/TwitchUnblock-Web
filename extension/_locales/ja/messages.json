@@ -26,19 +26,19 @@
     }
   },
   "sessionNone": {
-    "message": "このブラウザで twitch.tv にログインしてください。"
+    "message": "twitch.tv にログインしてください"
   },
   "sessionInvalid": {
-    "message": "Twitch がセッションを拒否しました。twitch.tv に再ログインしてください。"
+    "message": "セッションの期限が切れました。twitch.tv に再度ログインしてください。"
   },
   "sessionError": {
-    "message": "Twitch のセッションを確認できませんでした（ネットワーク？）。"
+    "message": "セッションを確認できませんでした。接続を確認してください。"
   },
   "openTwitch": {
     "message": "twitch.tv を開く"
   },
   "integrityUntil": {
-    "message": "整合性トークンの有効期限：$DATE$",
+    "message": "Twitch の認証は $DATE$ まで有効",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +46,7 @@
     }
   },
   "integrityNone": {
-    "message": "整合性トークンはまだありません。必要になったら取得します。"
+    "message": "Twitch の認証はまだありません"
   },
   "permsMissing": {
     "message": "一部のアクセス権がありません。"
@@ -94,103 +94,35 @@
     "message": "確認中…"
   },
   "diagFailed": {
-    "message": "拡張機能のバックグラウンドが応答しませんでした。"
+    "message": "拡張機能が応答しません。再読み込みしてもう一度お試しください。"
   },
   "diagSessionOk": {
-    "message": "セッション OK — @$LOGIN$（id $ID$）",
+    "message": "@$LOGIN$ でログイン中",
     "placeholders": {
       "login": {
         "content": "$1"
-      },
-      "id": {
-        "content": "$2"
       }
     }
   },
   "diagSessionNone": {
-    "message": "Twitch のセッションがありません（auth-token クッキーなし）。twitch.tv にログインしてください。"
+    "message": "twitch.tv にログインして、もう一度確認してください。"
   },
   "diagSessionInvalid": {
-    "message": "Twitch がセッションを拒否しました（期限切れまたは無効）。"
+    "message": "セッションの期限が切れました。twitch.tv に再度ログインしてください。"
   },
   "diagSessionError": {
-    "message": "セッションを確認できません：$CODE$",
+    "message": "セッションを確認できませんでした（$CODE$）。",
     "placeholders": {
       "code": {
         "content": "$1"
       }
     }
   },
-  "diagClientId": {
-    "message": "トークンの Client-ID：$ID$",
-    "placeholders": {
-      "id": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagAuthToken": {
-    "message": "auth-token：$MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityOk": {
-    "message": "整合性トークン OK：$MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityUntil": {
-    "message": "有効期限：$DATE$",
-    "placeholders": {
-      "date": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagDevice": {
-    "message": "デバイス：$MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagVia": {
-    "message": "取得方法：$VIA$",
-    "placeholders": {
-      "via": {
-        "content": "$1"
-      }
-    }
-  },
-  "viaTab": {
-    "message": "開いている twitch.tv のタブ"
-  },
-  "viaTemp": {
-    "message": "一時的な twitch.tv のタブ（取得後に閉じます）"
-  },
   "diagIntegrityFail": {
-    "message": "整合性トークンを取得できません（$DETAIL$）。",
+    "message": "Twitch がこのブラウザーを認証できませんでした（$DETAIL$）。",
     "placeholders": {
       "detail": {
         "content": "$1"
-      }
-    }
-  },
-  "maskFormat": {
-    "message": "$HEAD$…（$LEN$ 文字）",
-    "placeholders": {
-      "head": {
-        "content": "$1"
-      },
-      "len": {
-        "content": "$2"
       }
     }
   },
@@ -262,16 +194,16 @@
     "message": "テスト中…"
   },
   "proxyBadAddress": {
-    "message": "無効なアドレス：ホスト:ポート（http:// は任意）。"
+    "message": "ホスト:ポート の形式で入力してください"
   },
   "proxyOk": {
     "message": "このプロキシ経由で Twitch が応答しました"
   },
   "proxyUnreachable": {
-    "message": "プロキシから応答がありません（アドレス、ポート、ネットワーク）"
+    "message": "プロキシが応答しません。アドレスとポートを確認してください。"
   },
   "proxyAuth": {
-    "message": "認証情報がないか、プロキシに拒否されました（407）"
+    "message": "プロキシがユーザー名かパスワードを拒否しました"
   },
   "proxyRefused": {
     "message": "このプロキシ経由では Twitch が拒否しました（$CODE$）",

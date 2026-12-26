@@ -26,19 +26,19 @@
     }
   },
   "sessionNone": {
-    "message": "Войдите в twitch.tv в этом браузере."
+    "message": "Войдите на twitch.tv"
   },
   "sessionInvalid": {
-    "message": "Twitch отклонил сессию: войдите в twitch.tv заново."
+    "message": "Сессия истекла. Войдите на twitch.tv снова."
   },
   "sessionError": {
-    "message": "Не удалось проверить сессию Twitch (сеть?)."
+    "message": "Не удалось проверить сессию. Проверьте подключение."
   },
   "openTwitch": {
     "message": "Открыть twitch.tv"
   },
   "integrityUntil": {
-    "message": "Токен целостности действителен до $DATE$",
+    "message": "Подтверждено Twitch до $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +46,7 @@
     }
   },
   "integrityNone": {
-    "message": "Токена целостности пока нет. Получим, когда понадобится."
+    "message": "Twitch ещё не подтвердил"
   },
   "permsMissing": {
     "message": "Не хватает доступов."
@@ -73,7 +73,7 @@
     "message": "Сундуки и готовые дропсы"
   },
   "setSpend": {
-    "message": "Ставки, голоса и награды"
+    "message": "Прогнозы, голоса и награды"
   },
   "setSpendHelp": {
     "message": "Только после клика и подтверждения"
@@ -94,103 +94,35 @@
     "message": "Проверка…"
   },
   "diagFailed": {
-    "message": "Фоновая часть расширения не ответила."
+    "message": "Расширение не ответило. Перезагрузите его и повторите."
   },
   "diagSessionOk": {
-    "message": "Сессия в порядке — @$LOGIN$ (id $ID$)",
+    "message": "Сессия @$LOGIN$ активна",
     "placeholders": {
       "login": {
         "content": "$1"
-      },
-      "id": {
-        "content": "$2"
       }
     }
   },
   "diagSessionNone": {
-    "message": "Нет сессии Twitch: отсутствует cookie auth-token. Войдите в twitch.tv."
+    "message": "Войдите на twitch.tv и проверьте снова."
   },
   "diagSessionInvalid": {
-    "message": "Twitch отклонил сессию (истекла или недействительна)."
+    "message": "Сессия истекла. Войдите на twitch.tv снова."
   },
   "diagSessionError": {
-    "message": "Не удалось проверить сессию: $CODE$",
+    "message": "Не удалось проверить сессию ($CODE$).",
     "placeholders": {
       "code": {
         "content": "$1"
       }
     }
   },
-  "diagClientId": {
-    "message": "Client-ID токена: $ID$",
-    "placeholders": {
-      "id": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagAuthToken": {
-    "message": "auth-token: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityOk": {
-    "message": "Токен целостности получен: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityUntil": {
-    "message": "Истекает: $DATE$",
-    "placeholders": {
-      "date": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagDevice": {
-    "message": "Устройство: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagVia": {
-    "message": "Получен через $VIA$",
-    "placeholders": {
-      "via": {
-        "content": "$1"
-      }
-    }
-  },
-  "viaTab": {
-    "message": "уже открытую вкладку twitch.tv"
-  },
-  "viaTemp": {
-    "message": "временную вкладку twitch.tv (затем закрыта)"
-  },
   "diagIntegrityFail": {
-    "message": "Не удалось получить токен целостности ($DETAIL$).",
+    "message": "Twitch не подтвердил этот браузер ($DETAIL$).",
     "placeholders": {
       "detail": {
         "content": "$1"
-      }
-    }
-  },
-  "maskFormat": {
-    "message": "$HEAD$… ($LEN$ симв.)",
-    "placeholders": {
-      "head": {
-        "content": "$1"
-      },
-      "len": {
-        "content": "$2"
       }
     }
   },
@@ -262,16 +194,16 @@
     "message": "Проверка…"
   },
   "proxyBadAddress": {
-    "message": "Адрес отклонён: хост:порт (http:// необязательно)."
+    "message": "Формат: хост:порт"
   },
   "proxyOk": {
     "message": "Twitch отвечает через этот прокси"
   },
   "proxyUnreachable": {
-    "message": "Прокси не отвечает (адрес, порт, сеть)"
+    "message": "Прокси не ответил. Проверьте адрес и порт."
   },
   "proxyAuth": {
-    "message": "Учётные данные отсутствуют или отклонены прокси (407)"
+    "message": "Прокси отклонил логин или пароль"
   },
   "proxyRefused": {
     "message": "Twitch отказывает через этот прокси ($CODE$)",
