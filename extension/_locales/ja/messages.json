@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "TwitchUnblock を Twitch のセッションに接続します：ポイント、ドロップ、報酬、投票。セッションは外に出ません。"
+    "message": "Unblock を Twitch のセッションに接続します：ポイント、ドロップ、報酬、投票。セッションは外に出ません。"
   },
   "actionTitle": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "stateTitle": {
     "message": "状態"
@@ -58,7 +58,7 @@
     "message": "設定"
   },
   "setSite": {
-    "message": "TwitchUnblock に接続"
+    "message": "Unblock に接続"
   },
   "setSiteHelp": {
     "message": "ポイント、ドロップ、投票、1440p"

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "TwitchUnblock",
-  "short_name": "TwitchUnblock",
+  "name": "Unblock",
+  "short_name": "Unblock",
   "description": "Twitch · Live · VOD · Chat",
   "start_url": "/",
   "scope": "/",

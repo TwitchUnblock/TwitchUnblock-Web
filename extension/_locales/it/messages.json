@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Collega TwitchUnblock alla tua sessione Twitch: punti, drop, premi e sondaggi. La sessione resta qui."
+    "message": "Collega Unblock alla tua sessione Twitch: punti, drop, premi e sondaggi. La sessione resta qui."
   },
   "actionTitle": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "stateTitle": {
     "message": "Stato"
@@ -58,7 +58,7 @@
     "message": "Impostazioni"
   },
   "setSite": {
-    "message": "Collega a TwitchUnblock"
+    "message": "Collega a Unblock"
   },
   "setSiteHelp": {
     "message": "Punti, drop, sondaggi e 1440p con il tuo account"

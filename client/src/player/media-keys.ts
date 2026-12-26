@@ -21,7 +21,7 @@ function handle({ video, toggle, seekBy, seekTo }: Partial<Controls>) {
 
 export function showMedia({ name = '', title, avatar }: Heading, controls: Controls) {
   navigator.mediaSession.metadata = new MediaMetadata({
-    title: title || name, artist: name, album: 'TwitchUnblock', artwork: avatar ? [{ src: avatar }] : [],
+    title: title || name, artist: name, album: 'Unblock', artwork: avatar ? [{ src: avatar }] : [],
   })
   handle(controls)
 }

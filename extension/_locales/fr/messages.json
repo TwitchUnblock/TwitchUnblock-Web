@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Relie TwitchUnblock à votre session Twitch : points, drops, récompenses et sondages. La session reste ici."
+    "message": "Relie Unblock à votre session Twitch : points, drops, récompenses et sondages. La session reste ici."
   },
   "actionTitle": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "stateTitle": {
     "message": "État"
@@ -58,7 +58,7 @@
     "message": "Réglages"
   },
   "setSite": {
-    "message": "Connexion à TwitchUnblock"
+    "message": "Connexion à Unblock"
   },
   "setSiteHelp": {
     "message": "Points, drops, sondages et 1440p avec votre compte"

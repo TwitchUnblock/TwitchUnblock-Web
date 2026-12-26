@@ -64,8 +64,8 @@ export function WatchVideo({ id, login, at, collection, followed }: Props) {
   const isMini = useMini() !== null
   useEffect(() => {
     if (!title || isMini) return
-    document.title = `${title} - TwitchUnblock`
-    return () => { document.title = 'TwitchUnblock' }
+    document.title = `${title} - Unblock`
+    return () => { document.title = 'Unblock' }
   }, [title, isMini])
   return (
     <WatchFrame

@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Use your Twitch account on TwitchUnblock: points, drops, rewards and polls. Your session stays here."
+    "message": "Use your Twitch account on Unblock: points, drops, rewards and polls. Your session stays here."
   },
   "actionTitle": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "stateTitle": {
     "message": "Status"
@@ -58,7 +58,7 @@
     "message": "Settings"
   },
   "setSite": {
-    "message": "Connect to TwitchUnblock"
+    "message": "Connect to Unblock"
   },
   "setSiteHelp": {
     "message": "Points, drops, polls and 1440p"
@@ -76,7 +76,7 @@
     "message": "We ask you to confirm first"
   },
   "setOpenOnSite": {
-    "message": "Open Twitch links in TwitchUnblock"
+    "message": "Open Twitch links in Unblock"
   },
   "setOpenOnSiteHelp": {
     "message": "Add ?tu=0 to stay on Twitch"

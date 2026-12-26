@@ -9,14 +9,14 @@ export function HomeLink() {
   return (
     <a
       href={PATHS.home}
-      aria-label="TwitchUnblock"
+      aria-label="Unblock"
       onPointerEnter={showName}
       onPointerLeave={(e) => e.currentTarget.closest('header')!.removeAttribute('data-named')}
       className="press relative grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-fg md:ml-[calc(max(0.75rem,env(safe-area-inset-left))-6px)]"
     >
       <Logo />
       <span aria-hidden="true" className="t-logo-name absolute start-full top-0 h-full overflow-hidden text-lg font-medium text-fg">
-        <span className="flex h-full items-center whitespace-nowrap ps-2.5">TwitchUnblock</span>
+        <span className="flex h-full items-center whitespace-nowrap ps-2.5">Unblock</span>
       </span>
     </a>
   )

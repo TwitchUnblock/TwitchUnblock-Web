@@ -107,7 +107,7 @@ export default function App() {
   const isFollowingHome = useSyncExternalStore(subscribePrefs, () => Boolean(playerPrefs().prefs.followingHome))
   const isFollowing = route.page === 'following' || (route.page === 'home' && isFollowingHome)
   const nav = isFollowing ? PATHS.following : NAV_OF[route.page] ?? ''
-  const title = login ? `${login} - TwitchUnblock` : route.page === 'kick' ? `${route.slug} - TwitchUnblock` : route.page === 'multi' ? `${t('multi_title')} - TwitchUnblock` : 'TwitchUnblock'
+  const title = login ? `${login} - Unblock` : route.page === 'kick' ? `${route.slug} - Unblock` : route.page === 'multi' ? `${t('multi_title')} - Unblock` : 'Unblock'
   useEffect(() => { document.title = title }, [title])
   const [isCollapsed, setIsCollapsed] = useState(() => read<number>(SIDEBAR_KEY, 0) === 1)
 

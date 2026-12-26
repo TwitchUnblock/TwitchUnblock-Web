@@ -68,12 +68,12 @@ const RecapCard = ({ year }: { year: number }) => (
 const direction = () => (lang() === 'ar' ? 'rtl' : 'auto')
 
 // the worker sends this call in English only and for a few days: ours stays
-const isHelpCall = (a: Announcement) => a.action === 'feedback' && /^Help (me|us) improve TwitchUnblock$/.test(a.title) && /every report counts/i.test(a.message)
+const isHelpCall = (a: Announcement) => a.action === 'feedback' && /^Help (me|us) improve (Twitch)?Unblock$/.test(a.title) && /every report counts/i.test(a.message)
 
 function AnnouncementCard({ announcement: a }: { announcement: Announcement }) {
   const kinds = reportKinds(a)
   return (
-    <Card icon="megaphone" label="TwitchUnblock" title={a.title} onClose={() => closeNews('announcement', a.id)}>
+    <Card icon="megaphone" label="Unblock" title={a.title} onClose={() => closeNews('announcement', a.id)}>
       {a.message && <Message text={a.message} />}
       {(kinds.length > 0 || a.link) && (
         <div className="mt-3 flex flex-wrap gap-2">

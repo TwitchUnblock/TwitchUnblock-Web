@@ -35,8 +35,8 @@ export function WatchClip({ slug, login, followed }: Props) {
   const title = clip?.title || clip?.channel.name
   useEffect(() => {
     if (!title) return
-    document.title = `${title} - TwitchUnblock`
-    return () => { document.title = 'TwitchUnblock' }
+    document.title = `${title} - Unblock`
+    return () => { document.title = 'Unblock' }
   }, [title])
   return (
     <WatchFrame

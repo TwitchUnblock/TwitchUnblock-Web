@@ -79,7 +79,7 @@ const FAILED = Symbol('échec')
 self.addEventListener('push', (e) => {
   let data = {}
   try { data = e.data ? e.data.json() : {} } catch {}
-  e.waitUntil(self.registration.showNotification(data.title || 'TwitchUnblock', {
+  e.waitUntil(self.registration.showNotification(data.title || 'Unblock', {
     body: data.body || '',
     icon: data.icon || '/assets/icons/icon-192.png',
     badge: '/assets/icons/icon-192.png',

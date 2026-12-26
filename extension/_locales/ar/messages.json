@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "يربط TwitchUnblock بجلستك في Twitch: النقاط والمكافآت والتصويت. جلستك تبقى هنا."
+    "message": "يربط Unblock بجلستك في Twitch: النقاط والمكافآت والتصويت. جلستك تبقى هنا."
   },
   "actionTitle": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "stateTitle": {
     "message": "الحالة"
@@ -58,7 +58,7 @@
     "message": "الإعدادات"
   },
   "setSite": {
-    "message": "الاتصال بـ TwitchUnblock"
+    "message": "الاتصال بـ Unblock"
   },
   "setSiteHelp": {
     "message": "النقاط والمكافآت والتصويت و1440p بحسابك"

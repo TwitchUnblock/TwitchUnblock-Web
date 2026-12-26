@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Связывает TwitchUnblock с сессией Twitch: баллы, дропсы, награды и опросы. Сессия остаётся здесь."
+    "message": "Связывает Unblock с сессией Twitch: баллы, дропсы, награды и опросы. Сессия остаётся здесь."
   },
   "actionTitle": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "stateTitle": {
     "message": "Состояние"
@@ -58,7 +58,7 @@
     "message": "Настройки"
   },
   "setSite": {
-    "message": "Подключить TwitchUnblock"
+    "message": "Подключить Unblock"
   },
   "setSiteHelp": {
     "message": "Баллы, дропсы, опросы и 1440p с вашим аккаунтом"

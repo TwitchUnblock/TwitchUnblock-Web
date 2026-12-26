@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Usa tu cuenta de Twitch en TwitchUnblock: puntos, drops, recompensas y encuestas. Tu sesión se queda aquí."
+    "message": "Usa tu cuenta de Twitch en Unblock: puntos, drops, recompensas y encuestas. Tu sesión se queda aquí."
   },
   "actionTitle": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "stateTitle": {
     "message": "Estado"
@@ -58,7 +58,7 @@
     "message": "Ajustes"
   },
   "setSite": {
-    "message": "Conectar con TwitchUnblock"
+    "message": "Conectar con Unblock"
   },
   "setSiteHelp": {
     "message": "Puntos, drops, encuestas y 1440p"
@@ -76,7 +76,7 @@
     "message": "Te pedimos confirmar antes"
   },
   "setOpenOnSite": {
-    "message": "Abrir enlaces de Twitch en TwitchUnblock"
+    "message": "Abrir enlaces de Twitch en Unblock"
   },
   "setOpenOnSiteHelp": {
     "message": "Agrega ?tu=0 para quedarte en Twitch"
