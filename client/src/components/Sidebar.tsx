@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
-import { memo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { memo, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { followedLogins, knownChannel, playerPrefs, subscribeFollows, subscribeKnown, subscribePrefs, type Channel, type Stream } from '../engine'
 import type { Async } from '../lib/useAsync'
 import { cn } from '../lib/cn'
@@ -194,11 +194,25 @@ const subscribeWide = (fn: () => void) => {
   return () => WIDE.removeEventListener('change', fn)
 }
 
+const HALF_WAIT_MS = 1500
+function useLate(ms: number) {
+  const [isLate, setLate] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), ms)
+    return () => clearTimeout(timer)
+  }, [ms])
+  return isLate
+}
+
 /** isTitled: the column already says it */
 function Recommended({ channels, login, isTitled }: Pick<Props, 'channels' | 'login'> & { isTitled?: boolean }) {
   const isWide = useSyncExternalStore(subscribeWide, () => WIDE.matches)
   const recs = useRecs(channels, login, isWide)
-  const forYou = inTurns(recs.forYou, useKickForYou(isWide))
+  const onKick = useKickForYou(isWide)
+  const isHalf = useShownSites() === 'all' && !recs.forYou.length !== !onKick.length
+  const isLate = useLate(HALF_WAIT_MS)
+  // together: the second list would push the rows of the first
+  const forYou = isHalf && !isLate ? [] : inTurns(recs.forYou, onKick)
   const name = useSyncExternalStore(subscribeKnown, () => knownChannel(recs.login)?.name ?? recs.login)
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
