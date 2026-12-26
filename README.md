@@ -54,24 +54,92 @@
 - **Live channels for you** under your followed channels, and what a channel's viewers also watch, like Twitch's left column.
 - **Twitch-style links:** replace `twitch.tv` with the site's address, as in `/xqc`, `/xqc/clips` or `/videos/…`.
 
+<table>
+  <tr>
+    <td width="50%"><img src=".github/images/following.webp" alt="The Following page: live channels from Twitch and Kick, with followed categories"></td>
+    <td width="50%"><img src=".github/images/search.webp" alt="The search, with channels and categories from both sites"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Following</b>, both sites in one list</td>
+    <td align="center"><b>Search</b> channels and categories</td>
+  </tr>
+</table>
+
+### Kick
+- **Next to Twitch everywhere:** Home, Browse, search, the sidebar, Following and the multi-live. A switch for each site shows or hides it.
+- **Its lives and chat** at `/kick/<name>`. Connect a Kick account to write.
+- **With the extension**, Kick lives get our own controls.
+
+<table>
+  <tr>
+    <td width="50%"><img src=".github/images/kick-channel.webp" alt="A Kick live with its chat"></td>
+    <td width="50%"><img src=".github/images/mini-player.webp" alt="A live playing in the corner over the Browse page"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>A Kick channel</b>, with the extension</td>
+    <td align="center"><b>Mini player</b>, while you browse</td>
+  </tr>
+</table>
+
 ### And also
 - **Live notifications**, even with the site closed. History, progress and settings are synced with your Twitch account.
 - Themes, keyboard shortcuts, 7 languages, and you can **install it as an app** (PWA).
+
+<table>
+  <tr>
+    <td width="56%"><img src=".github/images/settings.webp" alt="The settings menu open over the home page"></td>
+    <td width="22%"><img src=".github/images/phone-home.webp" alt="The home page on a phone"></td>
+    <td width="22%"><img src=".github/images/phone-channel.webp" alt="A channel on a phone"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Settings</b>, all in one menu</td>
+    <td align="center" colspan="2"><b>On a phone</b></td>
+  </tr>
+</table>
 
 **Everything, in detail:** [DOCUMENTATION.md](DOCUMENTATION.md#features) · **every setting:** [Settings reference](DOCUMENTATION.md#settings-reference)
 
 ## Unblock Connect
 
-A website can't use your twitch.tv session. This small browser extension lets the site use it, and the session never leaves the extension. It adds **channel points and bonus chests, drops, predictions, polls, raids, follows, clips, your chat badge, 1440p and ad-free lives with your sub, your yearly Twitch Recap, live channels picked for your account**.
+A website can't use your twitch.tv session. This small browser extension lets the site use it, and the session never leaves the extension.
+
+<table>
+  <tr>
+    <td width="30%"><img src=".github/images/extension.webp" alt="The extension window: account, settings, proxies and diagnostic"></td>
+    <td width="70%" valign="top">
+      <br>
+      <b>Points:</b> earn and spend channel points, and claim bonus chests.<br><br>
+      <b>Drops:</b> follow your progress and claim them.<br><br>
+      <b>Take part:</b> predictions, polls, raids, follows and clips.<br><br>
+      <b>Better lives:</b> 1440p and up, and no ads where you're subscribed.<br><br>
+      <b>Yours:</b> chat badge, yearly Twitch Recap and channels picked for your account.<br><br>
+      <b>Kick:</b> our own controls on its lives.<br><br>
+      <b>Your proxies:</b> up to five, as live sources.
+    </td>
+  </tr>
+</table>
 
 [![Firefox Add-ons](https://shieldcn.dev/badge/Firefox%20Add--ons-ff7139.svg?logo=firefoxbrowser)](https://addons.mozilla.org/firefox/addon/twitchunblock-connect/)
 [![Chrome, Edge and Brave](https://shieldcn.dev/badge/Chrome%2C%20Edge%2C%20Brave-27272a.svg?logo=googlechrome)](https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest)
 
-[Install guide](extension/INSTALL.md) · [More about it](extension/README.md)
+[Install guide](extension/INSTALL.md) · [More about it](extension/README.md) · [Privacy](extension/PRIVACY.md)
 
 ## LG TV (webOS)
 
-An app made for the remote, on webOS 6 or newer. It has your followed lives, search, categories, a full-screen player with the chat, and sign-in with a code. Install it from the Homebrew Channel with this source, or in Developer Mode ([steps](DOCUMENTATION.md#lg-tv-webos)):
+An app made for the remote, on webOS 6 or newer: your followed lives, search, categories, and a full-screen player with the chat. You sign in with a code.
+
+<table>
+  <tr>
+    <td width="50%"><img src=".github/images/tv-home.webp" alt="The TV app: top streams and categories in rows"></td>
+    <td width="50%"><img src=".github/images/tv-category.webp" alt="The lives of a category in the TV app"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Home</b>, in rows</td>
+    <td align="center"><b>A category</b> and its lives</td>
+  </tr>
+</table>
+
+Add this source in the Homebrew Channel, or [use Developer Mode](DOCUMENTATION.md#lg-tv-webos):
 
 ```
 https://raw.githubusercontent.com/TwitchUnblock/TwitchUnblock-Web/webos-repo/apps.json
@@ -79,34 +147,48 @@ https://raw.githubusercontent.com/TwitchUnblock/TwitchUnblock-Web/webos-repo/app
 
 ## Self-hosting with Docker
 
-The website and the Worker run in one container, with a local database, so you don't need a Cloudflare account. Put [`docker-compose.yml`](docker-compose.yml) in a folder, then:
+The website and its server run in one container, with a local database. You don't need a Cloudflare account.
 
-```bash
-docker compose up -d                          # then open http://localhost:8787
-docker compose pull && docker compose up -d   # to update
-```
+1. Put [`docker-compose.yml`](docker-compose.yml) in a folder.
+2. Start it there, then open `http://localhost:8787`:
 
-> **The image moved** on 22 December 2026: if your `docker-compose.yml` still says `ghcr.io/mxfia19/twitchunblock-web`, change it to `ghcr.io/twitchunblock/twitchunblock-web`, then update as above. The old name no longer gets updates.
+   ```bash
+   docker compose up -d
+   ```
 
-Settings and Twitch login are covered in [DOCUMENTATION.md](DOCUMENTATION.md#self-hosting-with-docker).
+3. To update it later:
+
+   ```bash
+   docker compose pull && docker compose up -d
+   ```
+
+[Settings, Twitch login and moving from the old image](DOCUMENTATION.md#self-hosting-with-docker)
 
 ## Documentation
 
-| Topic | What's inside |
-|---|---|
-| [Settings reference](DOCUMENTATION.md#settings-reference) | Every setting of the website, the LG TV app and the extension: where it is, its default, what it does |
-| [How it works](DOCUMENTATION.md#how-it-works) | The website, the Worker, the relays, and security |
-| [Configuration](DOCUMENTATION.md#configuration) | Worker, relay and Twitch app addresses (`api.js`) |
-| [Deployment](DOCUMENTATION.md#deployment) | Cloudflare Pages and Worker, fallback Worker, daily quota reserve, database backup |
-| [Video relay](DOCUMENTATION.md#video-relay-on-your-own-server-vps) | The video relay on your own server (VPS) |
-| [Discord bot](DOCUMENTATION.md#discord-bot-feedback-alerts-releases) | Feedback, alerts, releases, to-do list, announcements of what ships, an assistant that answers questions from the docs |
-| [Reading reports](DOCUMENTATION.md#reading-reports-from-your-computer) | Bug reports and ideas from your computer |
-| [Usage count](DOCUMENTATION.md#usage-count) | What is counted, and how |
-| [Repository layout](DOCUMENTATION.md#repository-layout) | Where everything is |
+- **Use it:** [features](DOCUMENTATION.md#features) · [every setting](DOCUMENTATION.md#settings-reference) · [what we count](DOCUMENTATION.md#usage-count)
+- **Host it:** [configuration](DOCUMENTATION.md#configuration) · [deployment](DOCUMENTATION.md#deployment) · [video relay](DOCUMENTATION.md#video-relay-on-your-own-server-vps) · [Discord bot](DOCUMENTATION.md#discord-bot-feedback-alerts-releases)
+- **Work on it:** [how it works](DOCUMENTATION.md#how-it-works) · [repository layout](DOCUMENTATION.md#repository-layout) · [reading reports](DOCUMENTATION.md#reading-reports-from-your-computer)
+
+## Contributing
+
+Bugs, ideas, translations and code are welcome. Start with the [contributing guide](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md), or say hi on [Discord](https://discord.gg/cEsMRdxsVq).
 
 ## Credits
 
-Made by [MXFia19](https://github.com/MXFia19) and [contributors](https://github.com/TwitchUnblock/TwitchUnblock-Web/graphs/contributors). Thanks to [hls.js](https://github.com/video-dev/hls.js), [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [7TV](https://7tv.app), [recent-messages](https://recent-messages.robotty.de), [Keyline](https://keylineicons.com) and [Lucide](https://lucide.dev) (icons), [Allo](https://allo.joshpuckett.me) and [Inter](https://rsms.me/inter/) (fonts), and [shieldcn](https://shieldcn.dev) (badges).
-Traditional Chinese translation by [trend0522](https://github.com/trend0522), Italian by [Domenico-lel](https://github.com/Domenico-lel), Arabic by [ipapplus](https://github.com/ipapplus); hover thumbnails by [CreepsoOff](https://github.com/CreepsoOff).
+<table>
+  <tr>
+    <td align="center" width="16%"><a href="https://github.com/MXFia19"><img src="https://github.com/MXFia19.png?size=120" width="60" alt=""><br><b>MXFia19</b></a><br><sub>Creator</sub></td>
+    <td align="center" width="16%"><a href="https://github.com/emiliioaguirre"><img src="https://github.com/emiliioaguirre.png?size=120" width="60" alt=""><br><b>emiliioaguirre</b></a><br><sub>Interface and Kick</sub></td>
+    <td align="center" width="16%"><a href="https://github.com/trend0522"><img src="https://github.com/trend0522.png?size=120" width="60" alt=""><br><b>trend0522</b></a><br><sub>Traditional Chinese</sub></td>
+    <td align="center" width="16%"><a href="https://github.com/Domenico-lel"><img src="https://github.com/Domenico-lel.png?size=120" width="60" alt=""><br><b>Domenico-lel</b></a><br><sub>Italian</sub></td>
+    <td align="center" width="16%"><a href="https://github.com/ipapplus"><img src="https://github.com/ipapplus.png?size=120" width="60" alt=""><br><b>ipapplus</b></a><br><sub>Arabic</sub></td>
+    <td align="center" width="16%"><a href="https://github.com/CreepsoOff"><img src="https://github.com/CreepsoOff.png?size=120" width="60" alt=""><br><b>CreepsoOff</b></a><br><sub>Hover thumbnails</sub></td>
+  </tr>
+</table>
 
-<sub>Independent project, not affiliated with Twitch.</sub>
+**Built with** [hls.js](https://github.com/video-dev/hls.js), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com) and [Vite](https://vite.dev).<br>
+**Emotes and chat history** from [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [7TV](https://7tv.app) and [recent-messages](https://recent-messages.robotty.de).<br>
+**Icons and fonts:** [Keyline](https://keylineicons.com), [Lucide](https://lucide.dev), [Allo](https://allo.joshpuckett.me) and [Inter](https://rsms.me/inter/). Badges by [shieldcn](https://shieldcn.dev).
+
+<sub>Independent project, not affiliated with Twitch or Kick.</sub>
