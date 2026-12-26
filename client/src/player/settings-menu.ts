@@ -157,7 +157,6 @@ function switchRow(icon: IconName, label: string, wasOn: boolean, onChange: (isO
     if (row.getAttribute('aria-disabled') === 'true') return
     isOn = !isOn
     onChange(isOn)
-    track.classList.add('is-init')
     paint()
   })
   return row

@@ -3,8 +3,8 @@ import { cssEase, isStill } from '../chat/chat-motion'
 import { cssMs } from './cssMs'
 
 const ITEMS = '[data-moves] > li:not(:has([data-moves]))'
-const STAGGER_MS = 30
-const MAX_STEPS = 10
+const STAGGER_MS = 20
+const MAX_STEPS = 4
 const sliding = new WeakMap<Element, Animation>()
 
 const itemsIn = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>(ITEMS)]

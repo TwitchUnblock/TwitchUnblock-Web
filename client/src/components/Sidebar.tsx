@@ -201,7 +201,7 @@ function Recommended({ channels, login, isTitled }: Pick<Props, 'channels' | 'lo
   const forYou = inTurns(recs.forYou, useKickForYou(isWide))
   const name = useSyncExternalStore(subscribeKnown, () => knownChannel(recs.login)?.name ?? recs.login)
   return (
-    <MotionConfig reducedMotion="user" transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
       <AnimatePresence initial={false}>
         {forYou.length > 0 && <Section key="for-you" title={t('recs_for_you')} isTitled={isTitled} streams={forYou} />}
         {recs.similar.length > 0 && <Section key="similar" id={recs.login} title={t('recs_similar', { c: name })} streams={recs.similar} />}
@@ -222,7 +222,7 @@ function Section({ id, title, isTitled, streams }: { id?: string; title: string;
       onAnimationStart={() => setMoving(true)}
       onAnimationComplete={() => setMoving(false)}
     >
-      <motion.ul key={id} data-moves aria-label={title} initial={{ opacity: 0, filter: 'blur(3px)' }} animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}>
+      <motion.ul key={id} data-moves aria-label={title} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
         {!isTitled && <Label>{title}</Label>}
         {streams.map((s) => (
           <ChannelRow key={s.login} channel={{ login: s.login, name: s.name, avatar: s.avatar, lastEnd: null, stream: s }} />

@@ -198,9 +198,9 @@
   --pulse-dur: 1000ms;
   --pulse-count: 1;
   --pulse-min: 0.5;
-  --reveal-dur: 400ms;
+  --reveal-dur: 220ms;
   --reveal-blur: 2px;
-  --reveal-ease: ease-in-out;
+  --reveal-ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .t-skel { position: relative; }
@@ -231,6 +231,9 @@
   pointer-events: none;
   filter: blur(var(--reveal-blur));
 }
+/* no blur on whole sections: too big to redraw each frame */
+.t-skel.is-flow > .t-skel-skeleton,
+.t-skel.is-flow > .t-skel-content { filter: none; }
 /* none, not blur(0): a filter would trap the fixed menus inside, and they would jump */
 .t-skel.is-revealed > .t-skel-content {
   opacity: 1;
@@ -276,35 +279,18 @@
 
 /* toggle (27-toggle.md) */
 :root {
-  --toggle-dur: 350ms;
+  --toggle-dur: 180ms;
   --toggle-travel: 14.66px;
-  --toggle-ov1: 1px;
-  --toggle-ov2: 0px;
   --toggle-track: 0ms;
-  --toggle-ease: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --toggle-ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* no bounce in the color */
 .t-toggle { transition: background var(--toggle-track) ease; }
-.t-toggle-thumb { translate: 0 0; transition: background var(--toggle-track) ease; }
+.t-toggle-thumb { translate: 0 0; transition: translate var(--toggle-dur) var(--toggle-ease); }
 .t-toggle[data-on="true"] .t-toggle-thumb { translate: var(--toggle-travel) 0; }
-.t-toggle.is-init[data-on="true"] .t-toggle-thumb { animation: t-toggle-on var(--toggle-dur) var(--toggle-ease) both; }
-.t-toggle.is-init[data-on="false"] .t-toggle-thumb { animation: t-toggle-off var(--toggle-dur) var(--toggle-ease) both; }
-@keyframes t-toggle-on {
-  0% { translate: 0 0; }
-  55% { translate: calc(var(--toggle-travel) + var(--toggle-ov1)) 0; }
-  80% { translate: calc(var(--toggle-travel) - var(--toggle-ov2)) 0; }
-  100% { translate: var(--toggle-travel) 0; }
-}
-@keyframes t-toggle-off {
-  0% { translate: var(--toggle-travel) 0; }
-  55% { translate: calc(0px - var(--toggle-ov1)) 0; }
-  80% { translate: var(--toggle-ov2) 0; }
-  100% { translate: 0 0; }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .t-toggle-thumb { animation: none !important; }
+  .t-toggle-thumb { transition: none; }
 }
 
 /* page side-by-side (08-page-side-by-side.md) */
@@ -600,10 +586,10 @@ div.t-fold[data-open="false"] { grid-template-rows: 0fr; }
 .t-skel.is-long { --pulse-count: infinite; }
 
 /* 36 px track, 16 px thumb, 2 px of air */
-:root { --toggle-travel: 16px; --toggle-track: 200ms; }
+:root { --toggle-travel: 16px; --toggle-track: 150ms; }
 
 /* text swap soft (34) for the whole page. no blur: it would be the entire window */
-:root { --text-soft-dur: 300ms; --text-soft-ease: ease-in-out; }
+:root { --text-soft-dur: 180ms; --text-soft-ease: ease-out; }
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--text-soft-dur);
@@ -679,8 +665,8 @@ div.t-fold[data-open="false"] { grid-template-rows: 0fr; }
   transition:
     opacity   200ms ease-out,
     filter    200ms ease-out,
-    transform var(--resize-dur) var(--resize-ease),
-    height    var(--resize-dur) var(--resize-ease);
+    transform 160ms var(--ease-out-strong),
+    height    160ms var(--ease-out-strong);
 }
 @media (prefers-reduced-motion: reduce) {
   .t-hover-bg, .t-hover-bg[data-shown] { filter: none; transition: opacity 150ms ease-out; }
@@ -701,7 +687,7 @@ div.t-fold[data-open="false"] { grid-template-rows: 0fr; }
     transform var(--reveal-dur) var(--resize-ease);
 }
 /* once the photos have left its place */
-[data-collapsed="false"] .side-fold .side-puff { transition-delay: 120ms; }
+[data-collapsed="false"] .side-fold .side-puff { transition-delay: 40ms; }
 [data-collapsed="true"] .side-puff {
   opacity: 0;
   filter: blur(6px);
@@ -890,18 +876,18 @@ div.t-fold[data-open="false"] { grid-template-rows: 0fr; }
 }
 
 /* the video waits for its first frame (lib/blurIn.ts) */
-.watch-frame video, .mtile video, .kick-frame, .multi-page {
+.watch-frame video, .mtile video, .kick-frame { transition: opacity var(--reveal-dur) var(--ease-out-strong); }
+.multi-page {
   transition:
     opacity var(--reveal-dur) var(--ease-out-strong),
     filter  var(--reveal-dur) var(--ease-out-strong);
 }
-.is-arriving, .kick-frame:not(.is-on) { opacity: 0; filter: blur(12px); }
+.is-arriving, .kick-frame:not(.is-on) { opacity: 0; }
 @starting-style {
   .multi-page { opacity: 0; filter: blur(var(--reveal-blur)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .watch-frame video, .mtile video, .kick-frame, .multi-page { transition: none; }
-  .is-arriving, .kick-frame:not(.is-on) { filter: none; }
 }
 
 /* a picture waits until it is loaded (components/Picture.tsx) */
@@ -917,14 +903,9 @@ div.t-fold[data-open="false"] { grid-template-rows: 0fr; }
 
 /* one by one as they come into view (lib/cardEntrance.ts) */
 @media (prefers-reduced-motion: no-preference) {
-  .card-grid > li {
-    transition:
-      opacity var(--reveal-dur) var(--reveal-ease),
-      filter  var(--reveal-dur) var(--reveal-ease);
-  }
+  .card-grid > li { transition: opacity var(--reveal-dur) var(--reveal-ease); }
   .card-grid > li[data-waiting] {
     opacity: 0;
-    filter: blur(var(--reveal-blur));
     transition: none;
   }
 }
