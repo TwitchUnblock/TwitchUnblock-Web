@@ -38,7 +38,7 @@
     "message": "twitch.tv を開く"
   },
   "integrityUntil": {
-    "message": "Twitch の認証は $DATE$ まで有効",
+    "message": "$DATE$ まで認証済み",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +46,7 @@
     }
   },
   "integrityNone": {
-    "message": "Twitch の認証はまだありません"
+    "message": "まだ認証されていません"
   },
   "permsMissing": {
     "message": "一部のアクセス権がありません。"
@@ -85,10 +85,10 @@
     "message": "Twitch に残るにはリンクに ?tu=0 を追加"
   },
   "diagTitle": {
-    "message": "診断"
+    "message": "接続テスト"
   },
   "diagButton": {
-    "message": "確認する"
+    "message": "接続を確認"
   },
   "diagRunning": {
     "message": "確認中…"
@@ -97,7 +97,7 @@
     "message": "拡張機能が応答しません。再読み込みしてもう一度お試しください。"
   },
   "diagSessionOk": {
-    "message": "@$LOGIN$ でログイン中",
+    "message": "@$LOGIN$ としてログイン中",
     "placeholders": {
       "login": {
         "content": "$1"

@@ -38,7 +38,7 @@
     "message": "Apri twitch.tv"
   },
   "integrityUntil": {
-    "message": "Verificato da Twitch fino al $DATE$",
+    "message": "Verificato fino al $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +46,7 @@
     }
   },
   "integrityNone": {
-    "message": "Non ancora verificato da Twitch"
+    "message": "Non ancora verificato"
   },
   "permsMissing": {
     "message": "Mancano dei permessi."
@@ -85,10 +85,10 @@
     "message": "Aggiungi ?tu=0 a un link per restare su Twitch"
   },
   "diagTitle": {
-    "message": "Diagnostica"
+    "message": "Test di connessione"
   },
   "diagButton": {
-    "message": "Verifica"
+    "message": "Verifica connessione"
   },
   "diagRunning": {
     "message": "Verifica…"
@@ -97,7 +97,7 @@
     "message": "L’estensione non ha risposto. Ricaricala e riprova."
   },
   "diagSessionOk": {
-    "message": "Sessione di @$LOGIN$ attiva",
+    "message": "Connesso come @$LOGIN$",
     "placeholders": {
       "login": {
         "content": "$1"

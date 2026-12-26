@@ -38,7 +38,7 @@
     "message": "Открыть twitch.tv"
   },
   "integrityUntil": {
-    "message": "Подтверждено Twitch до $DATE$",
+    "message": "Подтверждено до $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +46,7 @@
     }
   },
   "integrityNone": {
-    "message": "Twitch ещё не подтвердил"
+    "message": "Ещё не подтверждено"
   },
   "permsMissing": {
     "message": "Не хватает доступов."
@@ -85,10 +85,10 @@
     "message": "Добавьте ?tu=0 к ссылке, чтобы остаться на Twitch"
   },
   "diagTitle": {
-    "message": "Диагностика"
+    "message": "Проверка связи"
   },
   "diagButton": {
-    "message": "Проверить"
+    "message": "Проверить связь"
   },
   "diagRunning": {
     "message": "Проверка…"
@@ -97,7 +97,7 @@
     "message": "Расширение не ответило. Перезагрузите его и повторите."
   },
   "diagSessionOk": {
-    "message": "Сессия @$LOGIN$ активна",
+    "message": "Вход выполнен: @$LOGIN$",
     "placeholders": {
       "login": {
         "content": "$1"

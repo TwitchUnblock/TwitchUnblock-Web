@@ -38,7 +38,7 @@
     "message": "Ouvrir twitch.tv"
   },
   "integrityUntil": {
-    "message": "Vérifié par Twitch jusqu’au $DATE$",
+    "message": "Vérifié jusqu’au $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +46,7 @@
     }
   },
   "integrityNone": {
-    "message": "Pas encore vérifié par Twitch"
+    "message": "Pas encore vérifié"
   },
   "permsMissing": {
     "message": "Des accès manquent."
@@ -85,10 +85,10 @@
     "message": "Ajoutez ?tu=0 à un lien pour rester sur Twitch"
   },
   "diagTitle": {
-    "message": "Diagnostic"
+    "message": "Test de connexion"
   },
   "diagButton": {
-    "message": "Vérifier"
+    "message": "Tester la connexion"
   },
   "diagRunning": {
     "message": "Vérification…"
@@ -97,7 +97,7 @@
     "message": "L’extension n’a pas répondu. Rechargez-la et réessayez."
   },
   "diagSessionOk": {
-    "message": "Session de @$LOGIN$ active",
+    "message": "Connecté en tant que @$LOGIN$",
     "placeholders": {
       "login": {
         "content": "$1"

@@ -38,7 +38,7 @@
     "message": "Open twitch.tv"
   },
   "integrityUntil": {
-    "message": "Verified by Twitch until $DATE$",
+    "message": "Verified until $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +46,7 @@
     }
   },
   "integrityNone": {
-    "message": "Not verified by Twitch yet"
+    "message": "Not verified yet"
   },
   "permsMissing": {
     "message": "Some access is missing."
@@ -70,13 +70,13 @@
     "message": "Claim automatically"
   },
   "setClaimHelp": {
-    "message": "Bonus chests and finished drops"
+    "message": "Bonus chests and completed drops"
   },
   "setSpend": {
     "message": "Predictions, votes and rewards"
   },
   "setSpendHelp": {
-    "message": "Only after your click and confirmation"
+    "message": "We ask you to confirm first"
   },
   "setOpenOnSite": {
     "message": "Open Twitch links here"
@@ -85,10 +85,10 @@
     "message": "Add ?tu=0 to a link to stay on Twitch"
   },
   "diagTitle": {
-    "message": "Diagnostic"
+    "message": "Connection check"
   },
   "diagButton": {
-    "message": "Run a check"
+    "message": "Check connection"
   },
   "diagRunning": {
     "message": "Checking…"
@@ -97,7 +97,7 @@
     "message": "The extension didn’t answer. Reload it and try again."
   },
   "diagSessionOk": {
-    "message": "Signed in as @$LOGIN$",
+    "message": "Connected as @$LOGIN$",
     "placeholders": {
       "login": {
         "content": "$1"
@@ -144,13 +144,13 @@
     "message": "My proxies"
   },
   "proxyIntro": {
-    "message": "The live’s token and playlists go through your HTTP proxy. Video stays direct. Up to 5. Paste user:password@host:port to fill all fields."
+    "message": "Lives start through your HTTP proxy. Video stays direct. Up to 5. Paste user:password@host:port to fill all fields."
   },
   "proxyChromeNote": {
-    "message": "In Chrome, the proxy also applies to Twitch lives on twitch.tv."
+    "message": "In Chrome, it also applies on twitch.tv."
   },
   "proxyFirefoxNote": {
-    "message": "Firefox: only the extension’s requests go through the proxy."
+    "message": "In Firefox, only the extension uses it."
   },
   "proxyStoredNote": {
     "message": "Saved only in this browser."
@@ -173,7 +173,7 @@
     "message": "Allow Firefox to use the proxy"
   },
   "proxyPermHint": {
-    "message": "Firefox needs this permission for a proxy. You can grant it later in about:addons."
+    "message": "Firefox needs this permission. You can also allow it in about:addons."
   },
   "proxyAddress": {
     "message": "host:port"
@@ -197,7 +197,7 @@
     "message": "Use the format host:port"
   },
   "proxyOk": {
-    "message": "Twitch answers through this proxy"
+    "message": "The proxy works"
   },
   "proxyUnreachable": {
     "message": "The proxy didn’t answer. Check the address and port."
@@ -206,7 +206,7 @@
     "message": "The proxy refused the username or password"
   },
   "proxyRefused": {
-    "message": "Twitch refuses through this proxy ($CODE$)",
+    "message": "Twitch refused this proxy ($CODE$)",
     "placeholders": {
       "code": {
         "content": "$1"
@@ -214,13 +214,13 @@
     }
   },
   "proxyBusy": {
-    "message": "Another proxy is in use right now: try again in a few seconds"
+    "message": "Another proxy is in use. Try again in a few seconds."
   },
   "proxyConflict": {
-    "message": "Another extension or a policy controls the proxy"
+    "message": "Another extension or your organization controls the proxy"
   },
   "proxyPermission": {
-    "message": "Firefox hasn’t allowed the extension to use a proxy"
+    "message": "Firefox permission needed to use a proxy"
   },
   "proxyInUse": {
     "message": "in use"

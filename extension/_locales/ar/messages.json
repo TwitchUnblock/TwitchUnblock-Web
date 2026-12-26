@@ -38,7 +38,7 @@
     "message": "فتح twitch.tv"
   },
   "integrityUntil": {
-    "message": "تم التحقق من Twitch حتى $DATE$",
+    "message": "تم التحقق حتى $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,7 +46,7 @@
     }
   },
   "integrityNone": {
-    "message": "لم يتم التحقق من Twitch بعد"
+    "message": "لم يتم التحقق بعد"
   },
   "permsMissing": {
     "message": "بعض الأذونات مفقودة."
@@ -85,10 +85,10 @@
     "message": "أضف ?tu=0 إلى الرابط للبقاء في Twitch"
   },
   "diagTitle": {
-    "message": "التشخيص"
+    "message": "فحص الاتصال"
   },
   "diagButton": {
-    "message": "فحص"
+    "message": "افحص الاتصال"
   },
   "diagRunning": {
     "message": "جارٍ الفحص…"
@@ -97,7 +97,7 @@
     "message": "لم تستجب الإضافة. أعد تحميلها وحاول مرة أخرى."
   },
   "diagSessionOk": {
-    "message": "جلسة @$LOGIN$ نشطة",
+    "message": "متصل باسم @$LOGIN$",
     "placeholders": {
       "login": {
         "content": "$1"
