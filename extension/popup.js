@@ -45,8 +45,12 @@ async function loadMessages() {
   } catch (e) {
     // rien d'enregistré : anglais
   }
-  const res = await fetch(api.runtime.getURL("_locales/" + LANG + "/messages.json"));
-  messages = await res.json();
+  messages = await readMessages(LANG);
+}
+
+async function readMessages(lang) {
+  const res = await fetch(api.runtime.getURL("_locales/" + lang + "/messages.json"));
+  return res.json();
 }
 
 function t(key, subs) {
@@ -58,9 +62,21 @@ function t(key, subs) {
   });
 }
 
+// les textes changent sur place : recharger refermait tout et perdait le défilement
+let wanted = "";
 async function pickLanguage(lang) {
+  wanted = lang;
+  const next = await readMessages(lang);
+  if (wanted !== lang) return;
+  LANG = lang;
+  messages = next;
+  localize(true);
+  $("diag-session").textContent = "";
+  $("diag-integrity").textContent = "";
+  showProxyNote();
+  renderProxies();
+  showState();
   await api.storage.local.set({ [LANG_KEY]: lang });
-  location.reload();
 }
 
 function fmtDate(ms) {
@@ -75,7 +91,8 @@ function setDot(el, kind) {
   el.className = "dot" + (kind ? " " + kind : "");
 }
 
-function localize() {
+function localize(isSwap) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
   const picked = document.querySelector('#lang input[value="' + LANG + '"]');
@@ -83,7 +100,9 @@ function localize() {
   $("lang-name").textContent = picked.nextElementSibling.textContent;
   for (const el of document.querySelectorAll("[data-i18n]")) {
     const text = t(el.dataset.i18n);
-    if (text) el.textContent = text;
+    if (!text || el.textContent === text) continue;
+    el.textContent = text;
+    if (isSwap && !calm) el.animate({ opacity: [0, 1], filter: ["blur(2px)", "none"] }, { duration: 150, easing: "ease-out" });
   }
   $("version").textContent = t("versionLabel", [api.runtime.getManifest().version]);
 }
@@ -593,6 +612,15 @@ function grantProxy() {
   requestProxyPermission().then(() => checkProxyPermission());
 }
 
+function closeLanguages() {
+  $("lang").querySelector("summary").focus({ preventScroll: true });
+  $("lang").open = false;
+}
+
+function showProxyNote() {
+  $("proxy-browser-note").textContent = t(IS_FIREFOX ? "proxyFirefoxNote" : "proxyChromeNote");
+}
+
 async function loadProxies() {
   try {
     const got = await api.storage.local.get(PROXY_KEY);
@@ -610,7 +638,7 @@ async function loadProxies() {
   } catch (e) {
     // pas de résultat connu
   }
-  $("proxy-browser-note").textContent = t(IS_FIREFOX ? "proxyFirefoxNote" : "proxyChromeNote");
+  showProxyNote();
   renderProxies();
   checkProxyPermission();
   if (location.hash === "#proxies") {
@@ -639,15 +667,16 @@ async function start() {
   }
   $("session-text").textContent = t("sessionChecking");
   $("diag").addEventListener("click", diagnose);
-  // un clic choisit, d'où qu'il vienne ; les flèches parcourent sans recharger
+  // un clic ou Entrée choisit et referme la liste ; les flèches la parcourent
   let arrows = false;
   for (const radio of document.querySelectorAll("#lang input")) {
     radio.addEventListener("keydown", (e) => {
       arrows = e.key.startsWith("Arrow");
-      if (e.key === "Enter") pickLanguage(radio.value);
+      if (e.key === "Enter") closeLanguages();
     });
     radio.addEventListener("keyup", () => { arrows = false; });
-    radio.addEventListener("click", () => { if (!arrows) pickLanguage(radio.value); });
+    radio.addEventListener("change", () => pickLanguage(radio.value));
+    radio.addEventListener("click", () => { if (!arrows) closeLanguages(); });
   }
   $("grant").addEventListener("click", grant);
   $("proxy-add").addEventListener("click", addProxy);
