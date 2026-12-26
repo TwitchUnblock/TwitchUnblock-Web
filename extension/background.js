@@ -54,6 +54,8 @@ const SITE_ORIGINS = siteOriginsOf(api.runtime.getManifest());
 function siteOriginsOf(manifest) {
   const out = [];
   for (const cs of arr(manifest && manifest.content_scripts)) {
+    // kick.js tourne chez Kick : son adresse n'est pas celle du site
+    if (!arr(cs && cs.js).includes("content.js")) continue;
     for (const p of arr(cs && cs.matches)) {
       const m = /^(https:\/\/[a-z0-9.-]+)\/\*$/.exec(typeof p === "string" ? p : "");
       if (m && !out.includes(m[1])) out.push(m[1]);

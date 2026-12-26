@@ -83,7 +83,8 @@ on the website's statistics page (<https://twitchunblock-web.pages.dev/stats>).
 - Send data to the developer or to any third party other than Twitch (and, with My proxy, the proxy you chose).
 - Collect analytics, show advertising, track you or sell data.
 - Run remote code.
-- Access websites other than Twitch and the TwitchUnblock website.
+- Access websites other than Twitch, the TwitchUnblock website and Kick's video player
+  when that website embeds it (play, sound, volume and quality only; nothing is collected).
 
 ## Your choices
 

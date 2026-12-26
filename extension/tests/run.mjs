@@ -2690,7 +2690,8 @@ test("manifeste : origines, permissions et arrière-plan attendus", () => {
   // Version Chrome : rien que Chrome, Edge ou Brave signaleraient en avertissement.
   assert.deepEqual(MANIFEST.background, { service_worker: "background.js" });
   assert.equal(MANIFEST.browser_specific_settings, undefined);
-  assert.deepEqual(MANIFEST.content_scripts, [{ matches: [SITE + "/*", DOMAIN + "/*", PREVIEW + "/*"], js: ["content.js"], run_at: "document_start", all_frames: false }]);
+  assert.deepEqual(MANIFEST.content_scripts, [{ matches: [SITE + "/*", DOMAIN + "/*", PREVIEW + "/*"], js: ["content.js"], run_at: "document_start", all_frames: false },
+    { matches: ["https://player.kick.com/*"], js: ["kick.js"], all_frames: true, world: "MAIN" }]);
   // 0.2.0 (qualités supérieures) : aucune permission de plus — pas de
   // declarativeNetRequest ni de webRequest : la page ne lit pas les playlists
   // de Twitch elle-même, l'extension les lui rend (hq.playlist). 0.3.0
