@@ -17,7 +17,7 @@ declare global {
   interface Window { unblockFirst?: Record<string, Promise<unknown>> }
 }
 
-type Kept = { at: number; data: unknown; isOut?: boolean }
+type Kept = { at: number; data: unknown }
 
 // the lists carry a Set of what they already brought
 const pack = (_: string, v: unknown) => (v instanceof Set ? { $set: [...v] } : v)
@@ -46,7 +46,7 @@ export function keep(key: string, data: unknown) {
   kept.delete(key)
   // the next pages follow the first one they came from
   kept.delete(`${key}+`)
-  kept.set(key, { at: Date.now() - (isEmpty(data) ? KEEP_MS - KEEP_EMPTY_MS : 0), data, isOut: !store.token })
+  kept.set(key, { at: Date.now() - (isEmpty(data) ? KEEP_MS - KEEP_EMPTY_MS : 0), data })
   if (kept.size > MAX_KEPT) kept.delete(kept.keys().next().value!)
 }
 
@@ -65,7 +65,7 @@ export function ask<T>(key: string, load: () => Promise<T>): Promise<T> {
 function save() {
   // another tab may have signed out
   const isOut = !store.token
-  const mine = Object.fromEntries([...kept].filter(([key, it]) => SAVED.test(key) && isYoung(it) && !(isOut && !it.isOut && OF_ACCOUNT.test(key))))
+  const mine = Object.fromEntries([...kept].filter(([key, it]) => SAVED.test(key) && isYoung(it) && !(isOut && OF_ACCOUNT.test(key))))
   const text = JSON.stringify(mine, pack)
   write(KEPT_KEY, text.length > MAX_SAVED ? '{}' : text)
 }
