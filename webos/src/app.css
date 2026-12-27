@@ -49,7 +49,7 @@
   opacity: 0; pointer-events: none; transition: opacity 0.12s ease-out;
 }
 .thumb::before, .box::before { border-radius: 29px; }
-.key::before { border-radius: 27px; }
+.key::before { top: -6px; right: -6px; bottom: -6px; left: -6px; padding: 4px; border-radius: 24px; }
 .key.submit::before { border-radius: 999px; }
 .pv-item::before { top: -5px; right: -5px; bottom: -5px; left: -5px; padding: 4px; border-radius: 25px; }
 #topbar button:focus::before, .btn:focus::before, .choice:focus::before, .key:focus::before, .pv-btn:focus::before, .pv-item:focus::before, .pv-progress:focus::before, .card:focus .thumb::before, .card:focus .box::before, .card:focus .chan-pic::before { opacity: 1; }
@@ -210,22 +210,21 @@ img { border: 0; }
 .screen.search .page { padding: 0 64px 200px; }
 
 /* ── Clavier à l'écran ─────────────────────────────────────────────────── */
-.kb { width: 840px; }
+.kb { width: 826px; }
 .kb-field { display: block; width: 100%; box-sizing: border-box; height: 76px; margin-bottom: 28px; padding: 0 32px; border: 0; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 30px; box-shadow: var(--field); }
 .kb-field { border: 4px solid transparent; background-origin: border-box; }
 .kb-field:focus { background: linear-gradient(#251f31, #251f31) padding-box, var(--ring) border-box; box-shadow: var(--glow); }
-.kb-row { display: flex; margin-bottom: 10px; }
-.kb.wide { width: 1212px; }
+.kb-row { display: flex; justify-content: center; margin-bottom: 14px; }
+.kb-row .key:last-child { margin-right: 0; }
+.kb.wide { width: 1208px; }
 .kb.wide .kb-field { margin-bottom: 24px; text-align: center; }
-.kb.wide .kb-row { justify-content: center; }
-.kb.wide .kb-row .key:last-child { margin-right: 0; }
-.key { flex: none; width: 74px; height: 70px; margin-right: 10px; padding: 0; border: 0; border-radius: 18px; background: var(--fill); color: var(--text); font-size: 28px; font-weight: 500; box-shadow: var(--field); transition: transform 0.1s ease-out; }
-.kb.wide .key { width: 84px; height: 66px; }
-.key.wide, .kb.wide .key.wide { width: 250px; }
-.kb.wide .key.mid { width: 252px; }
-.key.mid { width: 252px; font-size: 24px; }
-.key.submit { width: 776px; border-radius: 999px; background: var(--fill-accent); color: #fff; font-weight: 500; box-shadow: var(--depth); }
+.key { flex: none; width: 70px; height: 68px; margin-right: 14px; padding: 0; border: 0; border-radius: 18px; background: var(--fill); color: var(--text); font-size: 28px; font-weight: 500; box-shadow: var(--field); transition: transform 0.1s ease-out; }
+.kb.wide .key { width: 80px; height: 66px; }
+.key.mid, .kb.wide .key.mid { width: 266px; }
+.key.mid { font-size: 24px; }
+.key.submit { width: 826px; border-radius: 999px; background: var(--fill-accent); color: #fff; font-weight: 500; box-shadow: var(--depth); }
 .key:focus { background: var(--fill-accent); color: #fff; box-shadow: var(--depth), var(--glow); transform: scale(1.04); }
+.key.mid:focus, .key.submit:focus { transform: scale(1.015); }
 
 /* ── Réglages ──────────────────────────────────────────────────────────── */
 .setting { display: flex; align-items: center; margin: 0 0 16px; padding: 26px 32px 10px; border-radius: 28px; background: var(--fill-panel); box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 24px rgba(0, 0, 0, 0.25); }

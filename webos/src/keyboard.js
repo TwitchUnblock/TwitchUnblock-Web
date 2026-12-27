@@ -9,8 +9,8 @@ import { esc } from '../../public/assets/js/util.js'
 import { el } from './ui.js'
 import { tt } from './strings.js'
 
-const LETTERS = ['abcdefghi', 'jklmnopqr', 'stuvwxyz_', '1234567890']
-const WIDE = ['abcdefghijklm', 'nopqrstuvwxyz', '1234567890_']
+const LETTERS = ['1234567890', 'abcdefghi', 'jklmnopqr', 'stuvwxyz_']
+const WIDE = ['1234567890_', 'abcdefghijklm', 'nopqrstuvwxyz']
 const SYMBOLS = ".,!?'@:-()"
 
 /**
@@ -30,9 +30,9 @@ export function createKeyboard(o = {}) {
     <div class="kb-keys">
       ${rows.map((r) => `<div class="kb-row">${[...r].map((c) => `<button class="key" type="button" data-k="${esc(c)}">${esc(c === '_' ? '_' : c)}</button>`).join('')}</div>`).join('')}
       <div class="kb-row">
-        <button class="key wide" type="button" data-k=" ">${esc(tt('tv_kb_space'))}</button>
-        <button class="key mid" type="button" data-act="del">⌫ ${esc(tt('tv_kb_delete'))}</button>
         <button class="key mid" type="button" data-act="clear">${esc(tt('tv_kb_clear'))}</button>
+        <button class="key mid" type="button" data-k=" ">${esc(tt('tv_kb_space'))}</button>
+        <button class="key mid" type="button" data-act="del">⌫ ${esc(tt('tv_kb_delete'))}</button>
       </div>
       ${o.submit ? `<div class="kb-row"><button class="key submit" type="button" data-act="submit">${esc(o.submit)}</button></div>` : ''}
     </div>
@@ -62,6 +62,6 @@ export function createKeyboard(o = {}) {
     get value() { return field.value },
     set value(v) { field.value = String(v ?? ''); changed() },
     /** Première touche, pour poser le focus. */
-    first: () => root.querySelector('.key'),
+    first: () => root.querySelector('[data-k="a"]'),
   }
 }
