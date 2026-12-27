@@ -235,6 +235,8 @@ export function move(dir) {
       if (kept?.isConnected && row.contains(kept) && visible(kept)) next = kept
     }
   }
+  // De la page vers la barre : l'onglet où l'on est.
+  if (next && !bar) next = next.closest('[data-down-initial]')?.querySelector('.on') ?? next
   if (next) return focusEl(next)
   layer.onEdge?.(dir)
   return false
