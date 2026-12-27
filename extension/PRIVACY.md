@@ -1,6 +1,6 @@
 # Unblock Connect — Privacy policy
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-26_
 
 Unblock Connect is a browser extension that lets the Unblock website
 (<https://twitchunblock.tech>, also at <https://twitchunblock-web.pages.dev>) use the Twitch session of this browser for a closed list
@@ -89,7 +89,7 @@ on the website's statistics page (<https://twitchunblock-web.pages.dev/stats>).
 ## Your choices
 
 - In the extension's window, you can turn off the connection to the Unblock website
-  altogether, automatic claims (chests and drops), and bets, votes and rewards.
+  altogether, automatic claims (chests and drops), and predictions, votes and rewards.
   Proxies are only used if you add some there.
 - In Firefox, the data types above are shown before installing; if you don't agree, cancel
   the installation.

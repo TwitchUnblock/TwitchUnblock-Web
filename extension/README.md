@@ -4,45 +4,46 @@
 
 # Unblock Connect
 
-**Lets the [Unblock website](https://twitchunblock-web.pages.dev) use your twitch.tv session,<br>without the session ever leaving the extension.**
+**Use your Twitch account on [Unblock](https://twitchunblock-web.pages.dev).<br>Your session never leaves the extension.**
 
 <a href="https://addons.mozilla.org/firefox/addon/twitchunblock-connect/"><img src="https://img.shields.io/badge/Firefox-Add--ons-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Get it on Firefox Add-ons"></a>
 <a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest"><img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Brave-zip-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Download for Chrome, Edge and Brave"></a>
 
-Manifest V3 · Chrome, Edge, Brave and Firefox 140+ · [MIT](LICENSE)
+[Install it step by step](INSTALL.md)
 
 </div>
 
-## What it adds to the site
+## Features
 
-- 🪙 **Channel points:** your watch time counts, bonus chests get claimed, and you can redeem channel rewards.
-- 🎁 **Drops:** your progress, a claim button, and a page with all your campaigns.
-- 📊 **Predictions and polls:** bet and vote with your points.
-- 🚀 **Raids, follows and clips**, with your account, from the site.
-- 🏷️ **Chat identity:** the badge next to your name in chat, global or for one channel.
-- 📅 **Twitch Recap:** your year on Twitch — hours watched, your top channels with their hours, categories, emotes —, the new year found on its own each December.
-- ✨ **Live channels for you:** the recommendations of twitch.tv's “Live channels” column for your account, under your followed channels.
-- 💎 **1440p and above:** the qualities Twitch keeps for logged-in accounts.
-- ⭐ **Ad-free with your sub:** subscribed or on Turbo? The whole live comes through your account.
-- 🛟 **Last resort:** when no source answers, the live comes through your account.
-
-## Install
-
-- **Firefox:** get it from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/twitchunblock-connect/). It updates itself.
-- **Chrome, Edge, Brave:**
-  1. Unzip `twitchunblock-connect-chrome.zip` from the [latest release](https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest).
-  2. Turn on *Developer mode* in `chrome://extensions`.
-  3. Click *Load unpacked*.
-
-  Step by step: [INSTALL.md](INSTALL.md).
+- **Channel points:** earn them while you watch, claim chests and redeem rewards.
+- **Drops:** see your progress and claim them.
+- **Predictions, polls and raids:** take part from the site.
+- **Follows and clips:** follow channels and clip lives with your account.
+- **Chat badge:** choose the badge next to your name.
+- **Twitch Recap:** see your year on Twitch.
+- **Live channels for you:** see what Twitch recommends to your account.
+- **1440p and above:** watch the qualities Twitch keeps for logged-in accounts.
+- **No ads with your sub or Turbo:** the live plays through your account.
+- **My proxies:** start lives through up to 5 proxies of your own.
+- **Twitch links:** open twitch.tv pages in Unblock, if you turn it on.
+- **Kick:** use the site's controls on Kick lives.
 
 ## Privacy and security
 
-- Your Twitch session and the integrity token **never leave the extension**: not to the page, and not to any server.
-- The site can only ask for a **closed list of operations**, checked on both sides ([PROTOCOL.md](PROTOCOL.md)).
-- **Spending points takes a real click**, one per spend.
-- Nothing is sent anywhere but Twitch ([privacy policy](PRIVACY.md)).
+- The site never gets your Twitch session or tokens.
+- It can only ask for a [fixed list of actions](PROTOCOL.md).
+- Every spend needs your click.
+- We only send data to Twitch, or to Twitch through your proxy if you add one.
 
-## More
+Read the [privacy policy](PRIVACY.md).
 
-The extension's window, the security details, the Twitch requests, the tests and the packaging are all in **[DOCUMENTATION.md](DOCUMENTATION.md)**.
+## Documentation
+
+| Guide | What's inside |
+|---|---|
+| [Install](INSTALL.md) | Each browser, updates and common problems |
+| [How it works](DOCUMENTATION.md) | The window, security, Twitch requests, tests and packaging |
+| [Protocol](PROTOCOL.md) | What the site can ask for |
+| [Firefox Add-ons](dev/AMO.md) | How new versions are published |
+
+[MIT license](LICENSE)
