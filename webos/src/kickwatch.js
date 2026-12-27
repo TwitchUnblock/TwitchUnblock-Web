@@ -24,7 +24,8 @@ export function kickWatchScreen(slug) {
         </div>
         <div class="pv-bottom"><div class="pv-bar"></div></div>
       </div>
-      <div class="pv-loading"><span class="spinner"></span><span>${esc(t('loading_live'))}</span></div>
+      <div class="pv-big">${icon('play', 64)}</div>
+      <div class="pv-loading"><span></span></div>
       <div class="pv-msg" hidden><p class="pv-msg-text"></p><div class="pv-msg-actions"></div></div>
     </div>
     <div class="pv-chat"></div>
@@ -80,6 +81,7 @@ export function kickWatchScreen(slug) {
       + btn('channel', 'user', tt('tv_open_channel'))
     if (focused && isOn()) focusEl(bar.querySelector(`[data-act="${focused}"]`), { reveal: false })
     root.classList.toggle('chat-on', hasChat)
+    root.classList.toggle('paused', !frame && Boolean(channel?.stream) && msg.hidden && $('.pv-loading').hidden)
     root.classList.toggle('chat-left', store.prefs.tvChatSide === 'left')
     for (const size of ['s', 'm', 'l']) root.classList.toggle(`chat-${size}`, size === (store.prefs.tvChatSize || 'm'))
   }
@@ -130,6 +132,7 @@ export function kickWatchScreen(slug) {
       `<button class="btn" type="button" data-act="close">${esc(t('back'))}</button>`,
     ].join('')
     msg.hidden = false
+    root.classList.remove('paused')
     focusEl(msg.querySelector('.btn'), { reveal: false })
   }
 
