@@ -115,7 +115,8 @@ export function restoreFocus() {
   const layer = topLayer()
   if (!layer) return
   const a = document.activeElement
-  if (a && a !== document.body && layer.root.contains(a) && visible(a)) return
+  // Un panneau qui se ferme se voit encore un instant : le focus en sort.
+  if (a && a !== document.body && layer.root.contains(a) && !a.closest('[data-nofocus]') && visible(a)) return
   focusEl(initialIn(layer))
 }
 
@@ -217,15 +218,13 @@ export function move(dir) {
   const row = a.closest('[data-row]')
   let next
   if (row && (dir === 'left' || dir === 'right')) {
-    // Au bout d'une rangée, on n'entre pas dans une autre rangée (la carte
-    // suivante se charge, onEdge) ; on peut en sortir vers ce qui n'en est
-    // pas une (le clavier à gauche des résultats de recherche).
+    // Au bout d'une rangée, on y reste (la carte suivante se charge, onEdge).
     next = nearest(a, list.filter((el) => row.contains(el)), dir)
-      ?? nearest(a, list.filter((el) => !el.closest('[data-row]')), dir)
   } else {
     // La barre des onglets seulement quand la page n'a plus rien au-dessus :
     // fixe, elle passait devant les lignes défilées hors de l'écran.
-    next = nearest(a, list.filter((el) => !el.closest('[data-down-initial]')), dir) ?? nearest(a, list, dir)
+    next = nearest(a, list.filter((el) => !el.closest('[data-down-initial]')), dir)
+    if (!next && (dir === 'up' || dir === 'down')) next = nearest(a, list, dir)
   }
   if (next && (dir === 'up' || dir === 'down')) {
     // Une autre rangée : sa dernière carte choisie, si elle se voit encore.

@@ -13,8 +13,7 @@
 //  Le démarrage d'un direct ou d'une VOD reprend celui du site (main.js,
 //  openLive / openVod), sans l'extension TwitchUnblock Connect. Avec la
 //  session web de l'iPhone, un direct passe d'abord par le compte s'il y
-//  est sans pub (abonné, Turbo : websession.js, accountLive), source
-//  « Compte Twitch (sans pub) » ; sinon les sources habituelles. Avec elle
+//  est sans pub (abonné, Turbo : websession.js, accountLive) ; sinon les sources habituelles. Avec elle
 //  aussi, pendant un direct : points de chaîne, série de visionnage et
 //  prédiction en cours (livepoints.js), dans la barre du haut et le chat.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -91,7 +90,12 @@ function getPlayer() {
     if (document.hidden && player && !player.video.paused) player.video.pause()
   })
   player.video.addEventListener('pause', () => { current?.setPaused(true); current?.showUI({ focus: false }) })
-  player.video.addEventListener('play', () => { current?.setPaused(false); current?.paint() })
+  player.video.addEventListener('play', () => {
+    // Chargée pendant que l'app passait en arrière-plan.
+    if (document.hidden) { player.video.pause(); return }
+    current?.setPaused(false)
+    current?.paint()
+  })
   player.video.addEventListener('ended', () => current?.showUI())
   return player
 }
@@ -294,7 +298,7 @@ export function watchScreen(what) {
       btn('play', paused ? 'play' : 'pause', t(paused ? 'play' : 'pause'), 'main'),
       live ? btn('golive', 'radio', t('live_now')) : '',
       btn('quality', 'settings', p.quality ? `${t('quality')} (${qualityText(p.quality)})` : t('quality')),
-      !live ? btn('speed', 'gauge', `${t('speed')} · ${p.video.playbackRate.toLocaleString(lang())}×`) : '',
+      !live ? btn('speed', 'gauge', `${t('speed')} (${p.video.playbackRate.toLocaleString(lang())}×)`) : '',
       btn('chat', 'chat', tt(store.prefs.chatOpen !== false ? 'tv_hide_chat' : 'tv_show_chat')),
       live && canChat() ? btn('write', 'send', tt('tv_write')) : '',
       (w.login || w.info?.owner?.login) ? btn('channel', 'user', tt('tv_open_channel')) : '',
@@ -365,14 +369,14 @@ export function watchScreen(what) {
     p.seekBy(dir * step)
     if (session?.kind === 'vod') {
       // Barre affichée sans y prendre le focus : on voit où l'on va.
-      if (!uiOn) { uiOn = true; root.classList.add('ui'); paint() }
+      if (!uiOn) { if (ui.top.contains(document.activeElement) || ui.bar.contains(document.activeElement)) document.activeElement.blur(); uiOn = true; root.classList.add('ui'); paint() }
       scheduleHide(2500)
       tickUI()
     }
   }
 
   /** Grand bouton lecture au centre de l'image, tant qu'elle est en pause. */
-  const setPaused = (is) => root.classList.toggle('paused', is && Boolean(session) && ui.loading.hidden)
+  const setPaused = (is) => root.classList.toggle('paused', is && Boolean(session) && ui.loading.hidden && ui.msg.hidden)
 
   function togglePlay() {
     if (!p.el.unmute.hidden) {
@@ -495,7 +499,10 @@ export function watchScreen(what) {
 
   // ── Messages (erreur, hors ligne, fin du direct) ─────────────────────────
   function showMessage(text, { retry = false, channel = false } = {}) {
+    closePanel(false)
+    closeCompose()
     ui.loading.hidden = true
+    ui.msg.hidden = false
     setPaused(false)
     hideUI()
     ui.msgText.textContent = text
@@ -505,7 +512,6 @@ export function watchScreen(what) {
       channel && login ? `<button class="btn" type="button" data-msg="channel">${esc(tt('tv_open_channel'))}</button>` : '',
       `<button class="btn" type="button" data-msg="close">${esc(t('back'))}</button>`,
     ].join('')
-    ui.msg.hidden = false
     focusEl(ui.msgActions.querySelector('.btn'), { reveal: false })
   }
   ui.msgActions.addEventListener('click', (e) => {

@@ -5,7 +5,7 @@ import { esc, formatViewers, icon, uptimeSince } from '../../public/assets/js/ut
 import { TvChat } from './chat.js'
 import { getKickChannel, kickLogin } from './kick.js'
 import { openKickChat } from './kickchat.js'
-import { focusEl, sinceKey } from './nav.js'
+import { focusEl, restoreFocus, sinceKey } from './nav.js'
 import { actions, el } from './ui.js'
 import { tt } from './strings.js'
 
@@ -149,7 +149,9 @@ export function kickWatchScreen(slug) {
     if (!channel.stream) return showMessage(t('offline'), false)
     $('.pv-loading').hidden = true
     misses = 0
-    play()
+    // the app went to the background while it loaded
+    if (document.hidden) paint()
+    else play()
     openKickChat(chat, channel)
     showUI()
     clock = setInterval(() => { if (isOn()) paintInfo() }, 1000)
@@ -190,7 +192,7 @@ export function kickWatchScreen(slug) {
   })
   // the remote's keys would stay in Kick's frame
   const keepKeys = () => setTimeout(() => {
-    if (frame && document.activeElement === frame) { frame.blur(); window.focus() }
+    if (frame && document.activeElement === frame) { frame.blur(); window.focus(); restoreFocus() }
   })
   const onHidden = () => { if (document.hidden && frame) { drop(); paint() } }
 
