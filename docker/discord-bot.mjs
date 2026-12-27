@@ -6146,7 +6146,7 @@ export function startDiscordBridge({
       await rest('PUT', `/applications/${st.app}/guilds/${st.guild}/commands`, anywhere ? GUILD_COMMANDS : COMMANDS)
       log.log(`Discord bridge: ${COMMANDS.length} slash commands ready${anywhere ? ` (${GLOBAL_COMMANDS.length} usable anywhere)` : ''}`)
     } catch (e) {
-      log.warn(`Discord bridge: slash commands not registered (${e.message}) — invite the bot again with the applications.commands scope (README)`)
+      log.warn(`Discord bridge: slash commands not registered (${e.message}) — invite the bot again with the applications.commands scope (docs/discord-bot.md)`)
     }
   }
 
@@ -7234,7 +7234,7 @@ export function startDiscordBridge({
         gw.readyAt = Date.now()
         log.log(`Discord bridge: connected (${d.user?.username || '?'})`)
         if (st.guild && !(d.guilds || []).some((g) => g.id === st.guild)) {
-          log.warn('Discord bridge: the bot isn’t on the webhook’s server — invite it (README, “Discord bot”)')
+          log.warn('Discord bridge: the bot isn’t on the webhook’s server — invite it (docs/discord-bot.md)')
         }
         await registerCommands()
         updatePresence().catch(() => {})

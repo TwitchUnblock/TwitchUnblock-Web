@@ -94,7 +94,7 @@ if (PUBLIC_ORIGIN) {
   let ok = false
   try { const u = new URL(PUBLIC_ORIGIN); ok = /^https?:$/.test(u.protocol) && Boolean(u.hostname) } catch {}
   if (!ok) {
-    console.error(`PUBLIC_ORIGIN invalide (« ${PUBLIC_ORIGIN} ») : mettre RELAY_DOMAIN=… dans le fichier .env (README, « Video relay »).`)
+    console.error(`PUBLIC_ORIGIN invalide (« ${PUBLIC_ORIGIN} ») : mettre RELAY_DOMAIN=… dans le fichier .env (docs/relay.md).`)
     process.exit(1)
   }
 }
