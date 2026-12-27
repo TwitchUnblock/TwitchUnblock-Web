@@ -17,6 +17,7 @@ import { esc, icon } from '../../public/assets/js/util.js'
 import { onAuthChange, restore, user } from './auth.js'
 import { checkWebSession, onWebSessionChange, refuseIfOtherAccount } from './websession.js'
 import { initNav } from './nav.js'
+import { initPlatform } from './platform.js'
 import { isKick, slugOf } from './kick.js'
 import { kickWatchScreen } from './kickwatch.js'
 import { back, current, initRouter, open, tabScreen } from './router.js'
@@ -68,6 +69,7 @@ actions.followsChanged = () => tabScreen('home')?.refreshFollowed?.()
 actions.topChanged = () => tabScreen('home')?.markStale?.()
 
 initNav()
+initPlatform()
 initRouter({ home: homeScreen, search: searchScreen, settings: settingsScreen })
 paintAccount()
 // Connexion, ou compte relu au démarrage : une session web d'un autre compte

@@ -8,15 +8,15 @@
 //    le mode TV du site, public/assets/js/tv.js). Une rangée (data-row)
 //    retient sa dernière carte : y redescendre la retrouve.
 //  - OK : l'élément choisi (un champ de texte s'ouvre à l'écriture).
-//  - Retour : 461 sur webOS, Échap, Retour arrière hors d'un champ.
+//  - Retour : 461 sur webOS, 10009 sur Tizen, Échap, Retour arrière hors d'un champ.
 //  - Lecture, pause, avance et retour rapides, stop : au calque (lecteur).
 //  - Pointeur de la Magic Remote : le survol choisit, le clic active, la
 //    molette fait défiler.
 // ═══════════════════════════════════════════════════════════════════════════
 
 const CODES = {
-  37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 461: 'back', 27: 'back', 8: 'backspace',
-  415: 'play', 19: 'pause', 179: 'playpause', 412: 'rewind', 417: 'forward', 413: 'stop',
+  37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 461: 'back', 10009: 'back', 27: 'back', 8: 'backspace',
+  415: 'play', 19: 'pause', 179: 'playpause', 10252: 'playpause', 412: 'rewind', 417: 'forward', 413: 'stop',
 }
 const KEYS = {
   ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down', Enter: 'ok',
@@ -83,8 +83,12 @@ function visible(el) {
   return cs.visibility !== 'hidden' && cs.opacity !== '0'
 }
 
+// Appelé à chaque touche : les blocs fermés sont cherchés une fois, pas en
+// remontant depuis chacun des boutons (des centaines sur l'accueil).
 function candidates(root) {
-  return [...root.querySelectorAll(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && !el.closest('[data-nofocus]'))
+  if (root.closest('[data-nofocus]')) return []
+  const closed = [...root.querySelectorAll('[data-nofocus]')]
+  return [...root.querySelectorAll(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && !closed.some((box) => box.contains(el)))
 }
 
 /** Premier élément d'un calque : le dernier choisi, sinon le sien, sinon
@@ -206,24 +210,25 @@ export function move(dir) {
     const back = layer.content?.isConnected && layer.root.contains(layer.content) && visible(layer.content) ? layer.content : layer.initial?.()
     if (back && visible(back)) return focusEl(back)
   }
-  const list = candidates(layer.root)
   // Barre des onglets : gauche / droite y restent. À gauche du premier
   // onglet, le focus sautait dans la page, sur son bouton le plus à gauche
   // (« Oublier la session » dans les réglages : un OK de trop l'effaçait).
   const bar = a.closest('[data-down-initial]')
   if (bar && (dir === 'left' || dir === 'right')) {
-    const beside = nearest(a, list.filter((el) => bar.contains(el)), dir)
+    const beside = nearest(a, candidates(bar), dir)
     return beside ? focusEl(beside) : false
   }
   const row = a.closest('[data-row]')
   let next
   if (row && (dir === 'left' || dir === 'right')) {
     // Au bout d'une rangée, on y reste (la carte suivante se charge, onEdge).
-    next = nearest(a, list.filter((el) => row.contains(el)), dir)
+    next = nearest(a, candidates(row), dir)
   } else {
     // La barre des onglets seulement quand la page n'a plus rien au-dessus :
     // fixe, elle passait devant les lignes défilées hors de l'écran.
-    next = nearest(a, list.filter((el) => !el.closest('[data-down-initial]')), dir)
+    const list = candidates(layer.root)
+    const bars = [...layer.root.querySelectorAll('[data-down-initial]')]
+    next = nearest(a, bars.length ? list.filter((el) => !bars.some((b) => b.contains(el))) : list, dir)
     if (!next && (dir === 'up' || dir === 'down')) next = nearest(a, list, dir)
   }
   if (next && (dir === 'up' || dir === 'down')) {
@@ -303,13 +308,10 @@ function onFocusIn(e) {
   if (row) rowMemory.set(row, el)
 }
 
-/** Quitter l'app : comme Retour sur la première page d'une app webOS. */
-export function exitApp() {
-  const sys = window.webOSSystem || window.PalmSystem
-  try {
-    if (sys && typeof sys.platformBack === 'function') { sys.platformBack(); return }
-  } catch {}
-  try { window.close() } catch {}
+/** Retour venu du navigateur d'une TV, sans touche (platform.js). */
+export function tapBack() {
+  if (editing(document.activeElement)) lock(document.activeElement)
+  else topLayer()?.onBack?.()
 }
 
 /** Branché une fois, au démarrage (main.js). */

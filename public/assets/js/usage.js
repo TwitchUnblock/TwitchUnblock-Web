@@ -56,7 +56,7 @@ function post(body) {
   // pas de préflight OPTIONS avant (une requête de plus dans le quota du
   // Worker). Le Worker lit le JSON quel que soit le type annoncé.
   let token = null
-  try { token = localStorage.getItem('twitch_token') } catch {}
+  try { token = localStorage.getItem(globalThis.TU_CONFIG?.tokenKey || 'twitch_token') } catch {}
   return fetch(`${API_URL}/api/ping`, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },

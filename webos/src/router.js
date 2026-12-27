@@ -8,7 +8,8 @@
 //  onShow?(), onHide?(), destroy?() }. onBack rend vrai s'il a géré Retour.
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { exitApp, focusEl, popLayer, pushLayer, restoreFocus, topLayer } from './nav.js'
+import { focusEl, popLayer, pushLayer, restoreFocus, topLayer } from './nav.js'
+import { exitApp } from './platform.js'
 
 const $ = (sel, root = document) => root.querySelector(sel)
 

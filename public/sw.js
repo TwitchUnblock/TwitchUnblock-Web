@@ -36,6 +36,8 @@ self.addEventListener('fetch', (e) => {
   // Page du transfert entre les adresses du site (move.js) : jamais en cache,
   // et surtout pas rangée sous « / » à la place de la coque.
   if (url.pathname === '/move' || url.pathname === '/move.html') return
+  // App TV (webos/) : elle a sa page, et rien d'elle n'est rangé sous « / ».
+  if (/^\/tv(\/|$)/.test(url.pathname)) return
   // Tableau de bord du propriétaire : pareil.
   if (/^\/dashboard(\.html)?$/.test(url.pathname)) return
   // Une entrée par fichier, sans la query : les pages du site (/channel/…,

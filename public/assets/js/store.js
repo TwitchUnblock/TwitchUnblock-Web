@@ -186,15 +186,18 @@ export function qualityPrefOf(name) {
   return m && Number(m[1]) > 0 ? String(Number(m[1])) : 'auto'
 }
 
+// L'app TV du site (/tv/) a son propre client Twitch, donc son propre jeton.
+const TOKEN_KEY = () => globalThis.TU_CONFIG?.tokenKey || 'twitch_token'
+
 export const store = {
   // ── Session Twitch ──────────────────────────────────────────────────────
   // try/catch : stockage bloqué (navigation privée stricte…) ne doit pas
   // empêcher le site de démarrer.
-  get token() { try { return localStorage.getItem('twitch_token') } catch { return null } },
+  get token() { try { return localStorage.getItem(TOKEN_KEY()) } catch { return null } },
   set token(v) {
     try {
-      if (v) localStorage.setItem('twitch_token', v)
-      else localStorage.removeItem('twitch_token')
+      if (v) localStorage.setItem(TOKEN_KEY(), v)
+      else localStorage.removeItem(TOKEN_KEY())
     } catch {}
   },
 

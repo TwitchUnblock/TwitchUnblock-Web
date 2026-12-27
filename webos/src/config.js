@@ -4,6 +4,8 @@
 // twitchClientId : le client public de l'iPhone, de l'Apple TV et d'Android,
 // le seul qui permet la connexion par code (auth.js) ; Helix exige ce même
 // client avec ses jetons.
-window.TU_CONFIG = window.TU_CONFIG || {
+// Sur le site (/tv/), la config du site est déjà là : son Worker reste, seul
+// le client change, avec son jeton à part : Helix refuse celui d'un autre client.
+window.TU_CONFIG = Object.assign({}, window.TU_CONFIG, {
   twitchClientId: '1e68ku2ehgzy5cy0di3xvfy82sxpf6',
-}
+}, /^https?:$/.test(location.protocol) ? { tokenKey: 'tu_tv_token' } : {})
