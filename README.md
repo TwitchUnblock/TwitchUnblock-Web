@@ -12,16 +12,9 @@
 [![Last commit](https://shieldcn.dev/github/last-commit/TwitchUnblock/TwitchUnblock-Web.svg?variant=secondary)](https://github.com/TwitchUnblock/TwitchUnblock-Web/commits)
 [![Firefox extension](https://shieldcn.dev/amo/v/twitchunblock-connect.svg?variant=secondary&label=extension)](https://addons.mozilla.org/firefox/addon/twitchunblock-connect/)
 
-[iPhone and iPad](https://github.com/TwitchUnblock/TwitchUnblock) · [Android](https://github.com/TwitchUnblock/TwitchUnblock-Android) · [TV](#tv) · [Docker](#self-hosting-with-docker) · [Documentation](DOCUMENTATION.md)
-
-<br>
-
-<img src=".github/images/home.webp" width="100%" alt="The home page: followed Twitch and Kick channels on the left, a live in the center and recommended channels below">
+[iPhone and iPad](https://github.com/TwitchUnblock/TwitchUnblock) · [Android](https://github.com/TwitchUnblock/TwitchUnblock-Android) · [TV](#tv) · [Docker](#self-hosting) · [Documentation](DOCUMENTATION.md)
 
 </div>
-
-> [!NOTE]
-> **New address since 21 November 2026:** [twitchunblock-web.pages.dev](https://twitchunblock-web.pages.dev) (twitchunblock.vercel.app is paused by Vercel).
 
 ## Features
 
@@ -48,28 +41,16 @@
 </p>
 
 <p align="center">
-  <a href="DOCUMENTATION.md#features">Everything, in detail</a> · <a href="DOCUMENTATION.md#settings-reference">Every setting</a>
+  <a href="DOCUMENTATION.md#features"><b>See more features</b></a>
 </p>
 
 ## Unblock Connect
 
 A website can't use your twitch.tv session. This small browser extension lets the site use it, and the session never leaves the extension.
 
-<table>
-  <tr>
-    <td width="30%"><img src=".github/images/extension.webp" alt="The extension window: account, settings, proxies and diagnostic"></td>
-    <td width="70%" valign="top">
-      <br>
-      <b>Points:</b> earn and spend channel points, and claim bonus chests.<br><br>
-      <b>Drops:</b> follow your progress and claim them.<br><br>
-      <b>Take part:</b> predictions, polls, raids, follows and clips.<br><br>
-      <b>Better lives:</b> 1440p and up, and no ads where you're subscribed.<br><br>
-      <b>Yours:</b> chat badge, yearly Twitch Recap and channels picked for your account.<br><br>
-      <b>Kick:</b> our own controls on its lives.<br><br>
-      <b>Your proxies:</b> up to five, as live sources.
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src=".github/images/extension.webp" width="340" alt="The extension window: account, settings, proxies and connection">
+</p>
 
 <p align="center">
   <a href="https://addons.mozilla.org/firefox/addon/twitchunblock-connect/"><img src="https://shieldcn.dev/badge/Firefox-ff7139.svg?logo=firefoxbrowser" alt="Firefox"></a>
@@ -104,32 +85,44 @@ An app made for the remote: Twitch and Kick, search, categories, and a full-scre
 https://raw.githubusercontent.com/TwitchUnblock/TwitchUnblock-Web/webos-repo/apps.json
 ```
 
-Kick needs a TV from 2024 or newer.
+## Self-hosting
 
-## Self-hosting with Docker
+Your own Unblock, on your computer or server. You need [Docker](https://docs.docker.com/get-started/get-docker/).
 
-The website and its server run in one container, with a local database. You don't need a Cloudflare account.
+### Start it
 
-1. Put [`docker-compose.yml`](docker-compose.yml) in a folder.
-2. Start it there, then open `http://localhost:8787`:
+```bash
+mkdir unblock && cd unblock
+curl -O https://raw.githubusercontent.com/TwitchUnblock/TwitchUnblock-Web/main/docker-compose.yml
+docker compose up -d
+```
 
-   ```bash
-   docker compose up -d
-   ```
+Open `http://localhost:8787`. That's it: the site, its server and its database run together.
 
-3. To update it later:
+### Update it
 
-   ```bash
-   docker compose pull && docker compose up -d
-   ```
+```bash
+docker compose pull && docker compose up -d
+```
 
-[Settings, Twitch login and moving from the old image](DOCUMENTATION.md#self-hosting-with-docker)
+### Make it yours
+
+These are optional. Change them in `docker-compose.yml`, then run `docker compose up -d` again.
+
+| Setting | What it does |
+|---|---|
+| `PUBLIC_URL` | The address people open, such as `https://tv.example.com` |
+| `TWITCH_CLIENT_ID` | Lets people log in with Twitch. Create an app in the [Twitch console](https://dev.twitch.tv/console) with your address and a final `/` as its redirect URL |
+
+[Every setting and common problems](DOCUMENTATION.md#self-hosting-with-docker)
 
 ## Documentation
 
-- **Use it:** [features](DOCUMENTATION.md#features) · [every setting](DOCUMENTATION.md#settings-reference) · [what we count](DOCUMENTATION.md#usage-count)
-- **Host it:** [configuration](DOCUMENTATION.md#configuration) · [deployment](DOCUMENTATION.md#deployment) · [video relay](DOCUMENTATION.md#video-relay-on-your-own-server-vps) · [Discord bot](DOCUMENTATION.md#discord-bot-feedback-alerts-releases)
-- **Work on it:** [architecture](docs/architecture.md) · [development](docs/development.md) · [conventions](docs/conventions.md) · [TVs](docs/tv.md) · [reading reports](DOCUMENTATION.md#reading-reports-from-your-computer)
+| For | Guides |
+|---|---|
+| **Use it** | [Features](DOCUMENTATION.md#features) · [Settings](DOCUMENTATION.md#settings-reference) · [What we count](DOCUMENTATION.md#usage-count) |
+| **Host it** | [Configuration](DOCUMENTATION.md#configuration) · [Deployment](DOCUMENTATION.md#deployment) · [Video relay](DOCUMENTATION.md#video-relay-on-your-own-server-vps) · [Discord bot](DOCUMENTATION.md#discord-bot-feedback-alerts-releases) |
+| **Work on it** | [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Conventions](docs/conventions.md) · [TVs](docs/tv.md) |
 
 ## Contributing
 
@@ -140,10 +133,6 @@ Bugs, ideas, translations and code are welcome. Start with the [contributing gui
 <div align="center">
 
 <a href="https://github.com/emiliioaguirre/Unblock/graphs/contributors"><img src="https://contrib.rocks/image?repo=emiliioaguirre/Unblock" alt="Everyone who has contributed"></a>
-
-Created by [MXFia19](https://github.com/MXFia19) · Interface and Kick by [emiliioaguirre](https://github.com/emiliioaguirre)<br>
-Hover thumbnails by [CreepsoOff](https://github.com/CreepsoOff)<br>
-Translated by [trend0522](https://github.com/trend0522) (Traditional Chinese), [Domenico-lel](https://github.com/Domenico-lel) (Italian) and [ipapplus](https://github.com/ipapplus) (Arabic)
 
 **Built with** [hls.js](https://github.com/video-dev/hls.js), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com) and [Vite](https://vite.dev)<br>
 **Emotes and chat history** from [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [7TV](https://7tv.app) and [recent-messages](https://recent-messages.robotty.de)<br>
