@@ -5,7 +5,7 @@ services:
     working_dir: /repo/client
     command: sh -c "bun install --frozen-lockfile && bun run dev --host"
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     volumes:
       - .:/repo
       # Linux packages, apart from the computer's own
@@ -15,7 +15,7 @@ services:
     build: .
     init: true
     ports:
-      - "8788:8787"
+      - "127.0.0.1:8788:8787"
     volumes:
       - server-data:/data
     environment:
