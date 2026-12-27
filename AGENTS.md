@@ -8,7 +8,10 @@ Unblock plays Twitch and Kick on the web, on TVs and through a browser extension
 | Run, build, check, Docker | `docs/development.md` |
 | Code, comments, texts, design, commits | `docs/conventions.md` |
 | The TV app and each brand of TV | `docs/tv.md` |
-| Every feature, setting and server option | `DOCUMENTATION.md` (long: search it, don't load it whole) |
+| What a feature or setting does, for users | `DOCUMENTATION.md` |
+| How each one works inside | `docs/details.md` (long: search it, don't load it whole) |
+| Worker, tokens, deployment | `docs/server.md` |
+| Relay, Discord bot, reports | `docs/relay.md`, `docs/discord-bot.md`, `docs/reports.md` |
 
 ## Commands
 

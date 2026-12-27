@@ -63,7 +63,7 @@ services:
       LIVE_SOURCE: "${LIVE_SOURCE-}"
       # « 1 » : chaînes de cette source réparties entre l'IPv4 et l'IPv6 du
       # serveur. Demande un réseau Docker en IPv6, dans un fichier
-      # docker-compose.override.yml (DOCUMENTATION.md, « Second address »). Vide = non.
+      # docker-compose.override.yml (docs/relay.md, « Second address »). Vide = non.
       LIVE_IPV6: "${LIVE_IPV6-}"
       # Bot Discord (README, « Discord bot ») : jeton du bot,
       # secret partagé avec le Worker (FEEDBACK_BOT_SECRET, même valeur),

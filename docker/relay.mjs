@@ -52,7 +52,7 @@
 //    LIVE_IPV6        « 1 » : serveur joignable en IPv4 et en IPv6, les
 //                     chaînes de cette source sont réparties entre les deux
 //                     adresses (live-share.mjs). Le conteneur doit avoir une
-//                     IPv6 (DOCUMENTATION.md) ; si elle ne marche pas, tout repasse par
+//                     IPv6 (docs/relay.md) ; si elle ne marche pas, tout repasse par
 //                     l'IPv4. Vide = une seule adresse.
 //    STATS_WORKER     Worker qui relève les compteurs de ce relais, minute par
 //                     minute (POST /minutes, signé par sa clé ; minutes.mjs) :

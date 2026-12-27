@@ -69,4 +69,4 @@ Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `chore` and `ci`. Buil
 - Escape everything that comes from Twitch or Kick before it becomes HTML (`esc()` in `util.js`). React does it for you.
 - A token never goes in a URL, a log or an error report.
 - A new address the server can call needs an allowlist: `worker.js` is not an open proxy.
-- Say in [Usage count](../DOCUMENTATION.md#usage-count) what you count, before you count it.
+- Say in [Usage count](server.md#usage-count) what you count, before you count it.

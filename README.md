@@ -114,19 +114,23 @@ These are optional. Change them in `docker-compose.yml`, then run `docker compos
 | `PUBLIC_URL` | The address people open, such as `https://tv.example.com` |
 | `TWITCH_CLIENT_ID` | Lets people log in with Twitch. Create an app in the [Twitch console](https://dev.twitch.tv/console) with your address and a final `/` as its redirect URL |
 
-[Every setting and common problems](DOCUMENTATION.md#self-hosting-with-docker)
+<p align="center">
+  <a href="docs/self-hosting.md">All settings and common problems</a>
+</p>
 
 ## Documentation
 
 | For | Guides |
 |---|---|
-| **Use it** | [Features](DOCUMENTATION.md#features) · [Settings](DOCUMENTATION.md#settings-reference) · [What we count](DOCUMENTATION.md#usage-count) |
-| **Host it** | [Configuration](DOCUMENTATION.md#configuration) · [Deployment](DOCUMENTATION.md#deployment) · [Video relay](DOCUMENTATION.md#video-relay-on-your-own-server-vps) · [Discord bot](DOCUMENTATION.md#discord-bot-feedback-alerts-releases) |
+| **Use it** | [Features](DOCUMENTATION.md#features) · [Settings](DOCUMENTATION.md#settings) · [What we count](DOCUMENTATION.md#usage-count) |
+| **Host it** | [Self-hosting](docs/self-hosting.md) · [Video relay](docs/relay.md) · [Discord bot](docs/discord-bot.md) · [Server](docs/server.md) |
 | **Work on it** | [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Conventions](docs/conventions.md) · [TVs](docs/tv.md) |
 
 ## Contributing
 
-Bugs, ideas, translations and code are welcome. Start with the [contributing guide](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md), or say hi on [Discord](https://discord.gg/cEsMRdxsVq).
+Found a bug or have an idea? Tell us on [Discord](https://discord.gg/cEsMRdxsVq).
+
+To send code or a translation, follow the [contributing guide](CONTRIBUTING.md). The [code of conduct](CODE_OF_CONDUCT.md) applies to everyone.
 
 ## Credits
 
