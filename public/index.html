@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <!-- Scripts permis : voir tools/csp-check.mjs (--fix pour la réécrire). -->
-    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-hibRn9jWPtnhoM/ngOA+nlBtwZ97LO9icTp89lW+uOI=' 'sha256-RckGwGUSbD2Fj+H9ZTAFp8HqAMWeBNS+BvIkbqa5edc=' 'sha256-2Mn4WnwXghT+pDnXjFQviO/2vNmPLY/j8tbPQao+d8c=' 'sha256-gYRx+9ey0dLPbsohHa2WGKmObARNvYtItuvXSMgawLc=' 'unsafe-hashes' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c=' 'sha256-HEtgAEnR39SNMgVKr/R3ondtleYyoCfgCR4MmOCP4KU=' https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.20/hls.min.js; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-hibRn9jWPtnhoM/ngOA+nlBtwZ97LO9icTp89lW+uOI=' 'sha256-RckGwGUSbD2Fj+H9ZTAFp8HqAMWeBNS+BvIkbqa5edc=' 'sha256-2Mn4WnwXghT+pDnXjFQviO/2vNmPLY/j8tbPQao+d8c=' 'sha256-dAgehFapnLbUzoXHo4xo6YOTkc6QT/pDGlzwKVGWf+g=' 'unsafe-hashes' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c=' 'sha256-HEtgAEnR39SNMgVKr/R3ondtleYyoCfgCR4MmOCP4KU=' https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.20/hls.min.js; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0f0c16" />
     <meta name="description" content="Born from annoying ads" />
@@ -108,9 +108,16 @@
   <body>
     <div id="root"></div>
     <script>
-      // no popovers (Chrome 113, Safari 16, LG TVs before 2025): the interface can't run
+      // no popovers (Chrome 113, Safari 16, most TVs): the interface can't run
       (function () {
-        if ('popover' in HTMLElement.prototype) return
+        var isOld = !('popover' in HTMLElement.prototype)
+        var agent = navigator.userAgent
+        var isTv = /Web0S|Tizen|SMART-?TV|HbbTV|VIDAA|VIZIO|BRAVIA|Android TV|GoogleTV|\bAFT[A-Z]/i.test(agent)
+        var isChosen = /[?&]tv=/.test(location.search)
+        try { isChosen = isChosen || Boolean(sessionStorage.getItem('tu_tv')) } catch (e) {}
+        // the tv app runs from Chromium 79, and other brands have no remote in the site
+        if (isTv && (isOld || !/Web0S/i.test(agent)) && !isChosen && location.pathname.indexOf('/tv/') !== 0) return location.replace('/tv/')
+        if (!isOld) return
         var texts = {
           en: ['This browser is too old for Unblock. Update it, or use the app.', 'See the apps'],
           fr: ['Ce navigateur est trop ancien pour Unblock. Mets-le à jour ou utilise l’app.', 'Voir les apps'],

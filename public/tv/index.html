@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-oldB5LwDsT9amJGt4vZZB/7p5Xs/akAs0yQECTPNFRE=' 'unsafe-hashes' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c=' 'sha256-HEtgAEnR39SNMgVKr/R3ondtleYyoCfgCR4MmOCP4KU=' 'sha256-2v15HA+jcUVSuZj1qG3oTd5Ic+VBbl+6+8wh+TEIxBI='; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unblock</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="app"></div>
+  <div id="boot" class="boot"><img src="largeIcon.png" alt=""><p id="boot-msg"></p></div>
+  <script>
+    // Démarrage, écrit en ES5 : sur une TV trop ancienne, un avis plutôt
+    // qu'un écran vide. Puis, dans l'ordre : config.js (adresses), hls.js,
+    // et l'app (app.js, un seul script fabriqué par tools/build-webos.mjs).
+    // Si l'app ne démarre pas, l'erreur s'affiche (à recopier pour un
+    // signalement) ; Retour quitte.
+    (function () {
+      // Syntaxe réécrite pour Chromium 79 (webOS 6, TV de 2021) à la fabrication.
+      var MIN_CHROME = 79
+      var TEXTS = {
+        en: { old: 'This TV’s browser is too old for Unblock (Chromium {v}). It needs Chromium 79 or newer: LG TVs from 2021, Samsung TVs from 2022.', fail: 'Unblock couldn’t start.' },
+        fr: { old: 'Le navigateur de cette TV est trop ancien pour Unblock (Chromium {v}) : il faut Chromium 79 ou plus récent (TV LG de 2021, TV Samsung de 2022).', fail: 'Unblock n’a pas pu démarrer.' },
+        es: { old: 'El navegador de este televisor es demasiado antiguo para Unblock (Chromium {v}): hace falta Chromium 79 o más reciente (LG de 2021, Samsung de 2022).', fail: 'Unblock no se pudo iniciar.' },
+        it: { old: 'Il browser di questa TV è troppo vecchio per Unblock (Chromium {v}): serve Chromium 79 o più recente (LG del 2021, Samsung del 2022).', fail: 'Unblock non è riuscito ad avviarsi.' },
+        ru: { old: 'Браузер этого телевизора слишком старый для Unblock (Chromium {v}): нужен Chromium 79 или новее (LG 2021 года, Samsung 2022 года).', fail: 'Не удалось запустить Unblock.' },
+        zh: { old: '這台電視的瀏覽器版本太舊，無法使用 Unblock（Chromium {v}）：需要 Chromium 79 或更新版本（2021 年起的 LG、2022 年起的 Samsung）。', fail: 'Unblock 無法啟動。' },
+        ar: { old: 'متصفح هذا التلفاز قديم جدًا على Unblock (Chromium {v}). يلزم Chromium 79 أو أحدث: تلفاز LG من 2021 أو Samsung من 2022.', fail: 'تعذّر تشغيل Unblock.' }
+      }
+      var T = TEXTS[String(navigator.language || 'en').slice(0, 2).toLowerCase()] || TEXTS.en
+      var msg = document.getElementById('boot-msg')
+      var lastError = ''
+      window.onerror = function (message, source, line) {
+        if (!lastError) lastError = String(message) + (line ? ' (' + String(source || '').split('/').pop() + ':' + line + ')' : '')
+      }
+      document.addEventListener('keydown', function (e) {
+        if (window.__tuBooted || (e.keyCode !== 461 && e.keyCode !== 10009 && e.keyCode !== 27)) return
+        if (window.tizen) { window.tizen.application.getCurrentApplication().exit(); return }
+        var sys = window.webOSSystem || window.PalmSystem
+        if (sys && typeof sys.platformBack === 'function') sys.platformBack()
+        else window.close()
+      })
+      var chrome = /Chrome\/(\d+)/.exec(navigator.userAgent)
+      if (chrome && Number(chrome[1]) < MIN_CHROME) {
+        msg.textContent = T.old.replace('{v}', chrome[1])
+        return
+      }
+      var files = ['/config.js', 'config.js', '/assets/vendor/hls.min.js', 'app.js']
+      for (var i = 0; i < files.length; i++) {
+        var s = document.createElement('script')
+        s.src = files[i]
+        s.async = false
+        document.body.appendChild(s)
+      }
+      setTimeout(function () {
+        if (window.__tuBooted) return
+        msg.textContent = T.fail + (lastError ? ' ' + lastError : '')
+      }, 20000)
+    })()
+  </script>
+</body>
+</html>
