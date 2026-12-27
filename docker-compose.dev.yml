@@ -1,0 +1,26 @@
+# The code in this folder, for working on it (docs/development.md)
+services:
+  client:
+    image: oven/bun:1
+    working_dir: /repo/client
+    command: sh -c "bun install --frozen-lockfile && bun run dev --host"
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/repo
+      # Linux packages, apart from the computer's own
+      - client-modules:/repo/client/node_modules
+
+  server:
+    build: .
+    init: true
+    ports:
+      - "8788:8787"
+    volumes:
+      - server-data:/data
+    environment:
+      PUBLIC_URL: "http://localhost:8788"
+
+volumes:
+  client-modules:
+  server-data:
