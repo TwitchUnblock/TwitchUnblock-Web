@@ -7,6 +7,7 @@ import * as api from '../../../public/assets/js/api.js'
 import { t } from '../../../public/assets/js/i18n.js'
 import { esc, formatViewers, thumb } from '../../../public/assets/js/util.js'
 import { getKickLives, isKick } from '../kick.js'
+import { focusEl } from '../nav.js'
 import { bindCards, emptyHtml, errorHtml, loadingHtml, screenEl, siteBadge, streamCard } from '../ui.js'
 import { tt } from '../strings.js'
 
@@ -33,8 +34,7 @@ export function categoryScreen(cat) {
     try {
       const pg = isKick(cat.id) ? await getKickLives(cat.slug, first ? 1 : cursor) : await api.getCategoryStreams(cat.id, first ? null : cursor)
       cursor = pg.cursor
-      const fresh = pg.items.filter((s) => !seen.has(s.login))
-      for (const s of fresh) seen.add(s.login)
+      const fresh = pg.items.filter((s) => !seen.has(s.login) && seen.add(s.login))
       if (first) grid.innerHTML = fresh.length ? '' : emptyHtml(t('no_live'))
       grid.insertAdjacentHTML('beforeend', fresh.map(streamCard).join(''))
     } catch {
@@ -43,6 +43,7 @@ export function categoryScreen(cat) {
       loading = false
       moreBtn.hidden = !cursor
     }
+    if (first && !root.hidden && !root.contains(document.activeElement)) focusEl(grid.querySelector('.card, [data-retry]'))
   }
 
   if (!isKick(cat.id)) api.getCategoriesByIds([cat.id]).then(([c]) => {

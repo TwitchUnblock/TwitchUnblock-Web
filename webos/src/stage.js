@@ -11,12 +11,13 @@ const viewers = (n) => `${formatViewers(n)} ${t('viewers')}`
 
 function detailsOf(card) {
   const d = card.dataset
+  const key = d.live || d.cat || d.vod
   if (d.live) {
     const s = shownStreams.get(d.live)
-    return s && { picture: large(s.thumb), title: s.title || s.name, avatar: s.avatar, login: s.login, name: s.name, isLive: true, facts: [s.game, viewers(s.viewers), s.startedAt ? uptimeSince(s.startedAt) : ''] }
+    return s && { key, picture: large(s.thumb), title: s.title || s.name, avatar: s.avatar, login: s.login, name: s.name, isLive: true, facts: [s.game, viewers(s.viewers), s.startedAt ? uptimeSince(s.startedAt) : ''] }
   }
-  if (d.cat) return { picture: thumb(d.catBox, 720, 960), isBox: true, title: d.catName, login: d.cat, facts: [d.viewers ? viewers(Number(d.viewers)) : ''] }
-  if (d.vod) return { picture: thumb(d.thumb, 1280, 720), title: d.title, name: d.streamer, facts: ['VOD'] }
+  if (d.cat) return { key, picture: thumb(d.catBox, 720, 960), isBox: true, title: d.catName, login: d.cat, facts: [d.viewers ? viewers(Number(d.viewers)) : ''] }
+  if (d.vod) return { key, picture: thumb(d.thumb, 1280, 720), title: d.title, name: d.streamer, facts: ['VOD'] }
   return null
 }
 
@@ -26,17 +27,22 @@ export function createStage() {
   let shown = ''
   let timer = 0
 
-  function paintPicture({ picture, isBox }) {
-    const next = new Image()
-    next.className = isBox ? 'is-box' : ''
-    next.onload = () => {
-      if (shown !== picture) return
-      const old = [...box.children]
+  function swap(next) {
+    const old = [...box.children]
+    if (next) {
       box.append(next)
       next.getBoundingClientRect()
       next.classList.add('on')
-      setTimeout(() => { for (const img of old) img.remove() }, 400)
-    }
+    } else for (const img of old) img.classList.remove('on')
+    setTimeout(() => { for (const img of old) img.remove() }, 400)
+  }
+
+  function paintPicture({ key, picture, isBox }) {
+    if (!picture) { swap(null); return }
+    const next = new Image()
+    next.className = isBox ? 'is-box' : ''
+    next.onload = () => { if (shown === key) swap(next) }
+    next.onerror = () => { if (shown === key) swap(null) }
     next.src = picture
   }
 
@@ -45,8 +51,8 @@ export function createStage() {
     get isFilled() { return shown !== '' },
     show(card) {
       const details = card && detailsOf(card)
-      if (!details || details.picture === shown) return
-      shown = details.picture
+      if (!details || details.key === shown) return
+      shown = details.key
       const { title, avatar, login, name, isLive, facts } = details
       root.querySelector('.stage-text').innerHTML = `
         <h1>${esc(title)}</h1>

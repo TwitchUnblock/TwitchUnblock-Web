@@ -1,12 +1,12 @@
 // ═══════════════════════════════════════════════════════════════════════════
-//  Recherche : clavier à l'écran à gauche (ou celui de la TV, OK sur le
-//  champ), chaînes et catégories à droite, mises à jour pendant la frappe.
+//  Recherche : clavier à l'écran en haut (ou celui de la TV, OK sur le
+//  champ), chaînes et catégories dessous, mises à jour pendant la frappe.
 // ═══════════════════════════════════════════════════════════════════════════
 
 import * as api from '../../../public/assets/js/api.js'
 import { t } from '../../../public/assets/js/i18n.js'
 import { esc } from '../../../public/assets/js/util.js'
-import { getKickCategories, hasKick, hasTwitch, mixed, searchKick, zip } from '../kick.js'
+import { getKickCategories, hasKick, hasTwitch, mixed, searchKick, sites, zip } from '../kick.js'
 import { createKeyboard } from '../keyboard.js'
 import { bindCards, categoryCard, channelCard, el, emptyHtml, errorHtml, loadingHtml } from '../ui.js'
 import { tt } from '../strings.js'
@@ -31,6 +31,7 @@ export function searchScreen() {
 
   // before anything is typed: the most watched categories
   let popular = null
+  let shownSites = sites()
   const block = root.querySelector('#res-channels')
   async function paintIdle() {
     const mine = gen
@@ -43,6 +44,7 @@ export function searchScreen() {
 
   function schedule(raw) {
     clearTimeout(timer)
+    shownSites = sites()
     const q = raw.trim()
     if (q.length < 2) { gen++; paintIdle(); return }
     timer = setTimeout(() => run(q), 450)
@@ -57,13 +59,12 @@ export function searchScreen() {
       hasTwitch() ? api.searchChannels(q) : [], hasTwitch() ? api.searchCategories(q) : [], hasKick() ? searchKick(q) : { channels: [], categories: [] },
     ])
     if (mine !== gen) return
-    if (c.status === 'rejected' && g.status === 'rejected' && k.status === 'rejected') { chans.innerHTML = errorHtml(); return }
     const kick = k.status === 'fulfilled' ? k.value : { channels: [], categories: [] }
     const users = zip(c.status === 'fulfilled' ? c.value : [], kick.channels)
     const games = zip(g.status === 'fulfilled' ? g.value : [], kick.categories)
     // Recherche des chaînes en échec : l'erreur (avec « Réessayer »), et non
     // « Aucun résultat ».
-    chans.innerHTML = c.status === 'rejected' && !users.length ? errorHtml()
+    chans.innerHTML = (c.status === 'rejected' || k.status === 'rejected') && !users.length ? errorHtml()
       : users.length ? users.map(channelCard).join('') : emptyHtml(t('no_result'))
     cats.innerHTML = games.map(categoryCard).join('')
   }
@@ -76,6 +77,10 @@ export function searchScreen() {
   return {
     el: root,
     initial: () => kb.first(),
-    onShow() { if (block.hidden) { popular = null; paintIdle() } },
+    onShow() {
+      if (sites() === shownSites && (!block.hidden || cats.querySelector('.card'))) return
+      popular = null
+      schedule(kb.value)
+    },
   }
 }
