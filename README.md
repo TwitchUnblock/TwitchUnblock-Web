@@ -12,7 +12,7 @@
 [![Last commit](https://shieldcn.dev/github/last-commit/TwitchUnblock/TwitchUnblock-Web.svg?variant=secondary)](https://github.com/TwitchUnblock/TwitchUnblock-Web/commits)
 [![Firefox extension](https://shieldcn.dev/amo/v/twitchunblock-connect.svg?variant=secondary&label=extension)](https://addons.mozilla.org/firefox/addon/twitchunblock-connect/)
 
-[iPhone and iPad](https://github.com/TwitchUnblock/TwitchUnblock) · [Android](https://github.com/TwitchUnblock/TwitchUnblock-Android) · [LG TV](#lg-tv-webos) · [Docker](#self-hosting-with-docker) · [Documentation](DOCUMENTATION.md)
+[iPhone and iPad](https://github.com/TwitchUnblock/TwitchUnblock) · [Android](https://github.com/TwitchUnblock/TwitchUnblock-Android) · [TV](#tv) · [Docker](#self-hosting-with-docker) · [Documentation](DOCUMENTATION.md)
 
 <br>
 
@@ -82,9 +82,9 @@ A website can't use your twitch.tv session. This small browser extension lets th
   <a href="extension/INSTALL.md">Install guide</a> · <a href="extension/README.md">More about it</a> · <a href="extension/PRIVACY.md">Privacy</a>
 </p>
 
-## LG TV (webOS)
+## TV
 
-An app made for the remote, on webOS 6 or newer: Twitch and Kick, search, categories, and a full-screen player with the chat. You sign in to Twitch with a code. Kick needs webOS 24 or newer.
+An app made for the remote: Twitch and Kick, search, categories, and a full-screen player with the chat. You sign in to Twitch with a code.
 
 <p align="center">
   <img src=".github/images/tv-home.webp" width="49%" alt="The TV app: a large picture of the live chosen, over the followed channels of Twitch and Kick">
@@ -93,11 +93,18 @@ An app made for the remote, on webOS 6 or newer: Twitch and Kick, search, catego
   <img src=".github/images/tv-channel.webp" width="49%" alt="A channel on the TV, with its past broadcasts">
 </p>
 
-Add this source in the Homebrew Channel, or [use Developer Mode](DOCUMENTATION.md#lg-tv-webos):
+| Your TV | How to get it |
+|---|---|
+| Any TV with a recent browser | Open `twitchunblock-web.pages.dev/tv/` in it. Nothing to install |
+| LG, from 2021 | Add the source below in the Homebrew Channel, or [use Developer Mode](DOCUMENTATION.md#lg-tv-webos) |
+| Samsung, from 2022 | Use the browser, or [build and sign the app](docs/tv.md#install-on-a-samsung-tv) |
+| Android TV, Google TV, Fire TV | Install the [Android app](https://github.com/TwitchUnblock/TwitchUnblock-Android/releases/latest) |
 
 ```
 https://raw.githubusercontent.com/TwitchUnblock/TwitchUnblock-Web/webos-repo/apps.json
 ```
+
+Kick needs a TV from 2024 or newer.
 
 ## Self-hosting with Docker
 
@@ -122,7 +129,7 @@ The website and its server run in one container, with a local database. You don'
 
 - **Use it:** [features](DOCUMENTATION.md#features) · [every setting](DOCUMENTATION.md#settings-reference) · [what we count](DOCUMENTATION.md#usage-count)
 - **Host it:** [configuration](DOCUMENTATION.md#configuration) · [deployment](DOCUMENTATION.md#deployment) · [video relay](DOCUMENTATION.md#video-relay-on-your-own-server-vps) · [Discord bot](DOCUMENTATION.md#discord-bot-feedback-alerts-releases)
-- **Work on it:** [how it works](DOCUMENTATION.md#how-it-works) · [repository layout](DOCUMENTATION.md#repository-layout) · [reading reports](DOCUMENTATION.md#reading-reports-from-your-computer)
+- **Work on it:** [architecture](docs/architecture.md) · [development](docs/development.md) · [conventions](docs/conventions.md) · [TVs](docs/tv.md) · [reading reports](DOCUMENTATION.md#reading-reports-from-your-computer)
 
 ## Contributing
 

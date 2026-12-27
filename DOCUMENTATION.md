@@ -271,7 +271,7 @@ Messages, operations, error codes and limits: [`extension/PROTOCOL.md`](extensio
 
 ## LG TV (webOS)
 
-An app for LG TVs, made for the remote. It's packaged: the app itself is in the `.ipk`, with its own interface (`webos/src`) and the website's modules (`public/assets/js`: Worker and GQL calls, live sources, video player, chat, translations), put together when it's built. It replaces the first version, which only opened the website in TV mode.
+An app for LG TVs, made for the remote. Other TVs run the same app in their browser, at `/tv/` ([every TV](docs/tv.md)). It's packaged: the app itself is in the `.ipk`, with its own interface (`webos/src`) and the website's modules (`public/assets/js`: Worker and GQL calls, live sources, video player, chat, translations), put together when it's built. It replaces the first version, which only opened the website in TV mode.
 
 - **The site's rows on the home** (TV app 0.5.0): under the top streams, the channels Twitch suggests, the lives of three categories (first those of the channels you follow) and three of Twitch's collections. Kick's lives of the same categories are mixed in; with Kick alone, the rows are its largest categories
 - **Kick next to Twitch** (TV app 0.5.0): both sites share the rows (in turn in *Top streams*, those in your language first), the search and the follows, each card with its site's logo; *Sites shown* in the settings keeps one of them. Lives play in Kick's official player, with their chat to read; pausing takes the player away and playing brings it back. That player needs Chromium 103 (webOS 24): on an older TV, only Twitch is shown and the settings say why. The channels followed on Kick stay on the TV
@@ -333,7 +333,7 @@ An app for LG TVs, made for the remote. It's packaged: the app itself is in the 
 
 **Build it yourself**: `npm install -g esbuild@0.28.2 @webos-tools/cli@3.2.6`, then `node tools/build-webos.mjs --package`: it checks `webos/appinfo.json` and the icons, bundles `webos/src/main.js` and the website's modules into one script (esbuild, for Chromium 79: an installed app runs from `file://`, where webOS refuses ES modules), adds hls.js (the website's version, its SRI hash checked), and writes `build/webos/twitchunblock-webos-<version>.ipk` with the Homebrew Channel manifest. Without `--package`, the app is left in `build/webos/app`, ready to open in a browser through a local web server (`--no-minify` keeps the script readable, for `ares-inspect`). The *webOS app* workflow (`.github/workflows/webos.yml`) does the same on every push to `main` or the test branch that touches `webos/`, `tools/build-webos.mjs` or the website's modules; on `main`, it also publishes the `webos-v<version>` release (never marked as the latest: the extension's install links point to the latest release) and the Homebrew Channel repository (`webos-repo` branch). A new version needs a new `version` in `webos/appinfo.json`: the Homebrew Channel only offers a different version number.
 
-**The website's TV mode** stays for TV browsers (the LG browser, or any TV with a browser): it turns on by itself on webOS (a user agent with `Web0S`), and with `?tv=1` in any browser (kept for the session; `?tv=0` turns it off). The logic is in `public/assets/js/tv.js`, the styles in `client/src/tv/tv.css` (everything under `html.tv`, nothing changes outside it):
+**The website's TV mode** stays for TV browsers (the LG browser from 2025): it turns on by itself on webOS (a user agent with `Web0S`). Other TVs go to `/tv/` instead. To use this mode anywhere else, open the site with `?tv=1` (kept for the session; `?tv=0` turns it off). The logic is in `public/assets/js/tv.js`, the styles in `client/src/tv/tv.css` (everything under `html.tv`, nothing changes outside it):
 - **Arrows** move to the nearest item in that direction, **OK** activates it. **Back** (or Backspace / Esc on a keyboard) closes what's open — a text field being typed in, a sheet (a settings page goes back to the menu first), a chat card, the player's menu, full screen, the multi-live, the player — or goes back a page; on the home page it scrolls back to the top, then quits the app
 - Text fields are read-only while you move over them, so the TV keyboard doesn't pop up at every step: **OK** opens one for typing
 - In the player, with the controls hidden or the focus on the video: **left / right** go back / forward 10 s, **OK** pauses or resumes, **up / down** move into the control bar (play/pause, ±10 s, quality, chat, theatre, full screen), which stays up while you move in it. The remote's play, pause, rewind, fast-forward and stop keys work too
@@ -552,7 +552,8 @@ public/              The website, served as-is by Cloudflare Pages (no build ste
       dashboard/     The owner's dashboard: charts (charts.js), minutes (page.js), hours and days (history.js), live sources (sources.js), outside use of the proxy (outside.js), shared parts (base.js)
   dashboard.html     The owner's dashboard (/dashboard)
 extension/           Unblock Connect, the browser extension (README.md, PROTOCOL.md)
-webos/               LG TV app (webOS): appinfo.json, icons, its interface for the remote (src/)
+webos/               TV app: its interface for the remote (src/), appinfo.json and icons (LG), tizen.xml (Samsung)
+docs/                Guides for contributors: architecture, development, conventions, TVs
 worker.js            Backend: Cloudflare Worker
 wrangler.toml        Worker configuration
 docker/relay.mjs     Video relay for your own server (same proxy as the Worker)
@@ -565,7 +566,8 @@ relay/               Its docker-compose.yml and Caddyfile (HTTPS)
 tools/reports.mjs    Reads bug reports (and their screenshots), suggestions and the bot's to-do list from the owner's computer, marks them done and replies to reports (reports key)
 tools/apps-labels.mjs  Rebuilds the apps page phone's labels (assets/js/apps/tour-app.js) from the iPhone app's texts
 tools/connect-check.mjs  Checks of the extension bridge (Node, no browser or network)
-tools/build-webos.mjs    Builds the LG TV app: one script with the website's modules, hls.js, the .ipk and its Homebrew Channel manifest
+tools/check.mjs          Runs every check at once
+tools/build-webos.mjs    Builds the TV app: the LG .ipk and its Homebrew Channel manifest, the Samsung .wgt (--tizen) and the page at /tv/ (--site)
 tools/pair-check.mjs     Checks of the iPhone → TV web session: the Worker's /api/pair (in-memory D1), encryption, QR codes
 tools/kick-check.mjs     Checks of the Worker's /api/kick (sign-in, renewal, revocation, limits), with a simulated Kick
 tools/points-check.mjs   Checks of the TV's channel points: minute-watched (and the Worker's /api/spade), balance, streak, bonus chest
