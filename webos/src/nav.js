@@ -24,7 +24,7 @@ const KEYS = {
   MediaPlay: 'play', MediaPause: 'pause', MediaPlayPause: 'playpause',
   MediaRewind: 'rewind', MediaFastForward: 'forward', MediaStop: 'stop',
 }
-const DIRS = new Set(['left', 'right', 'up', 'down'])
+export const DIRS = new Set(['left', 'right', 'up', 'down'])
 
 /** Calques, du plus ancien au plus récent : { root, onKey, onBack, initial, last }. */
 const layers = []
@@ -103,6 +103,10 @@ export function focusEl(el, { reveal = true } = {}) {
   try { el.focus({ preventScroll: true }) } catch { el.focus() }
   if (document.activeElement !== el) return false
   if (reveal) revealEl(el)
+  // Sur la barre des onglets, la page se montre depuis son début.
+  if (reveal && el.closest('[data-down-initial]')) {
+    for (const box of topLayer()?.root.querySelectorAll('[data-scroll="y"]') ?? []) box.scrollTop = 0
+  }
   return true
 }
 
@@ -113,6 +117,12 @@ export function restoreFocus() {
   const a = document.activeElement
   if (a && a !== document.body && layer.root.contains(a) && visible(a)) return
   focusEl(initialIn(layer))
+}
+
+/** Sur la première ligne choisissable d'une page : rien à atteindre au-dessus. */
+function onFirstLine(el, box) {
+  const first = candidates(box).find(visible)
+  return Boolean(first) && el.getBoundingClientRect().top < first.getBoundingClientRect().bottom
 }
 
 /** Défilement des conteneurs marqués data-scroll="x" ou "y" pour que
@@ -129,13 +139,13 @@ export function revealEl(el) {
       if (r.left < cr.left + pad) c.scrollLeft -= cr.left + pad - r.left
       else if (r.right > cr.right - pad) c.scrollLeft += r.right - (cr.right - pad)
     } else {
+      // Première ligne : tout en haut (le titre de l'écran se voit).
+      if (onFirstLine(el, c)) { c.scrollTop = 0; continue }
       const target = el.closest('[data-block]') && c.contains(el.closest('[data-block]')) ? el.closest('[data-block]') : el
       const r = target.getBoundingClientRect()
       if (c.dataset.snap !== undefined) { c.scrollTop += r.top - cr.top; continue }
       const pad = Number(c.dataset.pad || 40)
-      // Premier bloc de la page : tout en haut (le titre de l'écran se voit).
-      if (target.matches?.('[data-block]:first-child') && c.scrollTop > 0 && r.top < cr.top + pad) c.scrollTop = 0
-      else if (r.top < cr.top + pad) c.scrollTop -= cr.top + pad - r.top
+      if (r.top < cr.top + pad) c.scrollTop -= cr.top + pad - r.top
       else if (r.bottom > cr.bottom - pad) c.scrollTop += Math.min(r.bottom - (cr.bottom - pad), r.top - (cr.top + pad))
     }
   }
@@ -212,7 +222,11 @@ export function move(dir) {
     // pas une (le clavier à gauche des résultats de recherche).
     next = nearest(a, list.filter((el) => row.contains(el)), dir)
       ?? nearest(a, list.filter((el) => !el.closest('[data-row]')), dir)
-  } else next = nearest(a, list, dir)
+  } else {
+    // La barre des onglets seulement quand la page n'a plus rien au-dessus :
+    // fixe, elle passait devant les lignes défilées hors de l'écran.
+    next = nearest(a, list.filter((el) => !el.closest('[data-down-initial]')), dir) ?? nearest(a, list, dir)
+  }
   if (next && (dir === 'up' || dir === 'down')) {
     // Une autre rangée : sa dernière carte choisie, si elle se voit encore.
     const row = next.closest('[data-row]')
