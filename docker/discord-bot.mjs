@@ -6628,7 +6628,7 @@ export function startDiscordBridge({
       ask: /\b(iphone|ipad|ios|ipados|apple ?tv|tvos|mac|macos|sidestore|altstore|livecontainer)\b/i },
     { title: 'Android app (phone & TV)', repo: repos.android, files: ['README.md'],
       ask: /\b(android|apk|google ?tv|fire ?tv)\b/i },
-    { title: 'Website (also the Connect extension and LG TV)', repo: repos.web, files: ['README.md', 'DOCUMENTATION.md'],
+    { title: 'Website (also the Connect extension and LG TV)', repo: repos.web, files: ['README.md', 'DOCUMENTATION.md', 'docs/details.md'],
       ask: /\b(site|website|web|navigateur|browser|chrome|firefox|edge|pc|ordinateur|computer|lg|webos)\b/i },
   ]
   // App nommée dans la question : ses passages gagnent ça sur les autres
