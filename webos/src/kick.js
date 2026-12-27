@@ -50,16 +50,21 @@ const LANGUAGES = {
   zh: 'Chinese', zh_hk: 'Chinese',
 }
 
+function inOrder(cards, lang) {
+  const isTheirs = (c) => c.language === LANGUAGES[lang]
+  return [...cards.filter(isTheirs), ...cards.filter((c) => !isTheirs(c))].map(cardOf)
+}
+
 // Kick can't be asked for one language, so two pages are read at a time
 const TOP_PAGES = 2
 
 /** the most watched, without 18+. those in `lang` go first */
 export async function getKickTop(lang, page = 1) {
   const pages = await Promise.all(Array.from({ length: TOP_PAGES }, (_, i) => ask(`stream/livestreams/en?page=${page + i}&limit=${PER_PAGE}&sort=desc`)))
-  const cards = pages.flatMap((p) => p?.data ?? []).filter((c) => !c.is_mature)
-  const isTheirs = (c) => c.language === LANGUAGES[lang]
+  // the ranking can move between both pages
+  const cards = [...new Map(pages.flatMap((p) => p?.data ?? []).map((c) => [c.channel.slug, c])).values()].filter((c) => !c.is_mature)
   return {
-    items: [...cards.filter(isTheirs), ...cards.filter((c) => !isTheirs(c))].map(cardOf),
+    items: inOrder(cards, lang),
     cursor: pages[TOP_PAGES - 1]?.next_page_url ? page + TOP_PAGES : null,
   }
 }
@@ -67,6 +72,18 @@ export async function getKickTop(lang, page = 1) {
 export async function getKickLives(category, page = 1) {
   const found = await ask(`stream/livestreams/en?page=${page}&limit=${PER_PAGE}&sort=desc&subcategory=${encodeURIComponent(category)}`)
   return { items: (found?.data ?? []).map(cardOf), cursor: found?.next_page_url ? page + 1 : null }
+}
+
+// Kick's name for one of Twitch's categories, where they differ
+const OWN_SLUGS = { music: 'live-music' }
+
+/** the most watched of one of Twitch's categories, without 18+. those in `lang` go first */
+export async function getKickTopOf(twitchSlug, lang) {
+  const slug = OWN_SLUGS[twitchSlug] ?? twitchSlug
+  const found = await ask(`stream/livestreams/en?page=1&limit=${PER_PAGE}&sort=desc&subcategory=${encodeURIComponent(slug)}`)
+  // a category Kick lacks answers with any live
+  const cards = (found?.data ?? []).filter((c) => !c.is_mature && c.categories.some((x) => x.slug === slug))
+  return inOrder(cards, lang)
 }
 
 // "https://… 408w, https://… 341w", the largest first
@@ -143,11 +160,12 @@ const byViewers = (a, b) => [...a, ...b].sort((x, y) => (y.viewers ?? 0) - (x.vi
 /** one of each site in turn */
 export const zip = (a, b) => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean)
 
-/** one page of each site, the most watched first. fails only if none answers */
+/** one page of each site, the most watched first. fails only if none answers.
+ *  the cursor of the one that fails is undefined */
 export async function mixed(twitch, kick, join = byViewers) {
   const pages = await Promise.allSettled([twitch ? twitch() : NOTHING, kick ? kick() : NOTHING])
   const asked = pages.filter((_, i) => [twitch, kick][i])
   if (asked.length && asked.every((p) => p.status === 'rejected')) throw asked[0].reason
   const [a, b] = pages.map((p) => (p.status === 'fulfilled' ? p.value : NOTHING))
-  return { items: join(a.items, b.items), twitch: a.cursor, kick: b.cursor }
+  return { items: join(a.items, b.items), twitch: pages[0].status === 'rejected' ? undefined : a.cursor, kick: pages[1].status === 'rejected' ? undefined : b.cursor }
 }

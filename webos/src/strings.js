@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-//  Textes propres à l'app TV, dans les cinq langues du site. Tout le reste
+//  Textes propres à l'app TV, dans les sept langues du site. Tout le reste
 //  vient des traductions du site (public/assets/js/i18n*.js) : tt() cherche
 //  d'abord ici, puis passe la clé à t(). Le russe et le chinois sont
 //  traduits avec l'IA, comme sur le site.
@@ -11,10 +11,10 @@ const TV = {
   fr: {
     tv_sites: 'Sites affichés', tv_sites_all: 'Tous', tv_kick_old: 'Le lecteur de Kick demande une TV de 2024 ou plus récente.', tv_kick_sub: 'Les chaînes Kick que tu suis restent sur cette TV.', tv_kick_find: 'Chercher des chaînes',
     tv_home: 'Accueil', tv_search: 'Rechercher', tv_settings: 'Réglages',
-    tv_search_hint: 'Une chaîne ou une catégorie', tv_search_more: 'Au moins 2 lettres',
+    tv_search_hint: 'Une chaîne ou une catégorie',
     tv_kb_space: 'Espace', tv_kb_delete: 'Effacer', tv_kb_clear: 'Tout effacer',
     tv_channels: 'Chaînes',
-    tv_followed_live: 'Chaînes suivies en direct',
+    tv_followed_live: 'Chaînes suivies en direct', tv_liked: 'Chaînes qui pourraient te plaire',
     tv_follow_tv: 'Suivre sur cette TV', tv_unfollow_tv: 'Suivie sur cette TV',
     tv_retry: 'Réessayer', tv_open_channel: 'Voir la chaîne',
     tv_write: 'Écrire', tv_send: 'Envoyer', tv_chat_readonly: 'Connecte ton compte Twitch (Réglages) pour écrire dans le chat.', tv_chat_connecting: 'Le chat se connecte, réessaie dans un instant.',
@@ -31,7 +31,6 @@ const TV = {
     tv_left: 'À gauche', tv_right: 'À droite', tv_chat_size: 'Taille du texte du chat',
     tv_small: 'Petite', tv_medium: 'Moyenne', tv_large: 'Grande', tv_on: 'Oui', tv_off: 'Non',
     tv_about: 'À propos', tv_version: 'Version {v}', tv_language: 'Langue de l’app',
-   
     tv_live_ended: 'Le direct est terminé.', tv_streams: 'Directs',
     tv_hide_chat: 'Masquer le chat', tv_show_chat: 'Afficher le chat',
     tv_ws_title: 'Session web (depuis l’iPhone)',
@@ -56,10 +55,10 @@ const TV = {
   en: {
     tv_sites: 'Sites shown', tv_sites_all: 'All', tv_kick_old: 'Kick’s player needs a TV from 2024 or newer.', tv_kick_sub: 'The Kick channels you follow stay on this TV.', tv_kick_find: 'Find channels',
     tv_home: 'Home', tv_search: 'Search', tv_settings: 'Settings',
-    tv_search_hint: 'A channel or a category', tv_search_more: 'At least 2 letters',
+    tv_search_hint: 'A channel or a category',
     tv_kb_space: 'Space', tv_kb_delete: 'Delete', tv_kb_clear: 'Clear',
     tv_channels: 'Channels',
-    tv_followed_live: 'Followed channels live',
+    tv_followed_live: 'Followed channels live', tv_liked: 'Channels you might like',
     tv_follow_tv: 'Follow on this TV', tv_unfollow_tv: 'Followed on this TV',
     tv_retry: 'Retry', tv_open_channel: 'Open the channel',
     tv_write: 'Write', tv_send: 'Send', tv_chat_readonly: 'Sign in to Twitch (Settings) to write in the chat.', tv_chat_connecting: 'The chat is connecting, try again in a moment.',
@@ -76,7 +75,6 @@ const TV = {
     tv_left: 'Left', tv_right: 'Right', tv_chat_size: 'Chat text size',
     tv_small: 'Small', tv_medium: 'Medium', tv_large: 'Large', tv_on: 'On', tv_off: 'Off',
     tv_about: 'About', tv_version: 'Version {v}', tv_language: 'App language',
-   
     tv_live_ended: 'The live has ended.', tv_streams: 'Lives',
     tv_hide_chat: 'Hide the chat', tv_show_chat: 'Show the chat',
     tv_ws_title: 'Web session (from the iPhone)',
@@ -101,10 +99,10 @@ const TV = {
   es: {
     tv_sites: 'Sitios que se muestran', tv_sites_all: 'Todos', tv_kick_old: 'El reproductor de Kick necesita un televisor de 2024 o más reciente.', tv_kick_sub: 'Los canales de Kick que sigues se quedan en este televisor.', tv_kick_find: 'Buscar canales',
     tv_home: 'Inicio', tv_search: 'Buscar', tv_settings: 'Ajustes',
-    tv_search_hint: 'Un canal o una categoría', tv_search_more: 'Al menos 2 letras',
+    tv_search_hint: 'Un canal o una categoría',
     tv_kb_space: 'Espacio', tv_kb_delete: 'Borrar', tv_kb_clear: 'Borrar todo',
     tv_channels: 'Canales',
-    tv_followed_live: 'Canales seguidos en directo',
+    tv_followed_live: 'Canales seguidos en directo', tv_liked: 'Canales que te podrían gustar',
     tv_follow_tv: 'Seguir en este televisor', tv_unfollow_tv: 'Seguido en este televisor',
     tv_retry: 'Reintentar', tv_open_channel: 'Ver el canal',
     tv_write: 'Escribir', tv_send: 'Enviar', tv_chat_readonly: 'Conecta tu cuenta de Twitch (Ajustes) para escribir en el chat.', tv_chat_connecting: 'El chat se está conectando, inténtalo de nuevo en un momento.',
@@ -121,7 +119,6 @@ const TV = {
     tv_left: 'Izquierda', tv_right: 'Derecha', tv_chat_size: 'Tamaño del texto del chat',
     tv_small: 'Pequeño', tv_medium: 'Mediano', tv_large: 'Grande', tv_on: 'Sí', tv_off: 'No',
     tv_about: 'Acerca de', tv_version: 'Versión {v}', tv_language: 'Idioma de la app',
-   
     tv_live_ended: 'El directo ha terminado.', tv_streams: 'Directos',
     tv_hide_chat: 'Ocultar el chat', tv_show_chat: 'Mostrar el chat',
     tv_ws_title: 'Sesión web (desde el iPhone)',
@@ -146,10 +143,10 @@ const TV = {
   ru: {
     tv_sites: 'Показываемые сайты', tv_sites_all: 'Все', tv_kick_old: 'Плееру Kick нужен телевизор 2024 года или новее.', tv_kick_sub: 'Каналы Kick, которые вы отслеживаете, хранятся на этом ТВ.', tv_kick_find: 'Найти каналы',
     tv_home: 'Главная', tv_search: 'Поиск', tv_settings: 'Настройки',
-    tv_search_hint: 'Канал или категория', tv_search_more: 'Не меньше 2 букв',
+    tv_search_hint: 'Канал или категория',
     tv_kb_space: 'Пробел', tv_kb_delete: 'Стереть', tv_kb_clear: 'Очистить',
     tv_channels: 'Каналы',
-    tv_followed_live: 'Отслеживаемые каналы в эфире',
+    tv_followed_live: 'Отслеживаемые каналы в эфире', tv_liked: 'Каналы, которые вам понравятся',
     tv_follow_tv: 'Отслеживать на этом ТВ', tv_unfollow_tv: 'Отслеживается на этом ТВ',
     tv_retry: 'Повторить', tv_open_channel: 'Открыть канал',
     tv_write: 'Написать', tv_send: 'Отправить', tv_chat_readonly: 'Войдите в Twitch (Настройки), чтобы писать в чат.', tv_chat_connecting: 'Чат подключается, попробуйте ещё раз через мгновение.',
@@ -166,7 +163,6 @@ const TV = {
     tv_left: 'Слева', tv_right: 'Справа', tv_chat_size: 'Размер текста чата',
     tv_small: 'Мелкий', tv_medium: 'Средний', tv_large: 'Крупный', tv_on: 'Да', tv_off: 'Нет',
     tv_about: 'О приложении', tv_version: 'Версия {v}', tv_language: 'Язык приложения',
-   
     tv_live_ended: 'Трансляция завершена.', tv_streams: 'Трансляции',
     tv_hide_chat: 'Скрыть чат', tv_show_chat: 'Показать чат',
     tv_ws_title: 'Веб-сессия (с iPhone)',
@@ -191,9 +187,9 @@ const TV = {
   it: {
     tv_sites: 'Siti mostrati', tv_sites_all: 'Tutti', tv_kick_old: 'Il player di Kick richiede una TV del 2024 o più recente.', tv_kick_sub: 'I canali Kick che segui restano su questa TV.', tv_kick_find: 'Cerca canali',
     tv_home: 'Home', tv_search: 'Cerca', tv_settings: 'Impostazioni',
-    tv_search_hint: 'Un canale o una categoria', tv_search_more: 'Almeno 2 lettere', tv_kb_space: 'Spazio',
+    tv_search_hint: 'Un canale o una categoria', tv_kb_space: 'Spazio',
     tv_kb_delete: 'Cancella', tv_kb_clear: 'Svuota', tv_channels: 'Canali',
-    tv_followed_live: 'Canali seguiti in diretta', tv_follow_tv: 'Segui su questa TV',
+    tv_followed_live: 'Canali seguiti in diretta', tv_liked: 'Canali che potrebbero piacerti', tv_follow_tv: 'Segui su questa TV',
     tv_unfollow_tv: 'Seguito su questa TV', tv_retry: 'Riprova', tv_open_channel: 'Apri il canale',
     tv_write: 'Scrivi', tv_send: 'Invia', tv_chat_readonly: 'Accedi a Twitch (Impostazioni) per scrivere in chat.', tv_chat_connecting: 'La chat si sta connettendo, riprova tra un attimo.',
     tv_chat_placeholder: 'Il tuo messaggio', tv_account: 'Account Twitch', tv_login: 'Accedi con un codice',
@@ -221,10 +217,10 @@ const TV = {
   'zh-Hant': {
     tv_sites: '顯示的網站', tv_sites_all: '全部', tv_kick_old: 'Kick 播放器需要 2024 年或更新的電視。', tv_kick_sub: '你在 Kick 追隨的頻道只保存在這台電視上。', tv_kick_find: '尋找頻道',
     tv_home: '首頁', tv_search: '搜尋', tv_settings: '設定',
-    tv_search_hint: '頻道或分類', tv_search_more: '至少輸入 2 個字',
+    tv_search_hint: '頻道或分類',
     tv_kb_space: '空格', tv_kb_delete: '刪除', tv_kb_clear: '全部清除',
     tv_channels: '頻道',
-    tv_followed_live: '追隨中的直播頻道',
+    tv_followed_live: '追隨中的直播頻道', tv_liked: '你可能會喜歡的頻道',
     tv_follow_tv: '在這台電視上追隨', tv_unfollow_tv: '已在這台電視上追隨',
     tv_retry: '重試', tv_open_channel: '查看頻道',
     tv_write: '發言', tv_send: '送出', tv_chat_readonly: '請在「設定」中登入 Twitch 帳號，才能在聊天室發言。', tv_chat_connecting: '聊天室連線中，請稍後再試。',
@@ -241,7 +237,6 @@ const TV = {
     tv_left: '左側', tv_right: '右側', tv_chat_size: '聊天室文字大小',
     tv_small: '小', tv_medium: '中', tv_large: '大', tv_on: '開', tv_off: '關',
     tv_about: '關於', tv_version: '版本 {v}', tv_language: 'App 語言',
-   
     tv_live_ended: '直播已結束。', tv_streams: '直播',
     tv_hide_chat: '隱藏聊天室', tv_show_chat: '顯示聊天室',
     tv_ws_title: '網頁工作階段（來自 iPhone）',
@@ -269,12 +264,11 @@ const TV = {
     tv_search: "بحث",
     tv_settings: "الإعدادات",
     tv_search_hint: "قناة أو فئة",
-    tv_search_more: "حرفان على الأقل",
     tv_kb_space: "مسافة",
     tv_kb_delete: "حذف",
     tv_kb_clear: "مسح",
     tv_channels: "القنوات",
-    tv_followed_live: "قنوات تتابعها في بث مباشر",
+    tv_followed_live: "قنوات تتابعها في بث مباشر", tv_liked: 'قنوات قد تعجبك',
     tv_follow_tv: "متابعة على هذا التلفزيون",
     tv_unfollow_tv: "تتم متابعتها على هذا التلفزيون",
     tv_retry: "إعادة المحاولة",
