@@ -5,6 +5,8 @@ import { el, shownStreams, siteBadge } from './ui.js'
 
 // passing over a row would ask for every picture
 const SETTLE_MS = 220
+// the ring moves first, a held arrow only writes the last card
+const TEXT_MS = 70
 
 const large = (url) => thumb(url, 1280, 720).replace('-440x248', '-1280x720').replace('height=360', 'height=720')
 const viewers = (n) => `${formatViewers(n)} ${t('viewers')}`
@@ -26,6 +28,7 @@ export function createStage() {
   const box = root.querySelector('.stage-pic')
   let shown = ''
   let timer = 0
+  let textTimer = 0
 
   function swap(next) {
     const old = [...box.children]
@@ -46,18 +49,24 @@ export function createStage() {
     next.src = picture
   }
 
+  function paintText({ title, avatar, login, name, isLive, facts }) {
+    root.querySelector('.stage-text').innerHTML = `
+        <h1>${esc(title)}</h1>
+        ${name ? `<p class="stage-name">${avatar ? `<span class="pic"><img class="avatar sm" src="${esc(avatar)}" alt="">${siteBadge(login)}</span>` : ''}<b>${esc(name)}</b></p>` : ''}
+        <p class="stage-facts">${isLive ? `<span class="badge red">${esc(t('live_now'))}</span>` : ''}${esc(facts.filter(Boolean).join(' · '))}</p>`
+  }
+
   return {
     el: root,
     get isFilled() { return shown !== '' },
     show(card) {
       const details = card && detailsOf(card)
       if (!details || details.key === shown) return
+      const isFirst = !shown
       shown = details.key
-      const { title, avatar, login, name, isLive, facts } = details
-      root.querySelector('.stage-text').innerHTML = `
-        <h1>${esc(title)}</h1>
-        ${name ? `<p class="stage-name">${avatar ? `<span class="pic"><img class="avatar sm" src="${esc(avatar)}" alt="">${siteBadge(login)}</span>` : ''}<b>${esc(name)}</b></p>` : ''}
-        <p class="stage-facts">${isLive ? `<span class="badge red">${esc(t('live_now'))}</span>` : ''}${esc(facts.filter(Boolean).join(' · '))}</p>`
+      clearTimeout(textTimer)
+      if (isFirst) paintText(details)
+      else textTimer = setTimeout(paintText, TEXT_MS, details)
       clearTimeout(timer)
       timer = setTimeout(paintPicture, SETTLE_MS, details)
     },
