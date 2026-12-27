@@ -21,7 +21,7 @@ network access, no other tool.
    are exactly the submitted package (`manifest.json` at the root of the zip).
 
 To compare with the submitted package: unzip it into a folder, then
-`diff -r extension-firefox <that folder>` — no difference expected.
+`diff -r extension-firefox <that folder>`. There should be no difference.
 
 ## What the build does
 
@@ -32,8 +32,8 @@ To compare with the submitted package: unzip it into a folder, then
   permissions), and it removes the test branch's preview address
   (`test-17d298.twitchunblock-web.pages.dev`) from the content script and the
   host permissions (`dev/release.mjs`): the repository's folder keeps it for manual tests,
-  the published package only knows the website (https://twitchunblock-web.pages.dev and,
-  since 0.7.1, https://twitchunblock.tech). `--dev` keeps it.
+  the published package only knows the website (https://twitchunblock-web.pages.dev and
+  https://twitchunblock.tech). `--dev` keeps it.
 
 No minification, bundling, transpiling or code generation: every JavaScript file is the
 hand-written source, copied as is.
