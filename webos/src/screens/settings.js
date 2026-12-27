@@ -17,7 +17,8 @@ import { logout, onAuthChange, removeAccount, savedAccounts, switchAccount, user
 import { forgetWebSession, mismatch, onWebSessionChange, webSession } from '../websession.js'
 import { canPlayKick, sites } from '../kick.js'
 import { focusEl } from '../nav.js'
-import { actions, screenEl } from '../ui.js'
+import { showTab } from '../router.js'
+import { actions, screenEl, siteIcon } from '../ui.js'
 import { tt } from '../strings.js'
 import { deviceTopLang } from './home.js'
 
@@ -36,11 +37,12 @@ export function settingsScreen() {
       <div class="setting-text">${text}</div><div class="setting-side">${side}</div>
     </section>`
 
-  const choice = (key, label, options, current, sub = '') => setting(`<h2 class="block-title">${esc(label)}</h2>${sub ? `<p class="setting-sub">${esc(sub)}</p>` : ''}`, `<div class="choices" data-row>${options.map(([v, text]) => {
+  const choice = (key, label, options, current, sub = '') => setting(`<h2 class="block-title">${esc(label)}</h2>${sub ? `<p class="setting-sub">${esc(sub)}</p>` : ''}`, `<div class="choices" data-row>${options.map(([v, text, icons]) => {
         const on = String(v) === String(current)
-        return `<button class="choice${on ? ' on' : ''}" type="button" data-set="${esc(key)}" data-v="${esc(String(v))}">${on ? icon('check', 26) : ''}<span>${esc(text)}</span></button>`
+        return `<button class="choice${on ? ' on' : ''}" type="button" data-set="${esc(key)}" data-v="${esc(String(v))}">${icons ?? (on ? icon('check', 26) : '')}<span>${esc(text)}</span></button>`
       }).join('')}</div>`)
 
+  const siteTitle = (site, label) => `<h2 class="block-title with-site">${siteIcon(site)}<span>${esc(label)}</span></h2>`
   const yesNo = [['1', tt('tv_on')], ['0', tt('tv_off')]]
   const bool = (v) => (v ? '1' : '0')
 
@@ -76,15 +78,17 @@ export function settingsScreen() {
     const tvLang = deviceTopLang()
     const langName = (code) => { try { return new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'language' }).of(code.replace('_', '-')) } catch { return code } }
     page.innerHTML = `<h1 class="screen-title">${esc(tt('tv_settings'))}</h1>
-      ${setting(`<h2 class="block-title">${esc(tt('tv_account'))}</h2>
+      ${setting(`${siteTitle('twitch', tt('tv_account'))}
         <p class="setting-sub">${esc(user ? tt('tv_logged_as', { u: user.name }) : tt('tv_login_sub'))}</p>`, `<div class="choices" data-row>${user
           ? `<button class="choice" type="button" data-act="add-account">${icon('plus', 26)}<span>${esc(tt('tv_add_account'))}</span></button>
             <button class="choice" type="button" data-act="logout">${icon('logout', 26)}<span>${esc(t('logout'))}</span></button>`
           : `<button class="choice" type="button" data-act="login">${icon('twitch', 26)}<span>${esc(tt('tv_login'))}</span></button>`}</div>
         ${savedAccountsHtml()}`)}
+      ${canPlayKick ? setting(`${siteTitle('kick', 'Kick')}<p class="setting-sub">${esc(tt('tv_kick_sub'))}</p>`,
+        `<div class="choices" data-row><button class="choice" type="button" data-act="find-kick">${icon('search', 26)}<span>${esc(tt('tv_kick_find'))}</span></button></div>`) : ''}
       ${canPlayKick
-        ? choice('sites', tt('tv_sites'), [['all', tt('tv_sites_all')], ['twitch', 'Twitch'], ['kick', 'Kick']], sites())
-        : setting(`<h2 class="block-title">Kick</h2>`, `<p class="setting-sub">${esc(tt('tv_kick_old'))}</p>`)}
+        ? choice('sites', tt('tv_sites'), [['all', tt('tv_sites_all'), siteIcon('twitch') + siteIcon('kick')], ['twitch', 'Twitch', siteIcon('twitch')], ['kick', 'Kick', siteIcon('kick')]], sites())
+        : setting(siteTitle('kick', 'Kick'), `<p class="setting-sub">${esc(tt('tv_kick_old'))}</p>`)}
       ${webSessionBlock()}
       ${webSession ? choice('tvPoints', tt('tv_points'), yesNo, bool(p.tvPoints !== false), tt('tv_points_sub')) : ''}
       ${webSession ? choice('tvStreak', tt('tv_streak'), yesNo, bool(p.tvStreak !== false), tt('tv_streak_sub')) : ''}
@@ -179,7 +183,8 @@ export function settingsScreen() {
       logout()
       toast(tt('tv_logged_out'), 'info')
       repaint('[data-act="login"]')
-    } else if (b.dataset.act === 'pair') actions.openPair?.()
+    } else if (b.dataset.act === 'find-kick') showTab('search')
+    else if (b.dataset.act === 'pair') actions.openPair?.()
     else if (b.dataset.act === 'ws-forget') {
       forgetWebSession()
       toast(tt('tv_ws_forgotten'), 'info')
