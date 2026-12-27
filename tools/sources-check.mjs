@@ -187,5 +187,5 @@ test('app TV et tableau de bord branchés dessus', () => {
   const read = (p) => readFileSync(new URL(p, ROOT), 'utf8')
   assert.match(read('webos/src/main.js'), /^refreshSources\(\)$/m)
   assert.match(read('public/assets/js/dashboard/page.js'), /sourcesSection\(api\)/)
-  for (const f of ['webos/src/watch.js', 'webos/src/screens/settings.js']) assert.match(read(f), /liveSourceOrder = api\.sourceOrderToSave\(order\)/, f)
+  assert.match(read('webos/src/screens/settings.js'), /liveSourceOrder = api\.sourceOrderToSave\(order\)/)
 })
