@@ -34,7 +34,7 @@ public/              The website, served as-is by Cloudflare Pages (no build ste
   dashboard.html     The owner's dashboard (/dashboard)
 extension/           Unblock Connect, the browser extension (README.md, PROTOCOL.md)
 webos/               TV app: its interface for the remote (src/), appinfo.json and icons (LG), tizen.xml (Samsung)
-docs/                Guides for contributors: architecture, development, conventions, TVs
+docs/                Guides for contributors (README.md lists them)
 worker.js            Backend: Cloudflare Worker
 wrangler.toml        Worker configuration
 docker/relay.mjs     Video relay for your own server (same proxy as the Worker)
@@ -46,27 +46,11 @@ docker/healthcheck.mjs  Container health check (site or relay)
 relay/               Its docker-compose.yml and Caddyfile (HTTPS)
 tools/reports.mjs    Reads bug reports (and their screenshots), suggestions and the bot's to-do list from the owner's computer, marks them done and replies to reports (reports key)
 tools/apps-labels.mjs  Rebuilds the apps page phone's labels (assets/js/apps/tour-app.js) from the iPhone app's texts
-tools/connect-check.mjs  Checks of the extension bridge (Node, no browser or network)
-tools/check.mjs          Runs every check at once
 tools/build-webos.mjs    Builds the TV app: the LG .ipk and its Homebrew Channel manifest, the Samsung .wgt (--tizen) and the page at /tv/ (--site)
-tools/pair-check.mjs     Checks of the iPhone → TV web session: the Worker's /api/pair (in-memory D1), encryption, QR codes
-tools/kick-check.mjs     Checks of the Worker's /api/kick (sign-in, renewal, revocation, limits), with a simulated Kick
-tools/points-check.mjs   Checks of the TV's channel points: minute-watched (and the Worker's /api/spade), balance, streak, bonus chest
-tools/live-breaks-check.mjs  Checks of a live's ad breaks (search that goes on, ads on the backup stream, longer stays) and of its sound format, with simulated playlists and segments
-tools/live-share-check.mjs  Checks of the shared live openings on the relay (one per channel, replaced when the stream ends, restarts or freezes), with a simulated Twitch and the real worker.js
-tools/sources-check.mjs  Checks of the live source list: the order rules shared with the apps, the Worker's route (in-memory D1), who can change it, refused addresses
-tools/dashboard-check.mjs  Checks of the owner's dashboard: the relay's counters, their signed collection by the Worker (in-memory D1), who can read them
-tools/proxy-token-check.mjs  Checks of the proxy session token on the website and the LG TV app (Node, no browser or network)
-tools/proxy-token-server-check.mjs  Checks of the proxy session token on the Worker and the real relay (issue, check, expiry, modes, 403, key sent with the counters), of the outside clients' sorting and of their Discord alert
-tools/slow-relay-check.mjs  Checks of the relay fallbacks: slow-relay detection (logged, no switch), the second relay when the main relay fails, back to the main relay when it returns, the Worker as the safety net
-tools/retours-2111-check.mjs  Checks of the 21 November changes: relays blocked on the device, Moldova (then Bulgaria) segments through the relay, delay added by the channel, the LG TV's accounts and web session check, hidden tags and the texts in every language
-tools/hide-settings-check.mjs  Checks of the hide settings: watch streaks and plain highlighted messages in the chat (real IRC lines, filter, lines already shown), their sync keys, and the top bar buttons
-tools/chat-reads-check.mjs  Checks that the chat reads things once: a VOD's info asked by its tile and its chat, channel emotes and badges kept for a reopened chat (fake fetch, no network)
-tools/quota-reserve-check.mjs  Checks of the daily quota reserve: the Worker's thresholds and answers (in-memory D1), the bot sending the day's count, the website's pause and the LG TV's channel points
-tools/assistant-check.mjs  Checks of the Discord bot's assistant: the Worker's Workers AI actions and daily cap (in-memory D1, fake model), and the bot answering by itself — or staying quiet — on a fake gateway with a small inline doc
-tools/shipped-check.mjs  Checks of the Discord bot's shipped announcements: short report titles, when to announce, the message and its mentions (muted people included), and the whole bot on a fake gateway (history, cards, reports, 🔕 / 🔔, /shipped-mentions)
+tools/check.mjs          Runs every check at once
+tools/*-check.mjs        One check per area, with invented answers and no network. Each file starts with what it covers
 .github/workflows/   Docker image (docker.yml), extension packages and release (extension.yml), LG TV app (webos.yml), daily database backup (d1-backup.yml)
-vercel.json          Website configuration on Vercel (former host, see Deployment)
+vercel.json          Sends the old Vercel address to the site (see Deployment)
 ```
 
 ### Interface
@@ -173,7 +157,7 @@ A known client asking again and again for the same playlist that Twitch refuses 
 - **Counters:** the minute counters get `tok`, `tnone`, `tbad`, `texp` (requests with a valid, no, wrong or expired token) and `ext` (requests from outside clients). Each hour also keeps the requests per kind of device and token status, and the 20 busiest outside (or looping) clients: fingerprint, User-Agent (120 characters), Origin (60), reasons, requests by token status, refusals, what they asked for (live playlist, segments, usher, VOD), first and last minute, and how many different channels (counted by salted fingerprint, never named). The Worker stores them with the minutes (`stats_clients`, kept 30 days).
 - **Alert:** with `ALERT_WEBHOOK`, the Worker posts in that private channel one message per notable outside client — 300 requests in the hour, or 20 wrong tokens — at most once a day per relay and client (3 per collection), in English: relay, fingerprint, agent, reasons, requests, period, a link to `/dashboard#outside`. Never an address, no mention pings.
 - **On the dashboard** (`/dashboard#outside`, *Utilisation extérieure*): the token mode and its switch (with a confirmation before **Block** that says what will be refused and the current share of requests without a valid token), requests per token status minute by minute, requests from outside clients, the share without a valid token per kind of device (once it's zero everywhere, **Block** breaks nothing), the table of outside clients over the period, the loops apart, and both in *What happened*.
-- **Message to an outside program:** the `talk_agents` key of the Worker's database (a JSON list of up to 8 agent names, 3 to 60 characters, set by hand) lets me ask the people behind a program to come and talk to me. A request to `/api/proxy` whose User-Agent contains one of the names, in any case, gets a looping "live" playlist of a 10-second video (`public/assets/msg/talk.ts`: who I am and the Discord invite) instead of what it asked for, or a one-quality master playlist leading to it when it asked for usher's. Any address under `public/assets/msg/` sent to the proxy gets the message too, whatever the agent, since a player the program hands the playlist to may not send the same one. The relays get the list with the counters (`ta` in `POST /minutes`, every 5 minutes, or when the dashboard opens) and decide on their own, adding the program's network address, kept 24 hours as a salted fingerprint in memory only: the same connection still gets the message under another name — never with our website's Origin, a session token or a known agent (our apps, native players). An empty list `[]` stops everything at once, the remembered addresses included; the program still shows up among the outside clients.
+- **Message to an outside program:** the `talk_agents` key of the Worker's database (a JSON list of up to 8 agent names, 3 to 60 characters, set by hand) lets the owner ask the people behind a program to come and talk to me. A request to `/api/proxy` whose User-Agent contains one of the names, in any case, gets a looping "live" playlist of a 10-second video (`public/assets/msg/talk.ts`: who I am and the Discord invite) instead of what it asked for, or a one-quality master playlist leading to it when it asked for usher's. Any address under `public/assets/msg/` sent to the proxy gets the message too, whatever the agent, since a player the program hands the playlist to may not send the same one. The relays get the list with the counters (`ta` in `POST /minutes`, every 5 minutes, or when the dashboard opens) and decide on their own, adding the program's network address, kept 24 hours as a salted fingerprint in memory only: the same connection still gets the message under another name — never with our website's Origin, a session token or a known agent (our apps, native players). An empty list `[]` stops everything at once, the remembered addresses included; the program still shows up among the outside clients.
 
 ## Usage count
 
@@ -243,11 +227,11 @@ Everything lives at the top of `public/assets/js/api.js`:
 ## Deployment
 
 ### Website (Cloudflare Pages)
-The Cloudflare Pages project `twitchunblock-web` is connected to this repository: every push to `main` is deployed to https://twitchunblock-web.pages.dev, every other branch to its own preview (`test-17d298` → https://test-17d298.twitchunblock-web.pages.dev). Settings: no framework, no build command (the interface is committed already built, see [Interface](#interface)), **build output directory `public`** (without it, the whole repository is served and the home page is a 404). With no top-level `404.html`, Pages serves `index.html` for unknown paths (channels, VODs…) and drops `.html` from addresses, like `vercel.json` did.
+The Cloudflare Pages project `twitchunblock-web` is connected to this repository: every push to `main` is deployed to https://twitchunblock-web.pages.dev, every other branch to its own preview (`test-17d298` → https://test-17d298.twitchunblock-web.pages.dev). Settings: no framework, no build command (the interface is committed already built, see [Interface](#interface)), **build output directory `public`** (without it, the whole repository is served and the home page is a 404). With no top-level `404.html`, Pages serves `index.html` for unknown paths (channels, VODs…) and drops `.html` from addresses.
 
 **Domain (since 15 December 2026):** `twitchunblock.tech`, its DNS at Cloudflare. The apex is a custom domain of the Pages project (production), `www` too, sent to the apex by a Redirect Rule. `api.twitchunblock.tech` is a custom domain of the Worker, added in the dashboard (not in `wrangler.toml`: a deploy that declares routes replaces the dashboard's, and turns `workers.dev` off unless `workers_dev = true`). `relais.twitchunblock.tech` (Paris) and `bg.twitchunblock.tech` (the "bg" relay: Sofia until 15 December 2026, then Chisinau, Moldova) are DNS-only A records (never proxied: video through Cloudflare's proxy is against its terms), listed in each relay's `RELAY_ALIASES`. The free addresses (pages.dev, workers.dev, duckdns, sslip.io) stay in service for good, as fallbacks and for the day the domain expires.
 
-The site was on Vercel (https://twitchunblock.vercel.app) until 21 November 2026, when Vercel paused the free account for going over its 1 million CDN requests a month. `vercel.json` now sends every address there to https://twitchunblock-web.pages.dev (permanent redirect, path and query kept), so old links and bookmarks land on the new site. In service since 22 December 2026. The home page `/` has its own rule: Vercel's `/:path*` doesn't match it, and the old site's home page stayed up while every other address already redirected. Any change goes out with a push to `main` (or **Redeploy** in Vercel). It stays far below the quota: one request per visit, nothing else.
+`vercel.json` sends the site's old address, https://twitchunblock.vercel.app, to https://twitchunblock-web.pages.dev, with the same path. The home page needs its own rule, because `/:path*` doesn't match it. A push to `main` publishes any change.
 
 ### Worker (Cloudflare)
 ```bash
