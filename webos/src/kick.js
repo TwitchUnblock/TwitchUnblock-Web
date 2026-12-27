@@ -50,11 +50,18 @@ const LANGUAGES = {
   zh: 'Chinese', zh_hk: 'Chinese',
 }
 
-/** the most watched, without 18+ */
+// Kick can't be asked for one language, so two pages are read at a time
+const TOP_PAGES = 2
+
+/** the most watched, without 18+. those in `lang` go first */
 export async function getKickTop(lang, page = 1) {
-  const found = await ask(`stream/livestreams/en?page=${page}&limit=${PER_PAGE}&sort=desc`)
-  const cards = (found?.data ?? []).filter((c) => !c.is_mature && (!lang || c.language === LANGUAGES[lang]))
-  return { items: cards.map(cardOf), cursor: found?.next_page_url ? page + 1 : null }
+  const pages = await Promise.all(Array.from({ length: TOP_PAGES }, (_, i) => ask(`stream/livestreams/en?page=${page + i}&limit=${PER_PAGE}&sort=desc`)))
+  const cards = pages.flatMap((p) => p?.data ?? []).filter((c) => !c.is_mature)
+  const isTheirs = (c) => c.language === LANGUAGES[lang]
+  return {
+    items: [...cards.filter(isTheirs), ...cards.filter((c) => !isTheirs(c))].map(cardOf),
+    cursor: pages[TOP_PAGES - 1]?.next_page_url ? page + TOP_PAGES : null,
+  }
 }
 
 export async function getKickLives(category, page = 1) {
@@ -132,11 +139,15 @@ export async function getKickFollowed() {
 }
 
 const NOTHING = { items: [], cursor: null }
+const byViewers = (a, b) => [...a, ...b].sort((x, y) => (y.viewers ?? 0) - (x.viewers ?? 0))
+/** one of each site in turn */
+export const zip = (a, b) => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean)
+
 /** one page of each site, the most watched first. fails only if none answers */
-export async function mixed(twitch, kick) {
+export async function mixed(twitch, kick, join = byViewers) {
   const pages = await Promise.allSettled([twitch ? twitch() : NOTHING, kick ? kick() : NOTHING])
   const asked = pages.filter((_, i) => [twitch, kick][i])
   if (asked.length && asked.every((p) => p.status === 'rejected')) throw asked[0].reason
   const [a, b] = pages.map((p) => (p.status === 'fulfilled' ? p.value : NOTHING))
-  return { items: [...a.items, ...b.items].sort((x, y) => (y.viewers ?? 0) - (x.viewers ?? 0)), twitch: a.cursor, kick: b.cursor }
+  return { items: join(a.items, b.items), twitch: a.cursor, kick: b.cursor }
 }

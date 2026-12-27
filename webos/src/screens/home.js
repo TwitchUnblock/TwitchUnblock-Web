@@ -11,7 +11,7 @@ import { store } from '../../../public/assets/js/store.js'
 import { t } from '../../../public/assets/js/i18n.js'
 import { user, withAuth } from '../auth.js'
 import { followedLiveByWebSession, webSession } from '../websession.js'
-import { getKickCategories, getKickFollowed, getKickTop, hasKick, hasTwitch, mixed } from '../kick.js'
+import { getKickCategories, getKickFollowed, getKickTop, hasKick, hasTwitch, mixed, zip } from '../kick.js'
 import { focusEl } from '../nav.js'
 import { createStage } from '../stage.js'
 import { bindCards, categoryCard, emptyHtml, errorHtml, loadingHtml, el, rowHtml, streamCard, vodCard } from '../ui.js'
@@ -60,7 +60,7 @@ export function homeScreen() {
     lastKey = keyOf(e.target) ?? lastKey
     stage.show(e.target.closest?.('.card'))
   })
-  const fillStage = () => { if (!stage.isFilled) stage.show(page.querySelector('.card')) }
+  const fillStage = () => { if (!stage.isFilled || !page.contains(document.activeElement)) stage.show(page.querySelector('.card')) }
 
   /** Carte choisie remplacée par sa copie après une relecture. */
   function keepFocus(fn) {
@@ -98,10 +98,11 @@ export function homeScreen() {
       if (s?.login && !seen.has(s.login)) { seen.add(s.login); streams.push(s) }
     }
     const failed = lists.some((l) => l === null)
+    block('row-followed').hidden = !streams.length && !failed
     streams.sort((a, b) => b.viewers - a.viewers)
     keepFocus(() => {
       track('row-followed').innerHTML = streams.length ? streams.map(streamCard).join('')
-        : failed ? errorHtml() : emptyHtml(tt('tv_followed_empty'))
+        : errorHtml()
     })
   }
 
@@ -120,7 +121,7 @@ export function homeScreen() {
   async function loadTop() {
     try {
       const lang = topLangCode()
-      const pg = await mixed(hasTwitch() && (() => api.getTopStreams(lang)), hasKick() && (() => getKickTop(lang)))
+      const pg = await mixed(hasTwitch() && (() => api.getTopStreams(lang)), hasKick() && (() => getKickTop(lang)), zip)
       top = { twitch: pg.twitch, kick: pg.kick, seen: new Set(pg.items.map((s) => s.login)) }
       keepFocus(() => { track('row-top').innerHTML = pg.items.length ? pg.items.map(streamCard).join('') : emptyHtml(t('no_live')) })
     } catch {
@@ -153,7 +154,7 @@ export function homeScreen() {
     try {
       if (rowId === 'row-top') {
         const lang = topLangCode()
-        const pg = await mixed(state.twitch && (() => api.getTopStreams(lang, state.twitch)), state.kick && (() => getKickTop(lang, state.kick)))
+        const pg = await mixed(state.twitch && (() => api.getTopStreams(lang, state.twitch)), state.kick && (() => getKickTop(lang, state.kick)), zip)
         Object.assign(state, { twitch: pg.twitch, kick: pg.kick })
         const fresh = pg.items.filter((s) => !state.seen.has(s.login))
         for (const s of fresh) state.seen.add(s.login)

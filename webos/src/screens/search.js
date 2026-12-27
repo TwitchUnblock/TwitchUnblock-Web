@@ -6,13 +6,10 @@
 import * as api from '../../../public/assets/js/api.js'
 import { t } from '../../../public/assets/js/i18n.js'
 import { esc } from '../../../public/assets/js/util.js'
-import { getKickCategories, hasKick, hasTwitch, mixed, searchKick } from '../kick.js'
+import { getKickCategories, hasKick, hasTwitch, mixed, searchKick, zip } from '../kick.js'
 import { createKeyboard } from '../keyboard.js'
 import { bindCards, categoryCard, channelCard, el, emptyHtml, errorHtml, loadingHtml } from '../ui.js'
 import { tt } from '../strings.js'
-
-// one of each site in turn: neither is buried under the other
-const zip = (a, b) => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean)
 
 export function searchScreen() {
   const root = el(`<div class="screen search">
