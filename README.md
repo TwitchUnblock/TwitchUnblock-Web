@@ -87,10 +87,10 @@ A website can't use your twitch.tv session. This small browser extension lets th
 An app made for the remote, on webOS 6 or newer: Twitch and Kick, search, categories, and a full-screen player with the chat. You sign in to Twitch with a code. Kick needs webOS 24 or newer.
 
 <p align="center">
-  <img src=".github/images/tv-home.webp" width="49%" alt="The TV app: a large picture of the live chosen, over rows of Twitch and Kick lives">
+  <img src=".github/images/tv-home.webp" width="49%" alt="The TV app: a large picture of the live chosen, over the followed channels of Twitch and Kick">
   <img src=".github/images/tv-player.webp" width="49%" alt="A Twitch live on the TV, with its chat">
   <img src=".github/images/tv-search.webp" width="49%" alt="The search on the TV, with its keyboard in the middle">
-  <img src=".github/images/tv-channel.webp" width="49%" alt="A Kick channel on the TV, with more lives of its category">
+  <img src=".github/images/tv-channel.webp" width="49%" alt="A channel on the TV, with its past broadcasts">
 </p>
 
 Add this source in the Homebrew Channel, or [use Developer Mode](DOCUMENTATION.md#lg-tv-webos):
