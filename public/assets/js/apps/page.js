@@ -12,6 +12,8 @@ const RAW = 'https://raw.githubusercontent.com/TwitchUnblock'
 const SRC_IOS = `${RAW}/TwitchUnblock/master/apps.json`
 const SRC_TV = `${RAW}/TwitchUnblock/master/apps-tv-stable.json`
 const SRC_LG = `${RAW}/TwitchUnblock-Web/webos-repo/apps.json`
+// l'app TV du site où l'on est (webos/, --site)
+const APP_TV = `${location.origin}/tv/`
 const IPA = `${GH}/TwitchUnblock/releases/latest/download/TwitchUnblock.ipa`
 const LINKS = {
   addSource: `https://altdirect.app/?url=${SRC_IOS}`,
@@ -43,6 +45,7 @@ const DEVICES = [
   { id: 'android', icon: 'phone', steps: [[{ link: 'apk', primary: true }], []], extra: [[], []] },
   { id: 'atv', icon: 'tv', test: true, steps: [[], [{ copy: SRC_TV }], []], extra: [[]] },
   { id: 'lg', icon: 'tv', steps: [[{ link: 'webosbrew' }], [{ copy: SRC_LG }], []], extra: [[{ link: 'lgReleases' }]] },
+  { id: 'tv', icon: 'tv', steps: [[], [{ copy: APP_TV }]], extra: [[{ link: 'apk' }]] },
   { id: 'mac', icon: 'laptop', steps: [[{ link: 'playcover' }], [{ link: 'ipa', primary: true }], []], extra: [[]] },
   { id: 'web', icon: 'globe', steps: [[{ link: 'openSite', primary: true }], [], [{ link: 'firefox' }, { link: 'chrome' }]], extra: [[]] },
 ]

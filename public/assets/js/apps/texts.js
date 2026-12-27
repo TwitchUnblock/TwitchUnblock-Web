@@ -81,6 +81,15 @@ export const TEXTS = {
         ],
         extra: ['**Sans Homebrew Channel** : le fichier .ipk se télécharge dans les versions du site, et s’installe en mode développeur depuis un ordinateur.'],
       },
+      tv: {
+        name: 'Autres TV', short: 'Samsung, Hisense, Sony…', req: 'TV Samsung de 2022, ou plus récente',
+        intro: 'L’app TV, dans le navigateur de la TV : rien à installer.',
+        steps: [
+          'Ouvre le navigateur de la TV.',
+          'Écris cette adresse, puis garde la page en favori.',
+        ],
+        extra: ['**Sony, Philips, TCL et autres TV avec Google TV** : l’app Android a plus de fonctionnalités.'],
+      },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'Puce Apple (M1 ou plus)',
         steps: [
@@ -207,6 +216,15 @@ export const TEXTS = {
           'Install **TwitchUnblock** from its page: new versions show up there too.',
         ],
         extra: ['**Without the Homebrew Channel**: download the .ipk file from the website’s releases and install it in Developer Mode from a computer.'],
+      },
+      tv: {
+        name: 'Other TVs', short: 'Samsung, Hisense, Sony…', req: 'Samsung TVs from 2022, or newer',
+        intro: 'The TV app, in the TV’s browser: nothing to install.',
+        steps: [
+          'Open the TV’s browser.',
+          'Type in this address, then bookmark the page.',
+        ],
+        extra: ['**Sony, Philips, TCL and other TVs with Google TV**: the Android app has more features.'],
       },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'Apple silicon (M1 or later)',
@@ -335,6 +353,15 @@ export const TEXTS = {
         ],
         extra: ['**Sin Homebrew Channel**: descarga el archivo .ipk de las versiones de la web e instálalo en modo desarrollador desde un ordenador.'],
       },
+      tv: {
+        name: 'Otras TV', short: 'Samsung, Hisense, Sony…', req: 'Samsung de 2022 o más reciente',
+        intro: 'La app de TV, en el navegador de la tele: sin instalar nada.',
+        steps: [
+          'Abre el navegador de la tele.',
+          'Escribe esta dirección y guarda la página en favoritos.',
+        ],
+        extra: ['**Sony, Philips, TCL y otras teles con Google TV**: la app de Android tiene más funciones.'],
+      },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'Chip de Apple (M1 o posterior)',
         steps: [
@@ -461,6 +488,15 @@ export const TEXTS = {
           'Installa **TwitchUnblock** dalla sua pagina: anche le nuove versioni compaiono lì.',
         ],
         extra: ['**Senza Homebrew Channel**: scarica il file .ipk dalle versioni del sito e installalo in modalità sviluppatore da un computer.'],
+      },
+      tv: {
+        name: 'Altre TV', short: 'Samsung, Hisense, Sony…', req: 'Samsung del 2022 o più recente',
+        intro: 'L’app TV, nel browser della TV: niente da installare.',
+        steps: [
+          'Apri il browser della TV.',
+          'Scrivi questo indirizzo, poi salva la pagina nei preferiti.',
+        ],
+        extra: ['**Sony, Philips, TCL e altre TV con Google TV**: l’app Android ha più funzioni.'],
       },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'Chip Apple (M1 o successivo)',
@@ -589,6 +625,15 @@ export const TEXTS = {
         ],
         extra: ['**Без Homebrew Channel**: скачай файл .ipk в версиях сайта и установи его в режиме разработчика с компьютера.'],
       },
+      tv: {
+        name: 'Другие ТВ', short: 'Samsung, Hisense, Sony…', req: 'Samsung 2022 года или новее',
+        intro: 'Приложение для ТВ прямо в браузере телевизора: ничего не нужно устанавливать.',
+        steps: [
+          'Откройте браузер телевизора.',
+          'Введите этот адрес и добавьте страницу в закладки.',
+        ],
+        extra: ['**Sony, Philips, TCL и другие ТВ с Google TV**: в приложении для Android больше функций.'],
+      },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'Чип Apple (M1 или новее)',
         steps: [
@@ -716,6 +761,15 @@ export const TEXTS = {
         ],
         extra: ['**沒有 Homebrew Channel**：從網站的版本頁面下載 .ipk 檔，再用電腦以開發人員模式安裝。'],
       },
+      tv: {
+        name: '其他電視', short: 'Samsung、Hisense、Sony…', req: '2022 年或之後的 Samsung 電視',
+        intro: '在電視瀏覽器中使用電視版 App，無須安裝。',
+        steps: [
+          '開啟電視的瀏覽器。',
+          '輸入這個網址，然後把頁面加入書籤。',
+        ],
+        extra: ['**Sony、Philips、TCL 等搭載 Google TV 的電視**：Android App 功能更多。'],
+      },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'Apple 晶片（M1 以上）',
         steps: [
@@ -842,6 +896,15 @@ export const TEXTS = {
           'ثبّت **TwitchUnblock** من صفحته: ستظهر الإصدارات الجديدة هناك أيضًا.',
         ],
         extra: ['**بدون Homebrew Channel**: نزّل ملف ipk. من إصدارات الموقع وثبّته في وضع المطوّر من حاسوب.'],
+      },
+      tv: {
+        name: 'أجهزة تلفاز أخرى', short: 'Samsung وHisense وSony…', req: 'تلفاز Samsung من 2022 أو أحدث',
+        intro: 'تطبيق التلفاز داخل متصفح التلفاز، دون تثبيت أي شيء.',
+        steps: [
+          'افتح متصفح التلفاز.',
+          'اكتب هذا العنوان، ثم احفظ الصفحة في المفضلة.',
+        ],
+        extra: ['**أجهزة Sony وPhilips وTCL وغيرها المزودة بـ Google TV**: تطبيق Android يقدم ميزات أكثر.'],
       },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'شريحة Apple (M1 أو أحدث)',

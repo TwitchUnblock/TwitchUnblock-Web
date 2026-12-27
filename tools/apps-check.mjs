@@ -38,7 +38,7 @@ test('page.js : une liste de boutons par étape et par paragraphe', () => {
   const src = readFileSync(new URL('../public/assets/js/apps/page.js', import.meta.url), 'utf8')
   // Le tableau DEVICES de page.js, lu tel quel (les adresses n'importent pas ici).
   const body = src.slice(src.indexOf('const DEVICES = [') + 'const DEVICES = '.length, src.indexOf('\n]\n', src.indexOf('const DEVICES = [')) + 2)
-  const devices = new Function('SRC_IOS', 'SRC_TV', 'SRC_LG', `return ${body}`)('', '', '')
+  const devices = new Function('SRC_IOS', 'SRC_TV', 'SRC_LG', 'APP_TV', `return ${body}`)('', '', '', '')
   assert.deepEqual(devices.map((d) => d.id).sort(), Object.keys(TEXTS.fr.devices).sort())
   for (const d of devices) {
     const t = TEXTS.fr.devices[d.id]
