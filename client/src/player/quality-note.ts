@@ -33,7 +33,7 @@ export async function qualityNote(login: string, links: LiveLinks['links'], isOf
   if (!first) return isSourceOnly(links) ? { get text() { return ui('sourceOnly') } } : null
   // getters: the setting, the extension or the language may change between openings
   return {
-    label: `${first.q} (Source)`,
+    label: `Source (${first.q})`,
     get text() {
       const m = missing() ?? first
       return ui(TEXTS[m.reason as keyof typeof TEXTS], { codec: m.codec })

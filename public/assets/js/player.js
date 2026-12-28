@@ -2617,11 +2617,13 @@ export class Player {
    *  débit connu. */
   menuLabel(k) {
     const base = qualityText(k)
-    if (k.toLowerCase() === 'auto' && k === this.quality && this.autoLevel) return `${base} · ${this.autoLevel}`
+    if (k.toLowerCase() === 'auto' && k === this.quality && this.autoLevel) return `${base} (${this.autoLevel})`
     // Original au-dessus de 1080p (VOD reprise sur le CDN, worker.js
     // cdnOriginal) : sa hauteur, sinon rien ne le distingue d'une Source en 1080p.
+    const named = /^(.+) \(Source\)$/.exec(base)
+    if (named) return `Source (${named[1]})`
     const v = isSourceKey(k) && !/\d+p/i.test(k) ? this.variants?.[k] : null
-    return v?.h > 1080 ? `${v.h}p${v.fps >= 50 ? Math.round(v.fps) : ''} (${base})` : base
+    return v?.h ? `${base} (${v.h}p${v.fps >= 50 ? Math.round(v.fps) : ''})` : base
   }
 
   // ── Lecture ────────────────────────────────────────────────────────────
