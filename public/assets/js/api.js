@@ -655,11 +655,14 @@ function streamFromGQL(n) {
  *  [{ login, name, avatar, stream }] ; stream au format des cartes, ou null. */
 export async function getChannelsByLogins(logins) {
   const out = []
+  const asked = []
   for (let i = 0; i < logins.length; i += 100) {
-    const data = await gql(`query($l: [String!]) { users(logins: $l) { login displayName profileImageURL(width: 70)
+    asked.push(gql(`query($l: [String!]) { users(logins: $l) { login displayName profileImageURL(width: 70)
       lastBroadcast { startedAt }
       videos(first: 1, type: ARCHIVE, sort: TIME) { edges { node { publishedAt lengthSeconds } } }
-      stream { title viewersCount createdAt previewImageURL(width: 440, height: 248) game { id displayName } freeformTags { name } } } }`, { l: logins.slice(i, i + 100) })
+      stream { title viewersCount createdAt previewImageURL(width: 440, height: 248) game { id displayName } freeformTags { name } } } }`, { l: logins.slice(i, i + 100) }))
+  }
+  for (const data of await Promise.all(asked)) {
     for (const u of data?.users ?? []) {
       if (!u?.login) continue
       // Fin du dernier live : la dernière VOD (début + durée) ou, si plus
