@@ -8,6 +8,7 @@ import { getKickTop, getKickTopOf, kickLogin } from './kick'
 import { askOnce, keep, recall } from './lib/keep'
 import { moveItems } from './lib/moveItems'
 import { useAsync, type Async } from './lib/useAsync'
+import { whileSeen } from './lib/whileSeen'
 import { hasTag, useHiddenCategories, useHiddenChannels, useHiddenTags, useKickSaved } from './lists'
 import { useShownSites } from './site'
 
@@ -57,8 +58,8 @@ export function useRecs(followed: Async<Channel[]>, login: string | null, isShow
     read(false)
     const answered = () => moveItems(() => read(true))
     listeners.add(answered)
-    const timer = setInterval(() => { if (!document.hidden) read(false) }, CHECK_EVERY_MS)
-    return () => { listeners.delete(answered); clearInterval(timer) }
+    const stop = whileSeen(() => read(false), CHECK_EVERY_MS)
+    return () => { listeners.delete(answered); stop() }
   }, [isAsked, login])
 
   const channels = useHiddenChannels()
@@ -99,8 +100,8 @@ export function useKickForYou(isShown: boolean): Stream[] {
       moveItems(() => setTop(list))
     }, () => {})
     void read()
-    const timer = setInterval(() => { if (!document.hidden) void read() }, CHECK_EVERY_MS)
-    return () => { isCurrent = false; clearInterval(timer) }
+    const stop = whileSeen(() => void read(), CHECK_EVERY_MS)
+    return () => { isCurrent = false; stop() }
   }, [isAsked, key, language])
 
   const followed = useKickSaved()

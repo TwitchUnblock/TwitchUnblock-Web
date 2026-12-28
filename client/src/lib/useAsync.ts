@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ask, keep, recall } from './keep'
+import { whileSeen } from './whileSeen'
 
 export type Async<T> =
   | { status: 'loading' }
@@ -34,10 +35,8 @@ export function useAsync<T>(load: (() => Promise<T>) | null, { everyMs, key, isC
     const before = recall<T>(key)
     if (before !== undefined) ready(before)
     if (before === undefined || isChecked) get().then(ready, () => { if (isCurrent && before === undefined) setState({ status: 'error' }) })
-    const timer = everyMs && setInterval(() => {
-      if (!document.hidden) get().then(ready, () => {})
-    }, everyMs)
-    return () => { isCurrent = false; clearInterval(timer) }
+    const stop = everyMs ? whileSeen(() => { get().then(ready, () => {}) }, everyMs) : undefined
+    return () => { isCurrent = false; stop?.() }
   }, [load, everyMs, key, isChecked])
   return state
 }

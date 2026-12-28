@@ -39,7 +39,7 @@ import { useShownSites } from './site'
 import { cn } from './lib/cn'
 import { canShrink, useMini } from './mini'
 
-const CHANNELS_EVERY_MS = 60_000
+const CHANNELS_EVERY_MS = 30_000
 
 const SIDEBAR_KEY = 'unblock.sidebarCollapsed'
 
@@ -51,10 +51,14 @@ async function loadFollowed(userId: string | null, local: string[], hasAccount: 
     return askFollowed(withLocal(hasAccount ? knownFollows() : [], local), hasAccount)
   }
   const { token } = getSession()
+  const known = knownFollows()
+  // at the same time: the follows rarely change, and they take the longest
+  const soon = known.length ? askFollowed(withLocal(known, local), true).catch(() => null) : null
   const account = await getAccountFollows(userId).catch(() => null)
   followsRead(userId, account)
   if (account && getSession().token === token) rememberFollows(account)
-  return askFollowed(withLocal(account ?? knownFollows(), local), true)
+  const isSame = !account || String(account) === String(known)
+  return (isSame && await soon) || askFollowed(withLocal(account ?? known, local), true)
 }
 
 // reaches under the sidebar, so nothing is cut on its way
