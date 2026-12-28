@@ -1,6 +1,6 @@
 // going back further than a live keeps opens the video Twitch is recording
 import type { FrameControls, Hosts } from '../components/WatchFrame'
-import type { LiveInfo } from '../engine'
+import { getChannelInfo, type LiveInfo } from '../engine'
 import { playNext } from '../mini'
 import { PATHS } from '../router'
 import type { EnginePlayer } from './engine-player'
@@ -32,6 +32,13 @@ export function rewindTo(player: EnginePlayer, { login, stream }: LiveInfo, isCh
       return true
     },
   } : null)
+}
+
+/** after a reload or from a link, only Twitch knows the video is still being recorded */
+export async function findLive(id: string, login: string) {
+  if (left.id === id || !login) return
+  const info = await getChannelInfo(login).catch(() => null)
+  if (info?.stream?.recordingId === id) left = { id, login: info.login }
 }
 
 /** the live this recording was opened from, or '' */

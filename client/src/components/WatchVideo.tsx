@@ -10,7 +10,7 @@ import { logError, logPlaybackStop } from '../journal'
 import { dateLabel } from '../lib/format'
 import { useAsync, type Async } from '../lib/useAsync'
 import { mountPlayer, type EnginePlayer } from '../player/engine-player'
-import { leftLive, restoreView, wayBack } from '../player/rewind'
+import { findLive, leftLive, restoreView, wayBack } from '../player/rewind'
 import { flushOnPause, flushProgress, progressReady } from '../progress-sync'
 import { playNext, useMini } from '../mini'
 import { navigate, PATHS } from '../router'
@@ -196,13 +196,15 @@ async function startVideo({ id, login, at }: Source, { player, chat, current, cb
   if (info) player.setHeading({ name: info.channel.name, title: info.title, game: info.game, avatar: info.channel.avatar })
   current.seconds = startAt
   player.load({ links: links.links, variants: links.variants, kind: 'vod', startAt })
-  player.setBackToLive(wayBack(id, cb.isChatOpen))
+  const showWayBack = () => player.setBackToLive(wayBack(id, cb.isChatOpen))
+  showWayBack()
   cb.setStatus('playing')
   if (startAt && at === null) player.flash(t('resume_at', { t: formatClock(startAt) }))
   if (isUnlisted(id)) return
 
   chat.openVod({ videoId: id, channelId: info?.channel.id ?? '', channelLogin: info?.channel.login ?? '', startAt })
   if (info) rememberVideo(info)
+  void findLive(id, info?.channel.login ?? login).then(() => { if (isCurrent()) showWayBack() })
   const markers = getVideoMarkers(id)
   current.chapters = markers.then((m) => m.chapters, () => [])
   markers.then((m) => {
