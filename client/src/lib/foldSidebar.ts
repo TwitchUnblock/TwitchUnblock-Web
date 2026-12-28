@@ -25,10 +25,14 @@ export function foldSidebar(change: () => void) {
     if (y > view.top - 60) rows.push({ row: link.parentElement!, y })
   }
 
+  const mini = document.querySelector<HTMLElement>('[data-corner]')
+  const miniX = mini?.getBoundingClientRect().x ?? 0
+
   glide(change, () => {
     for (const move of running) move.cancel()
     const to = edge()
     const moved = rows.map(({ row, y }) => ({ row, dy: y - topOf(row) })).filter(({ dy }) => dy)
+    const miniBy = mini ? miniX - mini.getBoundingClientRect().x : 0
     const width = `${end.offsetWidth}px`
     const timing = { duration: cssMs('--resize-dur'), easing: cssEase('--resize-ease') }
     const slide = (el: Element, a: number, b: number, extra = {}) => el.animate([{ transform: `translateX(${a}px)`, ...extra }, { transform: `translateX(${b}px)`, ...extra }], timing)
@@ -37,6 +41,7 @@ export function foldSidebar(change: () => void) {
         slide(end, from, to),
         slide(aside, from, to, { width }),
         ...[...aside.querySelectorAll('[data-still]')].map((el) => slide(el, -from, -to)),
+        ...(mini && miniBy ? [slide(mini, miniBy, 0)] : []),
         ...moved.map(({ row, dy }) => row.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], timing)),
       ]
     }

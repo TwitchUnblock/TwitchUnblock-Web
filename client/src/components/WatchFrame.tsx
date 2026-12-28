@@ -6,7 +6,7 @@ import { t } from '../i18n'
 import { cn } from '../lib/cn'
 import { glide, WIDE } from '../lib/glide'
 import { useTheatre } from '../lib/useTheatre'
-import { useMini } from '../mini'
+import { miniCorner, useMini } from '../mini'
 import '../player/player-base.css'
 import '../player/player-skin.css'
 import { ChatPanel } from './ChatPanel'
@@ -84,10 +84,11 @@ export function WatchFrame({ mount, overlay, isLoading, header, about, mini = nu
         <div
           ref={frame}
           data-glide
+          data-corner={isMini ? miniCorner() : undefined}
           className={cn(
             'watch-frame aspect-video overflow-hidden bg-black',
             isMini
-              ? 'visible fixed bottom-4 end-4 w-80 rounded-2xl shadow-float max-md:bottom-[calc(4.25rem+env(safe-area-inset-bottom))] max-md:end-3 max-md:w-48 max-md:rounded-xl'
+              ? 'visible fixed w-80 rounded-2xl shadow-float max-md:w-48 max-md:rounded-xl'
               : 'relative mx-auto w-full lg:max-w-[calc((100dvh-200px)*16/9)] lg:rounded-2xl',
             isTheatre && 'lg:aspect-auto lg:h-full lg:max-w-none lg:rounded-none',
             isTheatre && hasSwitches && 'lg:h-[calc(100%-2.75rem)]',

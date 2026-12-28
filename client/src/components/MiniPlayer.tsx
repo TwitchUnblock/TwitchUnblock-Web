@@ -1,7 +1,8 @@
-import { Component, useSyncExternalStore, type RefObject } from 'react'
+import { Component, useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { cssEase, isStill } from '../chat/chat-motion'
 import { t, ui } from '../i18n'
 import { cn } from '../lib/cn'
+import { cornerDrag } from '../lib/cornerDrag'
 import { cssMs } from '../lib/cssMs'
 import { wayBack } from '../lib/glide'
 import { closeMini, miniHref } from '../mini'
@@ -28,8 +29,10 @@ function close(frame: HTMLElement | null) {
 export function MiniControls({ href, info, frame }: { href: string; info: MiniInfo | null; frame: RefObject<HTMLElement | null> }) {
   const isOn = useSyncExternalStore(subscribePlaying, isPlaying)
   const label = t(isOn ? 'pause' : 'play')
+  const controls = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => (frame.current && controls.current ? cornerDrag(frame.current, controls.current) : undefined), [frame])
   return (
-    <div className="mini-controls absolute inset-0 text-white">
+    <div ref={controls} className="mini-controls absolute inset-0 text-white">
       <a href={href} aria-label={info?.name ?? ui('miniPlayer')} className="mini-shade absolute inset-0 flex items-end gap-2.5 p-3 max-md:p-2">
         {info && (
           <>

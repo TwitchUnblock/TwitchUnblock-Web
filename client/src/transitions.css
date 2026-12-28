@@ -636,6 +636,21 @@ div.t-fold[data-open="false"] { grid-template-rows: 0fr; }
 [data-mini] .player > :not(video, .kick-frame, .p-spinner),
 [data-mini] .watch-message > div > :not(h2) { display: none; }
 [data-mini] .watch-message { padding: 0.75rem; font-size: 0.8125rem; }
+/* lib/cornerDrag.ts moves it: beside the sidebar and under the top bar */
+[data-corner] { --mini-gap: 1rem; --mini-start: 1rem; --mini-bottom: 1rem; }
+[data-corner^='top'] { top: calc(4rem + var(--mini-gap) / 2); }
+[data-corner^='bottom'] { bottom: var(--mini-bottom); }
+[data-corner$='start'] { inset-inline-start: var(--mini-start); }
+[data-corner$='end'] { inset-inline-end: var(--mini-gap); }
+@media (max-width: 47.99rem) {
+  [data-corner] { --mini-gap: 0.75rem; --mini-start: 0.75rem; --mini-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 48rem) {
+  body:has(.side-slot) [data-corner] { --mini-start: calc(276px + 1rem); }
+  body:has(.side-slot[data-collapsed='true']) [data-corner] { --mini-start: calc(84px + 1rem); }
+}
+.mini-controls { touch-action: none; -webkit-touch-callout: none; }
+[data-dragging] .mini-controls * { cursor: grabbing; }
 .mini-shade { background: linear-gradient(to top, rgb(0 0 0 / 0.75), transparent 60%); }
 .mini-controls > * { transition: opacity 150ms ease-out, transform 150ms ease-out, background-color 150ms ease-out; }
 @media (hover: hover) and (pointer: fine) {

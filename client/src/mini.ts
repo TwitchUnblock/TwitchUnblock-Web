@@ -1,6 +1,7 @@
 // the video goes on in a corner while you look around
 import { useSyncExternalStore } from 'react'
 import { playerPrefs, subscribePrefs } from './engine'
+import { read, write } from './lib/storage'
 import { isPlaying } from './player/engine-player'
 import { navigate, routeOf, subscribeRoute, WATCH_PAGES, type Route } from './router'
 import { isTv } from './tv/remote'
@@ -26,6 +27,19 @@ export const useMini = () => useSyncExternalStore((fn) => {
   listeners.add(fn)
   return () => { listeners.delete(fn) }
 }, miniHref)
+
+export const CORNERS = ['top-start', 'top-end', 'bottom-start', 'bottom-end'] as const
+export type Corner = (typeof CORNERS)[number]
+const CORNER_KEY = 'unblock.miniCorner'
+const saved = read<Corner>(CORNER_KEY, 'bottom-end')
+let corner: Corner = CORNERS.includes(saved) ? saved : 'bottom-end'
+
+/** where the small video was left */
+export const miniCorner = () => corner
+export function setMiniCorner(next: Corner) {
+  corner = next
+  write(CORNER_KEY, next)
+}
 
 export const closeMini = () => show(null)
 
