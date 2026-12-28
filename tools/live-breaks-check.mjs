@@ -258,3 +258,14 @@ test('fMP4, segment vide ou sans son : aucun format', () => {
   assert.equal(tsAudioFormatOf(null), null)
   assert.equal(tsAudioFormatOf(ts(48000, 2, { frames: 0 }).slice(0, 188 * 5)), null)
 })
+
+const { menuQualities, qualityText } = await import('../public/assets/js/player.js')
+test('the quality menu shows resolutions, Auto first and from high to low', () => {
+  const variants = { Source: { h: 1080, fps: 60 } }
+  const keys = ['audio_only', '480p30', 'Source', '160p30', '720p60', 'Auto', '1080p60']
+  const labels = menuQualities(keys, variants).map((k) => qualityText(k, variants))
+  assert.deepEqual(labels.slice(1, -1), ['1080p60', '720p60', '480p', '160p'])
+  assert.equal(menuQualities(keys, variants)[0], 'Auto')
+  assert.equal(qualityText('1440p60 (Source)', {}), '1440p60')
+  assert.equal(qualityText('Source'), 'Source')
+})

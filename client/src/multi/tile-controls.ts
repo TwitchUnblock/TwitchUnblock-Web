@@ -2,7 +2,7 @@
 import * as multi from '../../../public/assets/js/multi.js'
 import { qualityText } from '../../../public/assets/js/player.js'
 import { esc, icon } from '../../../public/assets/js/util.js'
-import { formatClock, playerPrefs } from '../engine'
+import { formatClock, playerPrefs, type LiveLinks } from '../engine'
 import { lang, subscribeLang, t } from '../i18n'
 import { iconSwap } from '../lib/iconSwap'
 import { rollWrites } from '../lib/roll-digits'
@@ -266,10 +266,10 @@ function gear({ key, video, isVod, $ }: Tile) {
   const speed = (rate: number) => `${rate.toLocaleString(lang())}×`
 
   const fill = () => {
-    const { keys, current } = multi.qualitiesOf(key) as { keys: string[]; current: string }
+    const { keys, variants, current } = multi.qualitiesOf(key) as { keys: string[]; variants?: LiveLinks['variants']; current: string }
     const option = (data: string, label: string, isOn: boolean) => `<button type="button" ${data} class="${isOn ? 'on' : ''}">${esc(label)}</button>`
     menu.innerHTML = `<div class="p-menu-title">${esc(t('quality'))}</div>`
-      + keys.map((k) => option(`data-q="${esc(k)}"`, qualityText(k), k === current)).join('')
+      + keys.map((k) => option(`data-q="${esc(k)}"`, qualityText(k, variants), k === current)).join('')
       + (isVod ? `<div class="p-menu-title">${esc(t('speed'))}</div>${SPEEDS.map((s) => option(`data-s="${s}"`, speed(s), s === video.playbackRate)).join('')}` : '')
   }
   button.addEventListener('click', (e) => {

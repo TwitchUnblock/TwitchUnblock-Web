@@ -18,7 +18,7 @@
 
 import { RELAY_BASE, fixProxiedUrl, tokenInit, vpsRelayOf, withProxyToken, withoutRelay, withoutSofia } from './api.js'
 import { lang, t } from './i18n.js'
-import { qualityLabel, sortQualities } from './player.js'
+import { menuQualities, qualityLabel } from './player.js'
 import { removeVodAds } from './vodads.js'
 import { formatClock, isMobile, toast } from './util.js'
 
@@ -363,7 +363,7 @@ export function control(what) {
 
 // ── Outils ───────────────────────────────────────────────────────────────
 /** Qualités téléchargeables : « Auto » est une playlist maître, pas une vidéo. */
-export const qualitiesOf = (links) => sortQualities(Object.keys(links)).filter((q) => q.toLowerCase() !== 'auto')
+export const qualitiesOf = (links, variants) => menuQualities(Object.keys(links), variants).filter((q) => q.toLowerCase() !== 'auto')
 
 async function fetchPlan(playlistUrl) {
   const link = withProxyToken(playlistUrl)

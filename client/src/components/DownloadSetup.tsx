@@ -14,7 +14,7 @@ const TEN_MIN = 600
 const pickQuality = (all: string[]) => all.find((q) => /^720p/i.test(q)) ?? all[0] ?? ''
 
 export function DownloadSetup({ source: s }: { source: DownloadSource }) {
-  const qualities = qualitiesOf(s.links)
+  const qualities = qualitiesOf(s.links, s.variants)
   const [quality, setQuality] = useState(() => pickQuality(qualities))
   const plan = usePlan(s.links, quality)
   const [chosen, setChosen] = useState<Range>({ start: s.position >= 10 ? Math.floor(s.position) : 0, end: Infinity })
@@ -42,7 +42,7 @@ export function DownloadSetup({ source: s }: { source: DownloadSource }) {
 
   return (
     <div className="mt-5 grid gap-5">
-      <RadioChips name="download-quality" label={t('quality')} options={qualities.map((q) => ({ id: q, label: qualityText(q) }))} value={quality} onChange={setQuality} />
+      <RadioChips name="download-quality" label={t('quality')} options={qualities.map((q) => ({ id: q, label: qualityText(q, s.variants) }))} value={quality} onChange={setQuality} />
 
       {duration > 0 && (
         <>

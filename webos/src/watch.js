@@ -19,7 +19,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import * as api from '../../public/assets/js/api.js'
-import { Player, qualityText, sortQualities } from '../../public/assets/js/player.js'
+import { Player, qualityText, menuQualities } from '../../public/assets/js/player.js'
 import { store } from '../../public/assets/js/store.js'
 import { lang, t } from '../../public/assets/js/i18n.js'
 import { esc, formatClock, formatViewers, icon, toast, uptimeSince } from '../../public/assets/js/util.js'
@@ -297,7 +297,7 @@ export function watchScreen(what) {
     ui.bar.innerHTML = [
       btn('play', paused ? 'play' : 'pause', t(paused ? 'play' : 'pause'), 'main'),
       live ? btn('golive', 'radio', t('live_now')) : '',
-      btn('quality', 'settings', p.quality ? `${t('quality')} (${qualityText(p.quality)})` : t('quality')),
+      btn('quality', 'settings', p.quality ? `${t('quality')} (${qualityText(p.quality, p.variants)})` : t('quality')),
       !live ? btn('speed', 'gauge', `${t('speed')} (${p.video.playbackRate.toLocaleString(lang())}×)`) : '',
       btn('chat', 'chat', tt(store.prefs.chatOpen !== false ? 'tv_hide_chat' : 'tv_show_chat')),
       live && canChat() ? btn('write', 'send', tt('tv_write')) : '',
@@ -472,10 +472,10 @@ export function watchScreen(what) {
       case 'play': togglePlay(); break
       case 'golive': p.goLive(); break
       case 'quality': {
-        const keys = sortQualities(Object.keys(p.links), p.variants)
+        const keys = menuQualities(Object.keys(p.links), p.variants)
         const delay = w?.kind === 'live' ? p.channelDelay() : 0
         const note = [delay ? t('channel_delay_note', { s: delay }) : '', w?.kind === 'live' && sourceOnly(p.links) ? t('q_source_only') : ''].filter(Boolean).join(' ')
-        openPanel(t('quality'), keys.map((k) => ({ value: k, label: qualityText(k), on: k === p.quality })), (k) => { p.setQuality(k); paint() }, note)
+        openPanel(t('quality'), keys.map((k) => ({ value: k, label: qualityText(k, p.variants), on: k === p.quality })), (k) => { p.setQuality(k); paint() }, note)
         return
       }
       case 'speed':

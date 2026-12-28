@@ -225,8 +225,8 @@ function Overlay({ status, id, login, onRetry }: { status: Status; id: string; l
   return <WatchMessage title={t(isUnlisted(id) ? 'recover_failed' : 'err_vod')} link={link} />
 }
 
-const downloadSource = (info: VideoInfo, { links, seconds, chapters }: Playback): DownloadSource =>
-  ({ title: info.title, streamer: info.channel.name, links, length: info.length, position: seconds, chapters })
+const downloadSource = (info: VideoInfo, { links, variants, seconds, chapters }: Playback): DownloadSource =>
+  ({ title: info.title, streamer: info.channel.name, links, variants, length: info.length, position: seconds, chapters })
 
 type HeaderProps = { info: VideoInfo; followed: Async<Channel[]>; playback: RefObject<Playback>; canDownload: boolean }
 

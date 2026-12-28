@@ -24,6 +24,7 @@ export type EnginePlayer = {
   video: HTMLVideoElement
   kind: 'live' | 'vod'
   links: Record<string, string>
+  variants: Record<string, unknown>
   load: (o: { links: Record<string, string>; variants?: Record<string, unknown>; kind: 'live' | 'vod'; startAt?: number; clip?: boolean }) => void
   swapLinks: (links: Record<string, string>, variants?: Record<string, unknown>, o?: { quality?: string | null }) => void
   setLiveSource: (id: string | null | undefined) => void

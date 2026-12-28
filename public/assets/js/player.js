@@ -1113,10 +1113,21 @@ export function qualityLabel(k) {
 }
 
 /** Libellé affiché (menu, bouton, feuilles) : « Audio seul » traduit. */
-export function qualityText(k) {
+export function qualityText(k, variants) {
   if (isAudioKey(k)) return t('q_audio')
   if (isAutoKey(k)) return t('auto')
-  return qualityLabel(k)
+  const { h, fps } = (isSourceKey(k) && variants?.[k]) || {}
+  if (h && !/\d+p/i.test(k)) return `${h}p${fps >= 50 ? Math.round(fps) : ''}`
+  return qualityLabel(k.replace(/ \(Source\)$/, ''))
+}
+
+// a channel can stream in the same quality Twitch converts to
+export function menuQualities(keys, variants) {
+  const labels = new Set()
+  return sortQualities(keys, variants).filter((k) => {
+    const label = qualityText(k, variants)
+    return !labels.has(label) && labels.add(label)
+  })
 }
 
 // ── Vitesse ──────────────────────────────────────────────────────────────
@@ -2255,7 +2266,7 @@ export class Player {
     this.quality = next
     this.health?.add('codec')
     this.updateQualityLabel()
-    this.o.onUnplayable?.(qualityText(bad), qualityText(next))
+    this.o.onUnplayable?.(qualityText(bad, this.variants), qualityText(next, this.variants))
     this.attach(keep[next], this.kind === 'vod' ? this.resumeAt() : 0, { keepPaused: this.pausedForReattach() })
     return true
   }
@@ -2616,14 +2627,8 @@ export class Player {
   /** Libellé dans le menu et sur le bouton : « Auto · 720p » une fois le
    *  débit connu. */
   menuLabel(k) {
-    const base = qualityText(k)
-    if (k.toLowerCase() === 'auto' && k === this.quality && this.autoLevel) return `${base} (${this.autoLevel})`
-    // Original au-dessus de 1080p (VOD reprise sur le CDN, worker.js
-    // cdnOriginal) : sa hauteur, sinon rien ne le distingue d'une Source en 1080p.
-    const named = /^(.+) \(Source\)$/.exec(base)
-    if (named) return `Source (${named[1]})`
-    const v = isSourceKey(k) && !/\d+p/i.test(k) ? this.variants?.[k] : null
-    return v?.h ? `${base} (${v.h}p${v.fps >= 50 ? Math.round(v.fps) : ''})` : base
+    const label = qualityText(k, this.variants)
+    return k.toLowerCase() === 'auto' && k === this.quality && this.autoLevel ? `${label} (${this.autoLevel})` : label
   }
 
   // ── Lecture ────────────────────────────────────────────────────────────
@@ -3578,7 +3583,7 @@ export class Player {
     // Déjà ouvert : fermé seulement si c'est lui. La liste des chapitres
     // ouverte, ⚙ la fermait au lieu d'ouvrir le menu.
     if (!this.el.menu.hidden && this.el.menu.dataset.kind !== 'chapters') return this.closeMenu()
-    const keys = sortQualities(Object.keys(this.links), this.variants)
+    const keys = menuQualities(Object.keys(this.links), this.variants)
     const rate = this.video.playbackRate
     let html = `<div class="p-menu-title">${esc(t('quality'))}</div>`
     // La chaîne diffuse plus haut que ce qui se lit ici (main.js,

@@ -16,8 +16,8 @@ export function noticeOnce(text: string, key: string) {
 }
 
 function qualityName(player: EnginePlayer, key: string) {
-  if (key !== 'Auto') return qualityText(key)
-  return qualityText(Object.keys(player.links).find((k) => k !== 'Auto' && k !== 'audio_only') ?? key)
+  if (key !== 'Auto') return qualityText(key, player.variants)
+  return qualityText(Object.keys(player.links).find((k) => k !== 'Auto' && k !== 'audio_only') ?? key, player.variants)
 }
 
 export function dodgeAds(player: EnginePlayer, login: string, current: LiveLinks, isOff: () => boolean) {

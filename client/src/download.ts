@@ -7,6 +7,7 @@ export type DownloadSource = {
   title: string
   streamer: string
   links: Record<string, string>
+  variants?: Record<string, unknown>
   /** seconds, 0 when unknown */
   length: number
   position: number
@@ -37,7 +38,7 @@ export type Download = {
 type StartOptions = { plan: Plan; quality: string; start: number; end: number; restore: boolean; title: string; streamer: string }
 
 /** best first */
-export const qualitiesOf = (links: Record<string, string>) => dl.qualitiesOf(links) as string[]
+export const qualitiesOf = (links: Record<string, string>, variants?: Record<string, unknown>) => dl.qualitiesOf(links, variants) as string[]
 export const loadPlan = (url: string) => dl.loadPlan(url) as Promise<Plan | null>
 /** asks where to save, so call it from a click */
 export const startDownload = (o: StartOptions) => dl.start(o as Parameters<typeof dl.start>[0])
