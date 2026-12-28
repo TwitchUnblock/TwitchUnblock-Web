@@ -555,7 +555,7 @@ export function watchScreen(what) {
     const token = session
     // Le compte de la session web d'abord (sans pub ici), puis les sources
     // habituelles (Worker) s'il n'y est pas ou ne répond pas.
-    const live = async () => (await accountFirst(login)) ?? (session === token ? api.getLive(login) : null)
+    const live = async () => (await accountFirst(login)) ?? (session === token ? api.openLive(login) : null)
     const [links, info] = await Promise.all([
       live().catch((e) => ({ error: e?.code === 'geo_blocked' ? 'geo'
         : e?.status === 404 || e?.status === 400 ? 'missing'

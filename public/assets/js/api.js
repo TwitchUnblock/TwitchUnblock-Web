@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { store } from './store.js'
+import { cleanStart, fetchPlaylist } from './adbackup.js'
 import { logError } from './errlog.js'
 import { browserCodecs, videoFamily } from './hq.js'
 import { setSourceNames } from './i18n.js'
@@ -1044,6 +1045,15 @@ export async function getLive(login, { avoid = null } = {}) {
     if (bgGeo && e?.status === 404 && !e.code) e.code = 'geo_blocked'
     throw e
   }
+}
+
+export async function openLive(login, options) {
+  const first = await getLive(login, options)
+  if (store.prefs.adBackup === false || !Object.keys(first?.links ?? {}).length) return first
+  return cleanStart(first, {
+    fetchAlternate: (tried) => alternateLive(login, first.source, tried),
+    playlist: (url, ms) => fetchPlaylist(withProxyToken(url), ms),
+  })
 }
 
 /** Direct réservé à certains pays ? Demandé d'ici, avec l'adresse de la

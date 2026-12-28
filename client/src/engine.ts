@@ -225,6 +225,7 @@ export const isGeoBlocked = async (login: string, error: unknown) => {
 }
 
 export const getLive = (login: string, avoid: string | null = null) => api.getLive(login, { avoid: avoid as null }) as Promise<LiveLinks>
+export const openLive = (login: string) => api.openLive(login) as Promise<LiveLinks>
 export const isCustomSource = (id: string) => api.isCustomSource(id) as boolean
 
 /** the box needs a <video>. only one preview plays at a time */

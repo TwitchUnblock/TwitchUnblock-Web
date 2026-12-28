@@ -2,7 +2,7 @@ import { useCallback, useState, useSyncExternalStore } from 'react'
 import { sourceName } from '../../../public/assets/js/i18n.js'
 import { followSession, mountChat } from '../chat/engine-chat'
 import { liveEvents, type RaidTarget } from '../chat/live-events'
-import { followMainRelay, getChannelInfo, getChannels, getLive, getSchedule, hasOtherWorker, isGeoBlocked, knownChannel, linksAvoiding, playerPrefs, subscribeKnown, toast, type Channel, type LiveInfo, type LiveLinks } from '../engine'
+import { followMainRelay, getChannelInfo, getChannels, getLive, openLive, getSchedule, hasOtherWorker, isGeoBlocked, knownChannel, linksAvoiding, playerPrefs, subscribeKnown, toast, type Channel, type LiveInfo, type LiveLinks } from '../engine'
 import { t, ui } from '../i18n'
 import { logError, logPlaybackStop } from '../journal'
 import { agoLabel } from '../lib/format'
@@ -283,7 +283,7 @@ async function startLive(login: string, player: EnginePlayer, current: LiveLinks
   let error: unknown = null
   const find = () => {
     account.ask()
-    return getLive(login).catch((e: unknown) => { error = e; return null })
+    return openLive(login).catch((e: unknown) => { error = e; return null })
   }
   // both at once, but nothing is looked up for a channel that may be offline
   const early = isLiveNow(login) ? find() : null
