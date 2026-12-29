@@ -27,7 +27,7 @@ function trackItems(root: ParentNode) {
       const from = before.get(el)
       if (!from) {
         // a skeleton has its own reveal
-        if (!isInView(to) || loading.has(el.closest('.t-skel')!)) continue
+        if (!isInView(to) || loading.has(el.closest('.t-skel')!) || el.closest('.t-skel:not(.is-revealed)')) continue
         el.animate([blurred(), {}], { ...enter, delay: Math.min(entered++, MAX_STEPS) * STAGGER_MS })
         continue
       }

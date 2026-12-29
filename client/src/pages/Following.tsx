@@ -11,7 +11,7 @@ import { SitePills } from '../components/SitePills'
 import { SmoothRows } from '../components/SmoothRows'
 import { SEARCH_FROM } from '../components/NotificationsDialog'
 import { SortButton, type SortOption } from '../components/SortButton'
-import { ON_TITLE, StreamGrid } from '../components/StreamGrid'
+import { GRID, ON_TITLE, StreamCard, StreamGrid } from '../components/StreamGrid'
 import type { Channel, Stream } from '../engine'
 import { t, ui } from '../i18n'
 import { isKick } from '../kick'
@@ -92,11 +92,11 @@ export function Following({ site: asked, channels, twitch, kick }: Props) {
         )}
       </section>
       {!q && <FollowedCategories site={shown === 'twitch' ? 'twitch' : site} />}
-      <AnimatePresence initial={false} mode="popLayout">
+      <AnimatePresence mode="popLayout">
         {!q && site !== 'kick' && forYou.length > 0 && (
-          <motion.section key="for-you" aria-labelledby="following-for-you" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+          <motion.section key="for-you" aria-labelledby="following-for-you" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}>
             <h2 id="following-for-you" className="mb-4 text-balance text-lg font-medium">{t('recs_for_you')}</h2>
-            <StreamGrid isLoading={false} streams={forYou} empty={null} />
+            <ul data-moves className={GRID}>{forYou.map((s) => <StreamCard key={s.login} stream={s} />)}</ul>
           </motion.section>
         )}
       </AnimatePresence>

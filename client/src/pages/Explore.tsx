@@ -10,7 +10,6 @@ import type { Channel, Stream, StreamSort } from '../engine'
 import { t, ui } from '../i18n'
 import type { Async } from '../lib/useAsync'
 import { LIVES, livesKey } from '../lib/lives'
-import { moveItems } from '../lib/moveItems'
 import { usePages } from '../lib/usePages'
 import { useTopCategories } from '../lib/useTopCategories'
 import { useHiddenCategories, useVisibleStreams } from '../lists'
@@ -35,7 +34,7 @@ export function Explore({ route, followed }: Props) {
   const pathOf = tab === 'live' ? PATHS.live : PATHS.categories
   const pickSite = (next: AnySite) => {
     rememberSite(next)
-    moveItems(() => replaceUrl(pathOf(sortsOf(tab, next).includes(sort) ? sort : undefined, next)))
+    replaceUrl(pathOf(sortsOf(tab, next).includes(sort) ? sort : undefined, next))
   }
   const tabs = [
     { href: PATHS.categories(undefined, site), label: t('nav_categories'), isCurrent: tab === 'categories' },
@@ -53,7 +52,7 @@ export function Explore({ route, followed }: Props) {
             <SitePills name="explore-site" ids={['all', 'twitch', 'kick']} value={site} onPick={pickSite} />
           </div>
         )}
-        <SortButton options={sorts.map(sortOption)} value={sort} onPick={(next) => moveItems(() => replaceUrl(pathOf(next, site)))} />
+        <SortButton options={sorts.map(sortOption)} value={sort} onPick={(next) => replaceUrl(pathOf(next, site))} />
       </div>
       {tab === 'live'
         ? <LiveChannels key={`${site}:${sort}`} site={site} sort={sort as StreamSort} followed={followed} />

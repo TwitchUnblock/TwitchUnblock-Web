@@ -615,6 +615,7 @@ div.t-fold[data-open="false"] { grid-template-rows: 0fr; }
 [data-channel-move='within'] main:not([data-mini]) .channel-photo { view-transition-name: channel-photo; }
 [data-channel-move='within'] main:not([data-mini]) .channel-name { view-transition-name: channel-name; }
 [data-channel-move='within'] .watch-frame { view-transition-name: watch-frame; }
+[data-channel-move] .t-skel.is-revealed > * { transition: none; }
 ::view-transition-group(watch-frame),
 ::view-transition-group(channel-photo),
 ::view-transition-group(channel-name) {
