@@ -51,7 +51,8 @@ export function startTooltips() {
   // without the title off, the browser shows its own
   const take = () => {
     label = trigger!.title
-    trigger!.removeAttribute('title')
+    // an empty one stays: it keeps the browser from showing the title around it
+    if (label) trigger!.removeAttribute('title')
     watcher.takeRecords()
     if (isMuted) return
     const isOff = trigger!.closest<HTMLElement>('[data-tip-side]')?.dataset.tipSide === 'none'
