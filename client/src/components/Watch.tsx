@@ -276,7 +276,7 @@ function waitForLive(login: string, onLive: () => void) {
 }
 
 const setHeading = (player: EnginePlayer, { name, avatar, stream }: LiveInfo) =>
-  player.setHeading({ name, title: stream?.title, game: stream?.game, avatar })
+  player.setHeading({ name, title: stream?.title, game: stream?.game, avatar, startedAt: stream?.startedAt })
 
 // fills `current` with the links. null if the page is gone
 async function startLive(login: string, player: EnginePlayer, current: LiveLinks, account: ReturnType<typeof accountStream>, isCurrent: () => boolean, openChat: (info: LiveInfo) => void): Promise<Phase | null> {

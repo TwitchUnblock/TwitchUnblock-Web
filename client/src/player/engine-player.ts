@@ -14,6 +14,7 @@ import { airedAt } from './aired-at'
 import { liveBadge } from './live-badge'
 import { liveBar } from './live-bar'
 import { liveDelay } from './live-delay'
+import { liveUptime } from './live-uptime'
 import { isPhone, playKick } from './kick-video'
 import { clearMedia, showMedia, type Heading } from './media-keys'
 import type { QualityNote } from './quality-note'
@@ -32,7 +33,7 @@ export type EnginePlayer = {
   setQualityNote: (note: QualityNote | null) => void
   /** call it before another source takes over */
   forgetAdBreaks: () => void
-  setHeading: (o: Heading & { game?: string }) => void
+  setHeading: (o: Heading & { game?: string; startedAt?: string | null }) => void
   setChapters: (list: unknown[]) => void
   setMuted: (list: unknown[]) => void
   /** onRewind: seconds behind, true when it takes over */
@@ -139,6 +140,7 @@ function createShared() {
   liveBadge(root, player)
   liveBar(root, player)
   liveDelay(root, player)
+  liveUptime(root, player)
   airedAt(root, player)
   mediaKeys(player)
   for (const el of root.querySelectorAll<HTMLElement>('.p-time, .p-live-text, .p-adbreak-sub')) rollWrites(el)

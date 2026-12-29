@@ -72,7 +72,7 @@ function mountKick(hosts: Hosts, slug: string, controls: FrameControls, setPhase
     isChatOpen = true
     const { name, avatar, stream } = channel
     if (stream) {
-      player.setHeading({ name, title: stream.title, game: stream.game, avatar })
+      player.setHeading({ name, title: stream.title, game: stream.game, avatar, startedAt: stream.startedAt })
       endLive ??= playKickLive(player, { slug: channel.slug, thumb: stream.thumb, startedAt: stream.startedAt })
     } else {
       endLive?.()
