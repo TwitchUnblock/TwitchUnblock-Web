@@ -5,6 +5,7 @@ import { t, ui } from '../i18n'
 import { getKickChannel, isKick, kickLogin } from '../kick'
 import { agoLabel } from '../lib/format'
 import { askOnce } from '../lib/keep'
+import { cssMs } from '../lib/cssMs'
 import { popoverDropdown } from '../lib/surface'
 import { PATHS } from '../router'
 import { Avatar } from './Avatar'
@@ -21,11 +22,15 @@ const find = (login: string) => askOnce<Channel | null>(`card:${login}`, async (
 })
 
 function place(card: HTMLElement, link: HTMLElement) {
-  const r = link.getClientRects()[0]
+  // the name can take two lines
+  const r = link.getBoundingClientRect()
+  const line = link.getClientRects()[0]
+  const isRtl = getComputedStyle(link).direction === 'rtl'
+  const x = isRtl ? line.right - card.offsetWidth : line.left
   const isBelow = r.bottom + GAP * 2 + card.offsetHeight < innerHeight
-  card.dataset.origin = isBelow ? 'top-left' : 'bottom-left'
+  card.dataset.origin = `${isBelow ? 'top' : 'bottom'}-${isRtl ? 'right' : 'left'}`
   card.style.top = `${isBelow ? r.bottom + GAP : Math.max(GAP, r.top - GAP - card.offsetHeight)}px`
-  card.style.left = `${Math.max(GAP, Math.min(r.left, innerWidth - card.offsetWidth - GAP))}px`
+  card.style.left = `${Math.max(GAP, Math.min(x, innerWidth - card.offsetWidth - GAP))}px`
 }
 
 /** a link to a channel, with its card on hover */
@@ -57,8 +62,15 @@ export function Mention({ login, name }: { login: string; name: string }) {
     const stop = popoverDropdown(el)
     el.showPopover()
     place(el, link.current!)
-    return () => { el.hidePopover(); stop?.() }
+    return () => { if (el.isConnected) el.hidePopover(); stop?.() }
   }, [isOpen])
+
+  const isLeaving = !isOver && shown !== undefined
+  useEffect(() => {
+    if (!isLeaving) return
+    const timer = setTimeout(() => setShown(undefined), cssMs('--dropdown-close-dur') + 50)
+    return () => clearTimeout(timer)
+  }, [isLeaving])
 
   return (
     <>

@@ -134,7 +134,7 @@ function line(className: string, content: string) {
 
 // the label is already on screen, uncut
 function isReadable(trigger: HTMLElement, label: string) {
-  const own = [trigger, ...trigger.querySelectorAll<HTMLElement>('*')].find((el) => !el.childElementCount && el.textContent === label)
+  const own = [trigger, ...trigger.querySelectorAll<HTMLElement>('*')].find((el) => [...el.children].every((child) => child.matches('a')) && el.textContent === label)
   if (!own) return false
   const isCut = own.scrollWidth > own.clientWidth + 1 || own.scrollHeight > own.clientHeight + 1
   return !isCut && own.getBoundingClientRect().right <= trigger.getBoundingClientRect().right + 1
