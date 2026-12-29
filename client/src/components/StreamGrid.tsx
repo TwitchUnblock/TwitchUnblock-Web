@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import type { Stream } from '../engine'
 import { ui } from '../i18n'
 import { isKick } from '../kick'
-import { cardEntrance } from '../lib/cardEntrance'
 import { cn } from '../lib/cn'
 import { viewersLabel } from '../lib/format'
 import { useViewers } from '../lib/viewers'
@@ -27,7 +26,7 @@ export function StreamGrid({ isLoading, streams, empty, footer, button }: Props)
     <SkeletonReveal isLoading={isLoading} skeleton={<StreamSkeleton />}>
       {streams.length ? (
         <>
-          <ul ref={cardEntrance} data-moves className={GRID}>
+          <ul data-moves className={GRID}>
             {streams.map((s) => <StreamCard key={s.login} stream={s} button={button?.(s)} />)}
           </ul>
           {footer}

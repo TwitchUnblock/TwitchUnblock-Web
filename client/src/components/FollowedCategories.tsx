@@ -53,7 +53,7 @@ export function FollowedCategories({ site }: { site: AnySite }) {
   const categories = [...onTwitch, ...onKick]
   if (!categories.length) return null
   return (
-    <section aria-labelledby="following-categories" className="-mx-4 transition-opacity duration-300 starting:opacity-0 md:-mx-14">
+    <section aria-labelledby="following-categories" className="-mx-4 transition-opacity duration-(--reveal-dur) ease-(--reveal-ease) starting:opacity-0 md:-mx-14">
       <Rail id="following-categories" title={ui('followedCategories')} isMoving>
         {categories.map((c) => <CategoryCard key={c.id} category={c} className={CARD} />)}
       </Rail>

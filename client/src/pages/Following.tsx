@@ -107,8 +107,8 @@ export function Following({ site: asked, channels, twitch, kick }: Props) {
 
 function OfflineList({ channels }: { channels: Channel[] }) {
   return (
-    <section aria-labelledby="following-offline">
-      <h2 id="following-offline" className="transition-opacity duration-300 starting:opacity-0 mb-4 text-balance text-lg font-medium">{t('offline_channels')}</h2>
+    <section aria-labelledby="following-offline" className="transition-opacity duration-(--reveal-dur) ease-(--reveal-ease) starting:opacity-0">
+      <h2 id="following-offline" className="mb-4 text-balance text-lg font-medium">{t('offline_channels')}</h2>
       <ul data-moves className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
         {channels.map((c) => (
           <li key={c.login} className="group/item relative">

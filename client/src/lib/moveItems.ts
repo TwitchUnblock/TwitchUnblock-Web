@@ -26,8 +26,8 @@ function trackItems(root: ParentNode) {
     for (const [el, to] of after) {
       const from = before.get(el)
       if (!from) {
-        // cards have their own entrance, and a skeleton its reveal
-        if (!isInView(to) || el.closest('.card-grid') || loading.has(el.closest('.t-skel')!)) continue
+        // a skeleton has its own reveal
+        if (!isInView(to) || loading.has(el.closest('.t-skel')!)) continue
         el.animate([blurred(), {}], { ...enter, delay: Math.min(entered++, MAX_STEPS) * STAGGER_MS })
         continue
       }

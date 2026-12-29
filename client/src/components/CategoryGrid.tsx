@@ -2,7 +2,6 @@ import { useState } from 'react'
 import type { Category } from '../engine'
 import { t, ui } from '../i18n'
 import { isKick } from '../kick'
-import { cardEntrance } from '../lib/cardEntrance'
 import { viewersLabel, viewersShort } from '../lib/format'
 import type { Pages } from '../lib/usePages'
 import { useVisibleCategories } from '../lists'
@@ -57,7 +56,7 @@ function CategoryContent({ categories, site }: Props) {
   }
   return (
     <>
-      <ul ref={cardEntrance} data-moves className={GRID}>
+      <ul data-moves className={GRID}>
         {visible.map((c) => <CategoryCard key={c.id} category={c} />)}
       </ul>
       <LoadMore pages={categories} />
