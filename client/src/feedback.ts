@@ -167,6 +167,7 @@ type Sent = { id?: string; token?: string; item?: Remote; photosDropped?: number
 type Outgoing = { at: number; user?: string; to?: Pick<Report, 'id' | 'token'>; body: { message: string; kind?: Kind } & Record<string, unknown> }
 
 const waiting = () => read<Outgoing[]>(WAITING_KEY, [])
+const isOurs = ({ user }: { user?: string }) => !user || (getSession().status === 'in' && getSession().userId === user)
 
 async function deliver({ to, user, body }: Outgoing) {
   if (to) {
@@ -184,14 +185,14 @@ async function deliver({ to, user, body }: Outgoing) {
 }
 
 function keepForLater(out: Outgoing, error: SendError) {
-  if (!error.isDown || !write(WAITING_KEY, [...waiting(), out])) return false
+  if (!error.isDown || !isOurs(out) || !write(WAITING_KEY, [...waiting(), out])) return false
   toast(ui('messageWaiting'))
   return true
 }
 
 async function sendWaiting() {
   for (const out of waiting()) {
-    if (out.user && getSession().userId !== out.user) continue
+    if (!isOurs(out)) continue
     try {
       const sent = await deliver(out)
       toast(t(sent.token ? 'fb_thanks_follow' : 'fb_thanks'), 'success')
@@ -327,9 +328,10 @@ async function recover() {
 
 // on a shared computer signed reports leave with their account, recover() brings them back
 function dropOtherAccounts() {
-  const { status, userId } = getSession()
+  const { status } = getSession()
   if (status !== 'in' && status !== 'out') return
-  const mine = savedReports().filter((r) => !r.user || (status === 'in' && r.user === userId))
+  if (!waiting().every(isOurs)) write(WAITING_KEY, waiting().filter(isOurs))
+  const mine = savedReports().filter(isOurs)
   if (mine.length === savedReports().length) return
   forget(RECOVERED_KEY)
   saveReports(mine)
