@@ -6,7 +6,6 @@ import { viewersLabel, viewersShort } from '../lib/format'
 import type { Pages } from '../lib/usePages'
 import { useVisibleCategories } from '../lists'
 import { PATHS } from '../router'
-import type { AnySite } from '../site'
 import { LoadMore } from './LoadMore'
 import { Picture } from './Picture'
 import { SiteBadge } from './SiteMark'
@@ -14,12 +13,12 @@ import { SkeletonReveal } from './SkeletonReveal'
 
 const GRID = 'card-grid grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 md:gap-4'
 
-type Props = { categories: Pages<Category>; site: AnySite }
+type Props = { categories: Pages<Category> }
 
-export function CategoryGrid({ categories, site }: Props) {
+export function CategoryGrid({ categories }: Props) {
   return (
     <SkeletonReveal isLoading={categories.first.status === 'loading'} skeleton={<CategorySkeleton />}>
-      <CategoryContent categories={categories} site={site} />
+      <CategoryContent categories={categories} />
     </SkeletonReveal>
   )
 }
@@ -41,7 +40,7 @@ function CategorySkeleton() {
   )
 }
 
-function CategoryContent({ categories, site }: Props) {
+function CategoryContent({ categories }: Props) {
   const visible = useVisibleCategories(categories.items)
   if (categories.first.status === 'error') {
     return <p className="text-pretty text-sm text-muted">{ui('loadFailed')}</p>
@@ -50,7 +49,7 @@ function CategoryContent({ categories, site }: Props) {
     return (
       <div className="rounded-2xl bg-panel px-6 py-10 text-center">
         <p className="text-pretty text-sm text-muted">{t('no_result')}</p>
-        <a href={PATHS.categories(undefined, site)} className="press mt-4 inline-flex rounded-full bg-surface px-4 py-1.5 text-sm font-medium shadow-field hover:bg-raised">{ui('exploreCategories')}</a>
+        <a href={PATHS.explore} className="press mt-4 inline-flex rounded-full bg-surface px-4 py-1.5 text-sm font-medium shadow-field hover:bg-raised">{ui('exploreCategories')}</a>
       </div>
     )
   }

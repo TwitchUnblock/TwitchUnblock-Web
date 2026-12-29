@@ -128,7 +128,7 @@ export default function App() {
         {!isWatching && (
           <main key={isFollowing ? PATHS.following : pageKey(route, href)} className={PAGE}>
             {isFollowing
-              ? <Following site={route.page === 'following' ? route.site : 'all'} channels={everywhere} twitch={channels} kick={kick} />
+              ? <Following channels={everywhere} twitch={channels} kick={kick} />
               : <Page route={route} channels={channels} everywhere={everywhere} />}
             {/* so the small video never covers the last cards */}
             {mini && <div className="h-52 max-md:h-32" />}

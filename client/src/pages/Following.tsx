@@ -23,8 +23,8 @@ import { setFollowSort, useFollowSort, type FollowSort } from '../lib/sortFollow
 import type { Async } from '../lib/useAsync'
 import { useKickSaved } from '../lists'
 import { useForYou, useKickForYou } from '../recs'
-import { PATHS, replaceUrl } from '../router'
-import { useShownSites, type AnySite } from '../site'
+import { PATHS } from '../router'
+import { pickSiteOn, useShownSites, useSiteOn, type AnySite } from '../site'
 
 const sorts = (): SortOption<FollowSort>[] => [
   { id: 'viewers', icon: 'users', label: ui('sortMost') },
@@ -39,15 +39,15 @@ const MAX_FOR_YOU = 12
 const isFrom = (site: AnySite, login: string) => site === 'all' || isKick(login) === (site === 'kick')
 
 type Props = {
-  site: AnySite
   /** both sites, in order */
   channels: Async<Channel[]>
   twitch: Async<Channel[]>
   kick: { isLoading: boolean; hasFailed: boolean }
 }
 
-export function Following({ site: asked, channels, twitch, kick }: Props) {
+export function Following({ channels, twitch, kick }: Props) {
   const shown = useShownSites()
+  const asked = useSiteOn('following')
   const site = shown === 'all' ? asked : shown === 'kick' ? 'kick' : 'all'
   const hasKick = useKickSaved().length > 0
   const hasFilter = shown === 'all' && (hasKick || site !== 'all')
@@ -73,7 +73,7 @@ export function Following({ site: asked, channels, twitch, kick }: Props) {
           <h1 id="following-live" className={cn('flex-1 text-balance text-2xl font-medium', hasFilter && '@max-4xl:basis-3/5')}>{t('home_followed')}</h1>
           {hasFilter && (
             <div className="w-80 shrink-0 @max-4xl:order-1 @max-md:w-full">
-              <SitePills name="following-site" ids={['all', 'twitch', 'kick']} value={site} count={count} onPick={(id) => moveItems(() => replaceUrl(PATHS.followingOn(id)))} />
+              <SitePills name="following-site" ids={['all', 'twitch', 'kick']} value={site} count={count} onPick={(id) => moveItems(() => pickSiteOn('following', id))} />
             </div>
           )}
           {hasSearch && <FilterField value={search} onChange={(value) => moveItems(() => setSearch(value))} className={cn('w-64 min-w-0 @max-md:order-1 @max-md:w-full', hasFilter && '@max-4xl:order-1')} />}
@@ -87,7 +87,7 @@ export function Following({ site: asked, channels, twitch, kick }: Props) {
             button={(s) => <PinButton login={s.login} name={s.name} className={ON_TITLE} />}
             empty={q
               ? !list.length && <p role="status" className="text-sm text-muted">{t('no_result')}</p>
-              : !hasFailed && <EmptyState art={<ChannelsArt mark={all.length ? 'moon' : 'heart'} className="w-60 max-w-full" />} title={all.length ? t(site === 'all' ? 'no_live_followed' : 'no_live') : ui('noFollowed')} link={{ href: PATHS.categories(undefined, site === 'all' ? undefined : site), label: ui('exploreCategories') }} />}
+              : !hasFailed && <EmptyState art={<ChannelsArt mark={all.length ? 'moon' : 'heart'} className="w-60 max-w-full" />} title={all.length ? t(site === 'all' ? 'no_live_followed' : 'no_live') : ui('noFollowed')} link={{ href: PATHS.explore, label: ui('exploreCategories') }} />}
           />
         )}
       </section>

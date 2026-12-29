@@ -2,13 +2,12 @@ import { t, ui } from '../i18n'
 import type { IconName } from '../icons'
 import { useMulti } from '../multi/engine-multi'
 import { PATHS } from '../router'
-import { lastSite } from '../site'
 import { Icon } from './Icon'
 
 const tabs = (multi: string): { page?: string; href: string; label: string; icon: IconName }[] => [
   { href: PATHS.home, label: t('nav_discover'), icon: 'radio' },
   { href: PATHS.following, label: t('home_followed'), icon: 'users' },
-  { page: PATHS.explore, href: PATHS.categories(undefined, lastSite()), label: ui('explore'), icon: 'grid-2x2' },
+  { page: PATHS.explore, href: PATHS.explore, label: ui('explore'), icon: 'grid-2x2' },
   { href: multi, label: t('multi_title'), icon: 'layout-dashboard' },
 ]
 

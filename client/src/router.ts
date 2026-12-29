@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { CLIP_RANGES, isUnlisted, twitchTime, type ClipRange, type StreamSort } from './engine'
-import type { AnySite, Site } from './site'
+import { siteOn, type AnySite, type Site } from './site'
 
 export type Sort = StreamSort | 'NAME'
 /** the first one is the default. Twitch only orders categories by viewers */
@@ -11,13 +11,13 @@ export const EXPLORE_SORTS = {
   live: ['VIEWER_COUNT', 'RECENT', 'VIEWER_COUNT_ASC'],
 } as const satisfies Record<string, readonly Sort[]>
 type ExploreTab = keyof typeof EXPLORE_SORTS
-export type ExploreRoute = { page: 'explore'; tab: ExploreTab; sort: Sort; site: AnySite }
+export type ExploreRoute = { page: 'explore'; tab: ExploreTab; sort: Sort }
 /** Kick has no order by start */
 export const sortsOf = (tab: ExploreTab, site: AnySite): Sort[] => EXPLORE_SORTS[tab].filter((s) => site === 'twitch' || s !== 'RECENT')
 
 export type Route =
   | { page: 'home' }
-  | { page: 'following'; site: AnySite }
+  | { page: 'following' }
   | ExploreRoute
   /** logins and v:<video>~<seconds>. none: the ones saved on this device */
   | { page: 'multi'; videos: string[] }
@@ -37,20 +37,14 @@ export const WATCH_PAGES: Route['page'][] = ['channel', 'kick', 'video', 'clip',
 const VIDEO_FILTERS = ['archives', 'highlights', 'collections'] as const
 export type VideoFilter = (typeof VIDEO_FILTERS)[number]
 
-function exploreQuery(sort: Sort = 'VIEWER_COUNT', site: AnySite = 'all') {
-  const query = new URLSearchParams()
-  if (sort !== 'VIEWER_COUNT') query.set('sort', sort)
-  if (site !== 'all') query.set('site', site)
-  return query.size ? `?${query}` : ''
-}
+const sortQuery = (sort: Sort = 'VIEWER_COUNT') => (sort === 'VIEWER_COUNT' ? '' : `?sort=${sort}`)
 
 export const PATHS = {
   home: '/',
   following: '/directory/following',
-  followingOn: (site: AnySite) => `/directory/following${site === 'all' ? '' : `?site=${site}`}`,
   explore: '/directory',
-  categories: (sort?: Sort, site?: AnySite) => `/directory${exploreQuery(sort, site)}`,
-  live: (sort?: Sort, site?: AnySite) => `/directory/all${exploreQuery(sort, site)}`,
+  categories: (sort?: Sort) => `/directory${sortQuery(sort)}`,
+  live: (sort?: Sort) => `/directory/all${sortQuery(sort)}`,
   multi: (videos: string[] = []) => `/?multi=${videos.join(',')}`,
   category: (slug: string, site: Site = 'twitch') => `/directory/category/${encodeURIComponent(slug)}${site === 'kick' ? '?site=kick' : ''}`,
   channel: (login: string) => `/${login}`,
@@ -99,14 +93,13 @@ export function routeOf(url: URL): Route | null {
   if (first === 'videos') return VIDEO_ID.test(b) ? { page: 'video', id: b, login: '', at, collection } : null
   if (first === 'clip') return clipRoute(b)
   if (!first || first === 'discover' || first === 'discovery') return { page: 'home' }
-  if (first === 'following') return { page: 'following', site: askedSite ?? 'all' }
+  if (first === 'following') return { page: 'following' }
   if (first === 'directory') {
     if ((b === 'category' || b === 'game') && c) return { page: 'category', slug: decoded(c).toLowerCase(), site: askedSite ?? 'twitch' }
-    if (b === 'following') return { page: 'following', site: askedSite ?? 'all' }
+    if (b === 'following') return { page: 'following' }
     const tab = b === 'all' ? 'live' : 'categories'
-    const site = askedSite ?? 'all'
     const asked = url.searchParams.get('sort')
-    return { page: 'explore', tab, site, sort: sortsOf(tab, site).find((s) => s === asked) ?? 'VIEWER_COUNT' }
+    return { page: 'explore', tab, sort: EXPLORE_SORTS[tab].find((s) => s === asked) ?? 'VIEWER_COUNT' }
   }
   if (OTHER_PAGES.includes(first) || !/^[a-z0-9_]{1,25}$/.test(first)) return null
   if (first === 'kick' && KICK_SLUG.test(b) && !CHANNEL_TABS.includes(b.toLowerCase())) return { page: 'kick', slug: b.toLowerCase() }
@@ -127,7 +120,8 @@ export function routeOf(url: URL): Route | null {
 /** whose colors the page wears */
 export function siteOf(route: Route | null): Site {
   if (route?.page === 'kick') return 'kick'
-  return route && 'site' in route && route.site === 'kick' ? 'kick' : 'twitch'
+  const site = route?.page === 'explore' || route?.page === 'following' ? siteOn(route.page) : route && 'site' in route && route.site
+  return site === 'kick' ? 'kick' : 'twitch'
 }
 
 const listeners = new Set<() => void>()
@@ -173,7 +167,17 @@ export function replaceUrl(href: string) {
   notify()
 }
 
+/** older links carried the site, now only categories do */
+function dropSite() {
+  const url = new URL(location.href)
+  const page = routeOf(url)?.page
+  if ((page !== 'explore' && page !== 'following') || !url.searchParams.has('site')) return
+  url.searchParams.delete('site')
+  history.replaceState(history.state, '', url.pathname + url.search)
+}
+
 export function startRouter() {
+  dropSite()
   window.addEventListener('popstate', notify)
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return

@@ -26,7 +26,7 @@ export function CategoryPage({ slug, site, followed }: { slug: string; site: Sit
   const streams = usePages(cat ? load : null, streamId, `lives:${name}`)
   const visible = useVisibleStreams(streams.items, followed)
 
-  if (category.status === 'ready' && !cat) return <Missing site={site} />
+  if (category.status === 'ready' && !cat) return <Missing />
   const hasFailed = category.status === 'error' || streams.first.status === 'error'
   const isLoading = !hasFailed && (category.status === 'loading' || streams.first.status === 'loading')
   return (
@@ -35,7 +35,7 @@ export function CategoryPage({ slug, site, followed }: { slug: string; site: Sit
       <StreamGrid
         isLoading={isLoading}
         streams={visible}
-        empty={hasFailed ? <p className="text-pretty text-sm text-muted">{ui('loadFailed')}</p> : streams.hasMore ? <LoadMore pages={streams} /> : <EmptyState icon="radio" title={streams.items.length ? ui('allHidden') : t('no_live')} link={{ href: PATHS.categories(undefined, site), label: ui('exploreCategories') }} />}
+        empty={hasFailed ? <p className="text-pretty text-sm text-muted">{ui('loadFailed')}</p> : streams.hasMore ? <LoadMore pages={streams} /> : <EmptyState icon="radio" title={streams.items.length ? ui('allHidden') : t('no_live')} link={{ href: PATHS.explore, label: ui('exploreCategories') }} />}
         footer={<LoadMore pages={streams} />}
       />
     </div>
@@ -59,11 +59,11 @@ function CategoryHeader({ category: c }: { category: Category | null }) {
   )
 }
 
-function Missing({ site }: { site: Site }) {
+function Missing() {
   return (
     <div className="mx-4 mt-10 rounded-2xl bg-panel px-6 py-12 text-center md:mx-14">
       <h1 className="text-balance font-medium">{t('cat_not_found')}</h1>
-      <a href={PATHS.categories(undefined, site)} className="press mt-5 inline-flex rounded-full bg-surface px-4 py-1.5 text-sm font-medium shadow-field hover:bg-raised">{ui('exploreCategories')}</a>
+      <a href={PATHS.explore} className="press mt-5 inline-flex rounded-full bg-surface px-4 py-1.5 text-sm font-medium shadow-field hover:bg-raised">{ui('exploreCategories')}</a>
     </div>
   )
 }

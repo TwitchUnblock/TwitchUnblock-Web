@@ -10,7 +10,7 @@ import { askOnce as get } from './lib/keep'
 import { LIVES, livesKey } from './lib/lives'
 import { LISTS } from './lib/useTopCategories'
 import { routeOf, siteOf, type Route } from './router'
-import { shownSites } from './site'
+import { shownSites, siteOn } from './site'
 
 const STAY_MS = 70
 
@@ -23,7 +23,7 @@ async function askFor(route: Route): Promise<unknown> {
       return get(`info:${route.login}`, () => getChannelInfo(route.login))
     case 'explore': {
       const shown = shownSites()
-      const site = shown === 'all' ? route.site : shown
+      const site = shown === 'all' ? siteOn('explore') : shown
       if (site === 'kick') return
       if (route.tab === 'live') {
         const sort = route.sort as StreamSort

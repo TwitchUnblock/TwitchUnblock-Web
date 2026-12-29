@@ -2,13 +2,9 @@ import { useSyncExternalStore } from 'react'
 import { playerPrefs, subscribePrefs } from './engine'
 import { cssMs } from './lib/cssMs'
 import { moveItems } from './lib/moveItems'
-import { read, write } from './lib/storage'
 
 export type Site = 'twitch' | 'kick'
 export type AnySite = Site | 'all'
-
-const KEY = 'unblock.site'
-let last: AnySite = (['twitch', 'kick'] as const).find((s) => s === read<string>(KEY, '')) ?? 'all'
 
 /** never none: an old backup can bring both off */
 function pickedSites(): AnySite {
@@ -45,13 +41,13 @@ export function pickSites(change: () => void) {
   }), cssMs('--toggle-dur'))
 }
 
-/** the last one picked in Browse, where it opens again */
-export function lastSite(): AnySite {
-  const shown = shownSites()
-  return shown === 'all' ? last : shown
-}
+// not in the address: each visit starts with both
+const picked: Record<'explore' | 'following', AnySite> = { explore: 'all', following: 'all' }
 
-export function rememberSite(site: AnySite) {
-  last = site
-  write(KEY, site)
+/** what a page's switch says */
+export const siteOn = (page: keyof typeof picked) => picked[page]
+export const useSiteOn = (page: keyof typeof picked) => useSyncExternalStore(subscribeShown, () => picked[page])
+export function pickSiteOn(page: keyof typeof picked, site: AnySite) {
+  picked[page] = site
+  for (const fn of listeners) fn()
 }

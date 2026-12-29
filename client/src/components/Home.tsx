@@ -68,7 +68,7 @@ function Layout({ site, hero, below, children }: { site: AnySite; hero: HeroStat
 
         <section aria-labelledby="trending-title" className="px-4 md:px-14">
           <h2 id="trending-title" className="mb-4 text-balance text-lg font-medium">{ui('trending')}</h2>
-          <CategoryGrid site={site} categories={categories} />
+          <CategoryGrid categories={categories} />
         </section>
       </div>
     </ScrollMask>
