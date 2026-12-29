@@ -9,6 +9,7 @@ import { Icon } from '../components/Icon'
 import { LoadMore } from '../components/LoadMore'
 import { ScheduleList } from '../components/ScheduleList'
 import { Tabs } from '../components/Tabs'
+import { TitleText } from '../components/TitleText'
 import { VideoGrid } from '../components/VideoGrid'
 import { FollowButton } from '../components/FollowButton'
 import { ACTION } from '../components/WatchParts'
@@ -84,7 +85,7 @@ function Header({ login, info, followed, next }: HeaderProps) {
         <h1 title={info?.name} className="flex text-2xl font-medium"><span className="channel-name truncate">{info?.name ?? login}</span></h1>
         {live && (
           <p className="mt-1 flex min-w-0 items-center gap-x-3 text-sm">
-            <span title={live.title} className="truncate text-muted">{live.title}</span>
+            <span title={live.title} className="truncate text-muted"><TitleText text={live.title} /></span>
             <Viewers value={viewers} className="shrink-0 text-muted" />
           </p>
         )}

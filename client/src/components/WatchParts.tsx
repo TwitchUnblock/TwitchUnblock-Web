@@ -5,6 +5,7 @@ import { PATHS } from '../router'
 import { Avatar } from './Avatar'
 import { LiveBadge } from './Badge'
 import { Spinner } from './Spinner'
+import { TitleText } from './TitleText'
 
 export const ACTION = 'press inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-surface px-4 text-sm font-medium shadow-field hover:bg-raised'
 
@@ -74,7 +75,7 @@ export function WatchHeader({ channel: c, href: site, isLive, title, meta, actio
           <h1 title={c.name} className="flex font-medium">
             <a {...link} className="channel-name truncate transition-colors duration-150 hover:text-accent-hi">{c.name}</a>
           </h1>
-          {title && <p title={title} className="line-clamp-2 text-pretty text-sm [overflow-wrap:anywhere]">{title}</p>}
+          {title && <p title={title} className="line-clamp-2 text-pretty text-sm [overflow-wrap:anywhere]"><TitleText text={title} isKick={Boolean(site)} /></p>}
           {meta && <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm max-sm:has-[ul]:flex-nowrap">{meta}</div>}
         </div>
         <div data-glide className="flex shrink-0 flex-col items-end gap-2 max-sm:w-full max-sm:flex-col-reverse max-sm:items-start">
