@@ -1490,6 +1490,8 @@ async function feedbackPost(path, body, headers = {}) {
     // Réponse faite seulement de captures, refusées (limite du jour) : le
     // Worker le précise, le message affiché n'est pas « trop de messages ».
     const data = await res.json().catch(() => null)
+    // Cloudflare answers a page of its own once the day's requests run out
+    err.isDown = !data
     err.photosDropped = data?.photosDropped || 0
     // Discussion fermée par le développeur, ou pleine.
     err.closed = Boolean(data?.closed)

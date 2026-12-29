@@ -154,7 +154,10 @@ export async function addPhotos(where: 'draft' | 'reply', files: File[]) {
   if (note) set({ note })
 }
 
-type SendError = { status?: number; photosDropped?: number; closed?: boolean; full?: boolean }
+type SendError = { status?: number; isDown?: boolean; photosDropped?: number; closed?: boolean; full?: boolean }
+
+const refusal = ({ status, isDown }: SendError, otherwise: string) =>
+  isDown ? ui('messagesDown') : t(status === 429 ? 'fb_too_many' : otherwise)
 
 const fail = (text: string) => (current.isOpen ? set({ note: text }) : toast(text, 'error'))
 
@@ -185,7 +188,7 @@ export async function send() {
     if (sent.photosDropped) toast(t('fb_sent_no_photos'), 'error')
     else toast(t(sent.token ? 'fb_thanks_follow' : 'fb_thanks'), 'success')
   } catch (e) {
-    fail(t((e as SendError).status === 429 ? 'fb_too_many' : 'fb_failed'))
+    fail(refusal(e as SendError, 'fb_failed'))
   } finally {
     set({ isBusy: false })
   }
@@ -203,9 +206,9 @@ export async function sendReply({ id, token }: Report) {
     if (sent.item) keep(sent.item)
     if (sent.photosDropped) fail(t('fb_sent_no_photos'))
   } catch (e) {
-    const { status, photosDropped, closed, full } = e as SendError
+    const { photosDropped, closed, full } = e as SendError
     if (closed || full) return patch(id, { closed, full })
-    fail(t(photosDropped ? 'fb_photos_paused' : status === 429 ? 'fb_too_many' : 'fb_reply_failed'))
+    fail(photosDropped ? t('fb_photos_paused') : refusal(e as SendError, 'fb_reply_failed'))
   } finally {
     set({ isBusy: false })
   }

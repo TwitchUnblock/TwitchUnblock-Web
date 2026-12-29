@@ -338,6 +338,7 @@ const UI = {
   miniPlayer: ['Mini player', 'Mini-lecteur', 'Minirreproductor', 'Mini player', 'Мини-плеер', '迷你播放器', 'المشغّل المصغّر'],
   sidebarTime: ['Time live in sidebar', 'Durée du direct dans la barre latérale', 'Tiempo en vivo en la barra lateral', 'Tempo in diretta nella barra laterale', 'Время в эфире на боковой панели', '側邊欄顯示直播時間', 'مدة البث في الشريط الجانبي'],
   timeLive: ['Time live', 'Durée du direct', 'Tiempo en vivo', 'Tempo in diretta', 'Время в эфире', '直播時間', 'مدة البث'],
+  messagesDown: ['We can’t receive messages right now. Try again later.', 'Nous ne pouvons pas recevoir de messages pour le moment. Réessaie plus tard.', 'No podemos recibir mensajes en este momento. Inténtalo más tarde.', 'Al momento non possiamo ricevere messaggi. Riprova più tardi.', 'Сейчас мы не можем принимать сообщения. Попробуйте позже.', '我們目前無法接收訊息。請稍後再試。', 'لا يمكننا استقبال الرسائل الآن. حاول لاحقًا.'],
   subscribe: ['Subscribe', 'S’abonner', 'Suscribirse', 'Abbonati', 'Подписаться', '訂閱', 'اشترك'],
   notifyOn: ['Turn on notifications', 'Activer les notifications', 'Activar notificaciones', 'Attiva le notifiche', 'Включить уведомления', '開啟通知', 'تفعيل الإشعارات'],
   notifyOff: ['Turn off notifications', 'Désactiver les notifications', 'Desactivar notificaciones', 'Disattiva le notifiche', 'Выключить уведомления', '關閉通知', 'إيقاف الإشعارات'],
