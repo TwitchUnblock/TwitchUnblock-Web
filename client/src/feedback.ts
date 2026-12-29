@@ -32,6 +32,7 @@ const REPORTS_KEY = 'tu_my_feedback'
 const RECOVERED_KEY = 'tu_fb_mine_at'
 const NAME_KEY = 'tu_fb_name'
 const SIGN_KEY = 'tu_fb_sign'
+const WAITING_KEY = 'tu_fb_waiting'
 const MAX_SAVED = 50
 
 const savedReports = () => read<Report[]>(REPORTS_KEY, []).filter((r) => r?.id && r.token)
@@ -161,6 +162,54 @@ const refusal = ({ status, isDown }: SendError, otherwise: string) =>
 
 const fail = (text: string) => (current.isOpen ? set({ note: text }) : toast(text, 'error'))
 
+type Sent = { id?: string; token?: string; item?: Remote; photosDropped?: number }
+/** to: the report it answers. user: the account that has to be signed in to send it */
+type Outgoing = { at: number; user?: string; to?: Pick<Report, 'id' | 'token'>; body: { message: string; kind?: Kind } & Record<string, unknown> }
+
+const waiting = () => read<Outgoing[]>(WAITING_KEY, [])
+
+async function deliver({ to, user, body }: Outgoing) {
+  if (to) {
+    const sent = (await api.replyFeedback({ ...to, ...body })) as Sent
+    if (sent.item) keep(sent.item)
+    return sent
+  }
+  const sent = (await api.sendFeedback(body)) as Sent
+  // signed out meanwhile: it waits in the account
+  if (sent.id && sent.token && (!user || getSession().userId === user)) {
+    const at = Date.now()
+    saveReports([{ id: sent.id, token: sent.token, at, kind: body.kind ?? 'other', text: body.message.slice(0, 200), status: 'new', updatedAt: at, lastFrom: 'u', seen: at, user }, ...savedReports()])
+  }
+  return sent
+}
+
+function keepForLater(out: Outgoing, error: SendError) {
+  if (!error.isDown || !write(WAITING_KEY, [...waiting(), out])) return false
+  toast(ui('messageWaiting'))
+  return true
+}
+
+async function sendWaiting() {
+  for (const out of waiting()) {
+    if (out.user && getSession().userId !== out.user) continue
+    try {
+      const sent = await deliver(out)
+      toast(t(sent.token ? 'fb_thanks_follow' : 'fb_thanks'), 'success')
+    } catch (e) {
+      const { status = 0, isDown } = e as SendError
+      if (isDown || !status || status === 429 || status >= 500) return
+    }
+    write(WAITING_KEY, waiting().filter((w) => w.at !== out.at))
+  }
+}
+
+// one tab at a time, or it would go out twice
+function retryWaiting() {
+  if (!waiting().length) return
+  if (navigator.locks) void navigator.locks.request(WAITING_KEY, { ifAvailable: true }, (lock) => (lock ? sendWaiting() : undefined))
+  else void sendWaiting()
+}
+
 export async function send() {
   const { draft, attached } = current
   const message = draft.message.trim()
@@ -172,42 +221,43 @@ export async function send() {
     ? draft.isSigned && { name: login, nameSource: 'twitch' }
     : name && { name, nameSource: 'pseudo' }
   const user = signature && signature.nameSource === 'twitch' ? userId ?? undefined : undefined
-  set({ isBusy: true, note: '' })
-  try {
-    const sent = (await api.sendFeedback({
+  const out: Outgoing = {
+    at: Date.now(), user,
+    body: {
       kind: draft.kind, message, contact: draft.contact.trim(), ...(signature || {}),
       platform: 'web', version: SITE_VERSION, info: attached.info, photos: draft.photos, errors: attached.errors,
       ...(attached.journal.length ? { journal: attached.journal } : {}),
-    })) as { id?: string; token?: string; photosDropped?: number }
-    // signed out meanwhile: it waits in the account
-    if (sent.id && sent.token && (!user || getSession().userId === user)) {
-      const at = Date.now()
-      saveReports([{ id: sent.id, token: sent.token, at, kind: draft.kind, text: message.slice(0, 200), status: 'new', updatedAt: at, lastFrom: 'u', seen: at, user }, ...savedReports()])
-    }
+    },
+  }
+  set({ isBusy: true, note: '' })
+  try {
+    const sent = await deliver(out)
     set({ isOpen: false, draft: { ...current.draft, ...NO_TEXT } })
     if (sent.photosDropped) toast(t('fb_sent_no_photos'), 'error')
     else toast(t(sent.token ? 'fb_thanks_follow' : 'fb_thanks'), 'success')
   } catch (e) {
-    fail(refusal(e as SendError, 'fb_failed'))
+    if (keepForLater(out, e as SendError)) set({ isOpen: false, draft: { ...current.draft, ...NO_TEXT } })
+    else fail(refusal(e as SendError, 'fb_failed'))
   } finally {
     set({ isBusy: false })
   }
 }
 
-export async function sendReply({ id, token }: Report) {
+export async function sendReply({ id, token, user }: Report) {
   const { message, photos } = current.reply
   if (current.isBusy || (!message.trim() && !photos.length)) return
+  // the author may have asked for the detailed log
+  const journal = journalForReport(MAX_JOURNAL)
+  const out: Outgoing = { at: Date.now(), user, to: { id, token }, body: { message: message.trim(), photos, ...(journal.length ? { journal } : {}) } }
   set({ isBusy: true, note: '' })
   try {
-    // the author may have asked for the detailed log
-    const journal = journalForReport(MAX_JOURNAL)
-    const sent = (await api.replyFeedback({ id, token, message: message.trim(), photos, ...(journal.length ? { journal } : {}) })) as { item?: Remote; photosDropped?: number }
+    const sent = await deliver(out)
     set({ reply: NO_TEXT })
-    if (sent.item) keep(sent.item)
     if (sent.photosDropped) fail(t('fb_sent_no_photos'))
   } catch (e) {
     const { photosDropped, closed, full } = e as SendError
     if (closed || full) return patch(id, { closed, full })
+    if (keepForLater(out, e as SendError)) return set({ reply: NO_TEXT })
     fail(photosDropped ? t('fb_photos_paused') : refusal(e as SendError, 'fb_reply_failed'))
   } finally {
     set({ isBusy: false })
@@ -291,7 +341,8 @@ const REFRESH_EVERY_MS = 3 * 60_000
 
 export function startFeedback() {
   dropOtherAccounts()
-  setTimeout(() => void refresh(), FIRST_REFRESH_MS)
-  setInterval(() => { if (!document.hidden) void refresh() }, REFRESH_EVERY_MS)
+  const check = () => { retryWaiting(); void refresh() }
+  setTimeout(check, FIRST_REFRESH_MS)
+  setInterval(() => { if (!document.hidden) check() }, REFRESH_EVERY_MS)
   subscribeSession(() => { dropOtherAccounts(); void recover() })
 }
