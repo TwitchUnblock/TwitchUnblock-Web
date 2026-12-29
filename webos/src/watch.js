@@ -5,24 +5,23 @@
 //  qualités, pauses pub annoncées, relais et Workers de secours, reprise sur
 //  erreur) ; ses commandes à la souris sont masquées (app.css), celles-ci
 //  sont faites pour la télécommande :
-//  - commandes masquées : gauche / droite = −10 s / +10 s, OK = pause,
-//    haut / bas = la barre de commandes, Retour = fermer le lecteur ;
+//  - commandes masquées : OK = pause, flèches = la barre de commandes (sur
+//    une VOD, gauche / droite = −10 s / +10 s), Retour = fermer le lecteur ;
 //  - barre affichée : flèches et OK dans la barre, Retour la masque ;
 //  - touches lecture, pause, retour et avance rapides, stop.
 //  Le chat se pose sur le côté (réglages : côté, taille, affiché ou non).
 //  Le démarrage d'un direct ou d'une VOD reprend celui du site (main.js,
 //  openLive / openVod), sans l'extension TwitchUnblock Connect. Avec la
 //  session web de l'iPhone, un direct passe d'abord par le compte s'il y
-//  est sans pub (abonné, Turbo : websession.js, accountLive), source
-//  « Compte Twitch (sans pub) » ; sinon les sources habituelles. Avec elle
+//  est sans pub (abonné, Turbo : websession.js, accountLive) ; sinon les sources habituelles. Avec elle
 //  aussi, pendant un direct : points de chaîne, série de visionnage et
 //  prédiction en cours (livepoints.js), dans la barre du haut et le chat.
 // ═══════════════════════════════════════════════════════════════════════════
 
 import * as api from '../../public/assets/js/api.js'
-import { Player, qualityText, sortQualities } from '../../public/assets/js/player.js'
+import { Player, qualityText, menuQualities } from '../../public/assets/js/player.js'
 import { store } from '../../public/assets/js/store.js'
-import { lang, sourceName, t } from '../../public/assets/js/i18n.js'
+import { lang, t } from '../../public/assets/js/i18n.js'
 import { esc, formatClock, formatViewers, icon, toast, uptimeSince } from '../../public/assets/js/util.js'
 import { logError } from '../../public/assets/js/errlog.js'
 import { slowRelayLine } from '../../public/assets/js/slowrelay.js'
@@ -31,23 +30,18 @@ import { accountLive, webSession } from './websession.js'
 import { TvChat } from './chat.js'
 import { LivePoints } from './livepoints.js'
 import { createKeyboard } from './keyboard.js'
-import { focusEl, popLayer, pushLayer, restoreFocus, sinceKey } from './nav.js'
+import { DIRS, focusEl, popLayer, pushLayer, restoreFocus, sinceKey } from './nav.js'
 import { actions, el } from './ui.js'
 import { tt } from './strings.js'
 
 const HIDE_MS = 5000
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
 
-/** Nom d'une source du direct (« account » : le compte de la session web). */
-const sourceLabel = (id) => (id === 'account' ? tt('tv_src_account') : sourceName(id))
-
 /** Direct par le compte de la session web s'il y est sans pub : { links,
- *  variants, source: 'account' } ; sinon null. `w.accountAdFree` retient si
- *  le compte y est sans pub (le menu des sources le propose alors). */
-async function accountFirst(w, login) {
+ *  variants, source: 'account' } ; sinon null. */
+async function accountFirst(login) {
   if (!webSession || webSession.expired) return null
   const acct = await accountLive(login, { lowLatency: store.prefs.lowLatency !== false }).catch(() => null)
-  w.accountAdFree = Boolean(acct?.adFree)
   return acct?.links ? acct : null
 }
 
@@ -95,8 +89,13 @@ function getPlayer() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && player && !player.video.paused) player.video.pause()
   })
-  player.video.addEventListener('pause', () => current?.showUI({ focus: false }))
-  player.video.addEventListener('play', () => current?.paint())
+  player.video.addEventListener('pause', () => { current?.setPaused(true); current?.showUI({ focus: false }) })
+  player.video.addEventListener('play', () => {
+    // Chargée pendant que l'app passait en arrière-plan.
+    if (document.hidden) { player.video.pause(); return }
+    current?.setPaused(false)
+    current?.paint()
+  })
   player.video.addEventListener('ended', () => current?.showUI())
   return player
 }
@@ -227,30 +226,6 @@ function onTime(cur, duration) {
   current?.tickUI()
 }
 
-/** Ordre des sources : `id` en tête ; le direct repart par lui (main.js,
- *  switchLiveSource). « account » (le compte de la session web, proposé
- *  quand il est sans pub sur la chaîne) ne change pas l'ordre retenu. */
-async function switchSource(id) {
-  if (id !== 'account') {
-    const order = [id, ...api.liveSourceOrder().filter((x) => x !== id)]
-    store.prefs.liveSourceOrder = api.sourceOrderToSave(order)
-    store.prefs.liveSource = null
-    store.savePrefs()
-  }
-  const w = session
-  if (w?.kind !== 'live') return
-  const links = id === 'account' ? await accountFirst(w, w.login) : await api.getLive(w.login).catch(() => null)
-  if (session !== w) return
-  if (!links?.links || !Object.keys(links.links).length) { toast(t('err_live'), 'error'); return }
-  w.links = links.links
-  w.variants = links.variants ?? {}
-  w.source = links.source
-  player.swapLinks(links.links, w.variants)
-  player.setLiveSource(links.source)
-  if (links.source) toast(tt('tv_source_now', { s: sourceLabel(links.source) }), 'info')
-  current?.paint()
-}
-
 /**
  * Écran du lecteur. `what` : { kind: 'live', login } ou { kind: 'vod', id,
  * preset: { title, thumb, streamer } }.
@@ -275,11 +250,12 @@ export function watchScreen(what) {
           <div class="pv-bar"></div>
         </div>
       </div>
-      <div class="pv-loading"><span class="spinner"></span><span class="pv-loading-text"></span></div>
+      <div class="pv-big">${icon('play', 64)}</div>
+      <div class="pv-loading"><span></span></div>
       <div class="pv-msg" hidden><p class="pv-msg-text"></p><div class="pv-msg-actions"></div></div>
     </div>
-    <div class="pv-panel" hidden></div>
-    <div class="pv-compose" hidden></div>
+    <div class="pv-panel" data-nofocus></div>
+    <div class="pv-compose" data-nofocus></div>
   </div>`)
   const $ = (s) => root.querySelector(s)
   const stage = $('.pv-stage')
@@ -288,7 +264,7 @@ export function watchScreen(what) {
   const ui = {
     top: $('.pv-ui'), avatar: $('.pv-avatar'), name: $('.pv-name'), title: $('.pv-title'), sub: $('.pv-sub'),
     points: $('.pv-points'), badge: $('.pv-badge'), progress: $('.pv-progress'), cur: $('.pv-time-cur'), end: $('.pv-time-end'),
-    played: $('.pv-played'), bar: $('.pv-bar'), loading: $('.pv-loading'), loadingText: $('.pv-loading-text'),
+    played: $('.pv-played'), bar: $('.pv-bar'), loading: $('.pv-loading'),
     msg: $('.pv-msg'), msgText: $('.pv-msg-text'), msgActions: $('.pv-msg-actions'), panel: $('.pv-panel'), compose: $('.pv-compose'),
   }
 
@@ -317,16 +293,12 @@ export function watchScreen(what) {
     if (!w) return
     const paused = p.video.paused
     const live = w.kind === 'live'
-    const q = p.quality ? `${qualityText(p.quality)}${p.autoLevel && String(p.quality).toLowerCase() === 'auto' ? ` · ${p.autoLevel}` : ''}` : '—'
     const focusedAct = document.activeElement?.closest?.('.pv-btn')?.dataset.act
     ui.bar.innerHTML = [
       btn('play', paused ? 'play' : 'pause', t(paused ? 'play' : 'pause'), 'main'),
-      btn('back', 'back10', '−10 s'),
-      btn('fwd', 'fwd10', '+10 s'),
-      live ? btn('golive', 'radio', t('go_live')) : '',
-      btn('quality', 'settings', `${t('quality')} · ${q}`),
-      live ? btn('source', 'globe', sourceLabel(p.liveSource || api.liveSourceOrder()[0])) : '',
-      !live ? btn('speed', 'gauge', `${t('speed')} · ${p.video.playbackRate.toLocaleString(lang())}×`) : '',
+      live ? btn('golive', 'radio', t('live_now')) : '',
+      btn('quality', 'settings', p.quality ? `${t('quality')} (${qualityText(p.quality, p.variants)})` : t('quality')),
+      !live ? btn('speed', 'gauge', `${t('speed')} (${p.video.playbackRate.toLocaleString(lang())}×)`) : '',
       btn('chat', 'chat', tt(store.prefs.chatOpen !== false ? 'tv_hide_chat' : 'tv_show_chat')),
       live && canChat() ? btn('write', 'send', tt('tv_write')) : '',
       (w.login || w.info?.owner?.login) ? btn('channel', 'user', tt('tv_open_channel')) : '',
@@ -397,11 +369,14 @@ export function watchScreen(what) {
     p.seekBy(dir * step)
     if (session?.kind === 'vod') {
       // Barre affichée sans y prendre le focus : on voit où l'on va.
-      if (!uiOn) { uiOn = true; root.classList.add('ui'); paint() }
+      if (!uiOn) { if (ui.top.contains(document.activeElement) || ui.bar.contains(document.activeElement)) document.activeElement.blur(); uiOn = true; root.classList.add('ui'); paint() }
       scheduleHide(2500)
       tickUI()
     }
   }
+
+  /** Grand bouton lecture au centre de l'image, tant qu'elle est en pause. */
+  const setPaused = (is) => root.classList.toggle('paused', is && Boolean(session) && ui.loading.hidden && ui.msg.hidden)
 
   function togglePlay() {
     if (!p.el.unmute.hidden) {
@@ -413,13 +388,21 @@ export function watchScreen(what) {
     p.togglePlay()
   }
 
-  // ── Panneau de choix (qualité, source, vitesse) ──────────────────────────
+  /** Panneau ouvert ou fermé : son contenu reste le temps de la sortie, hors
+   *  de portée des flèches. */
+  function toggleSheet(sheet, isOpen) {
+    sheet.classList.toggle('open', isOpen)
+    if (isOpen) delete sheet.dataset.nofocus
+    else sheet.dataset.nofocus = ''
+  }
+
+  // ── Panneau de choix (qualité, vitesse) ──────────────────────────
   /** `note` : une explication sous le titre (délai de la chaîne, qualité
    *  unique, relais bloqués). */
   function openPanel(title, items, onPick, note = '') {
     closePanel(false)
     ui.panel.innerHTML = `<h3>${esc(title)}</h3>${note ? `<p class="pv-note">${esc(note)}</p>` : ''}<div class="pv-list" data-scroll="y">${items.map((it) => `<button class="pv-item${it.on ? ' on' : ''}" type="button" data-v="${esc(it.value)}"><span>${esc(it.label)}</span>${it.on ? icon('check', 28) : ''}</button>`).join('')}</div>`
-    ui.panel.hidden = false
+    toggleSheet(ui.panel, true)
     ui.panel.onclick = (e) => {
       const b = e.target.closest?.('.pv-item')
       if (!b) return
@@ -441,8 +424,7 @@ export function watchScreen(what) {
     if (!panelLayer) return
     const layer = panelLayer
     panelLayer = null
-    ui.panel.hidden = true
-    ui.panel.innerHTML = ''
+    toggleSheet(ui.panel, false)
     popLayer(layer, { restore })
     scheduleHide()
   }
@@ -467,7 +449,7 @@ export function watchScreen(what) {
     })
     ui.compose.innerHTML = ''
     ui.compose.append(kb.el)
-    ui.compose.hidden = false
+    toggleSheet(ui.compose, true)
     composeLayer = pushLayer({ root: ui.compose, initial: () => kb.first(), onBack: () => closeCompose() })
     restoreFocus()
     clearTimeout(hideTimer)
@@ -477,8 +459,7 @@ export function watchScreen(what) {
     if (!composeLayer) return
     const layer = composeLayer
     composeLayer = null
-    ui.compose.hidden = true
-    ui.compose.innerHTML = ''
+    toggleSheet(ui.compose, false)
     popLayer(layer)
     scheduleHide()
   }
@@ -489,22 +470,12 @@ export function watchScreen(what) {
     const w = session
     switch (b.dataset.act) {
       case 'play': togglePlay(); break
-      case 'back': p.seekBy(-10); break
-      case 'fwd': p.seekBy(10); break
       case 'golive': p.goLive(); break
       case 'quality': {
-        const keys = sortQualities(Object.keys(p.links), p.variants)
+        const keys = menuQualities(Object.keys(p.links), p.variants)
         const delay = w?.kind === 'live' ? p.channelDelay() : 0
         const note = [delay ? t('channel_delay_note', { s: delay }) : '', w?.kind === 'live' && sourceOnly(p.links) ? t('q_source_only') : ''].filter(Boolean).join(' ')
-        openPanel(t('quality'), keys.map((k) => ({ value: k, label: qualityText(k), on: k === p.quality })), (k) => { p.setQuality(k); paint() }, note)
-        return
-      }
-      case 'source': {
-        const cur = p.liveSource ?? api.liveSourceOrder()[0]
-        // Le compte de la session web en tête, s'il est sans pub ici.
-        const ids = [...(w?.accountAdFree && webSession && !webSession.expired ? ['account'] : []), ...api.liveSourceOrder()]
-        openPanel(t('live_source'), ids.map((id) => ({ value: id, label: sourceLabel(id), on: id === cur })), (id) => switchSource(id),
-          api.relaysBlocked() ? t('relays_blocked_menu', { hosts: api.relayHosts().join(', ') }) : '')
+        openPanel(t('quality'), keys.map((k) => ({ value: k, label: qualityText(k, p.variants), on: k === p.quality })), (k) => { p.setQuality(k); paint() }, note)
         return
       }
       case 'speed':
@@ -528,7 +499,11 @@ export function watchScreen(what) {
 
   // ── Messages (erreur, hors ligne, fin du direct) ─────────────────────────
   function showMessage(text, { retry = false, channel = false } = {}) {
+    closePanel(false)
+    closeCompose()
     ui.loading.hidden = true
+    ui.msg.hidden = false
+    setPaused(false)
     hideUI()
     ui.msgText.textContent = text
     const login = session?.login || session?.info?.owner?.login
@@ -537,7 +512,6 @@ export function watchScreen(what) {
       channel && login ? `<button class="btn" type="button" data-msg="channel">${esc(tt('tv_open_channel'))}</button>` : '',
       `<button class="btn" type="button" data-msg="close">${esc(t('back'))}</button>`,
     ].join('')
-    ui.msg.hidden = false
     focusEl(ui.msgActions.querySelector('.btn'), { reveal: false })
   }
   ui.msgActions.addEventListener('click', (e) => {
@@ -579,10 +553,9 @@ export function watchScreen(what) {
   // ── Démarrage (main.js du site : openLive, openVod) ──────────────────────
   async function startLive(login) {
     const token = session
-    ui.loadingText.textContent = t('loading_live')
     // Le compte de la session web d'abord (sans pub ici), puis les sources
     // habituelles (Worker) s'il n'y est pas ou ne répond pas.
-    const live = async () => (await accountFirst(token, login)) ?? (session === token ? api.getLive(login) : null)
+    const live = async () => (await accountFirst(login)) ?? (session === token ? api.openLive(login) : null)
     const [links, info] = await Promise.all([
       live().catch((e) => ({ error: e?.code === 'geo_blocked' ? 'geo'
         : e?.status === 404 || e?.status === 400 ? 'missing'
@@ -649,7 +622,6 @@ export function watchScreen(what) {
 
   async function startVod(id, preset = {}) {
     const token = session
-    ui.loadingText.textContent = t('loading_vod')
     const [links, meta] = await Promise.all([
       api.getVodLinks(id).catch((e) => ({ error: e?.status ? 'missing' : 'network' })),
       api.getVodMeta(id).catch(() => null),
@@ -693,6 +665,7 @@ export function watchScreen(what) {
     session = { ...what, links: null, variants: {}, info: null }
     ui.msg.hidden = true
     ui.loading.hidden = false
+    setPaused(false)
     ui.badge.hidden = true
     hideUI()
     applyChat()
@@ -713,6 +686,7 @@ export function watchScreen(what) {
     el: root,
     initial: () => (ui.msg.hidden ? null : ui.msgActions.querySelector('.btn')),
     showMessage,
+    setPaused,
     showUI,
     paint,
     tickUI,
@@ -738,8 +712,8 @@ export function watchScreen(what) {
       if (k === 'rewind' || k === 'forward') { seek(k === 'rewind' ? -1 : 1, e.repeat); return true }
       if (!ui.msg.hidden) return false
       if (!uiOn || (!root.contains(document.activeElement) || document.activeElement === document.body)) {
-        if (k === 'left' || k === 'right') { seek(k === 'left' ? -1 : 1, e.repeat); return true }
-        if (k === 'up' || k === 'down') { showUI(); return true }
+        if (session.kind === 'vod' && (k === 'left' || k === 'right')) { seek(k === 'left' ? -1 : 1, e.repeat); return true }
+        if (DIRS.has(k)) { showUI(); return true }
         if (k === 'ok') { if (!e.repeat) { togglePlay(); if (p.video.paused) showUI() } return true }
         return false
       }

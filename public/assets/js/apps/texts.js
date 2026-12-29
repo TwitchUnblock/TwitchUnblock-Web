@@ -81,6 +81,15 @@ export const TEXTS = {
         ],
         extra: ['**Sans Homebrew Channel** : le fichier .ipk se télécharge dans les versions du site, et s’installe en mode développeur depuis un ordinateur.'],
       },
+      tv: {
+        name: 'Autres TV', short: 'Samsung, Hisense, Sony…', req: 'TV Samsung de 2022, ou plus récente',
+        intro: 'L’app TV, dans le navigateur de la TV : rien à installer.',
+        steps: [
+          'Ouvre le navigateur de la TV.',
+          'Écris cette adresse, puis garde la page en favori.',
+        ],
+        extra: ['**Sony, Philips, TCL et autres TV avec Google TV** : l’app Android a plus de fonctionnalités.'],
+      },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'Puce Apple (M1 ou plus)',
         steps: [
@@ -141,7 +150,7 @@ export const TEXTS = {
       ] },
     ],
     foot: {
-      me: 'Je développe TwitchUnblock seul, avec des assistants de code IA. Je relis et teste chaque version, mais il reste des bugs : signale-les sur Discord ou avec le bouton de signalement du site et des apps.',
+      me: 'Nous développons TwitchUnblock avec des assistants de code IA. Nous relisons et testons chaque version, mais il reste des bugs : signale-les sur Discord ou avec le bouton de signalement du site et des apps.',
       notTwitch: 'TwitchUnblock est un projet indépendant, sans lien avec Twitch.',
       links: 'Liens', codeIos: 'Code de l’app iPhone', codeAndroid: 'Code de l’app Android', codeWeb: 'Code du site',
     },
@@ -208,6 +217,15 @@ export const TEXTS = {
         ],
         extra: ['**Without the Homebrew Channel**: download the .ipk file from the website’s releases and install it in Developer Mode from a computer.'],
       },
+      tv: {
+        name: 'Other TVs', short: 'Samsung, Hisense, Sony…', req: 'Samsung TVs from 2022, or newer',
+        intro: 'The TV app, in the TV’s browser: nothing to install.',
+        steps: [
+          'Open the TV’s browser.',
+          'Type in this address, then bookmark the page.',
+        ],
+        extra: ['**Sony, Philips, TCL and other TVs with Google TV**: the Android app has more features.'],
+      },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'Apple silicon (M1 or later)',
         steps: [
@@ -268,7 +286,7 @@ export const TEXTS = {
       ] },
     ],
     foot: {
-      me: 'I make TwitchUnblock on my own, with AI coding assistants. I review and test every version, but bugs remain: report them on Discord or with the report button in the website and the apps.',
+      me: 'We make TwitchUnblock with AI coding assistants. We review and test every version, but bugs remain: report them on Discord or with the report button in the website and the apps.',
       notTwitch: 'TwitchUnblock is an independent project, not affiliated with Twitch.',
       links: 'Links', codeIos: 'iPhone app code', codeAndroid: 'Android app code', codeWeb: 'Website code',
     },
@@ -335,6 +353,15 @@ export const TEXTS = {
         ],
         extra: ['**Sin Homebrew Channel**: descarga el archivo .ipk de las versiones de la web e instálalo en modo desarrollador desde un ordenador.'],
       },
+      tv: {
+        name: 'Otras TV', short: 'Samsung, Hisense, Sony…', req: 'Samsung de 2022 o más reciente',
+        intro: 'La app de TV, en el navegador de la tele: sin instalar nada.',
+        steps: [
+          'Abre el navegador de la tele.',
+          'Escribe esta dirección y guarda la página en favoritos.',
+        ],
+        extra: ['**Sony, Philips, TCL y otras teles con Google TV**: la app de Android tiene más funciones.'],
+      },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'Chip de Apple (M1 o posterior)',
         steps: [
@@ -395,7 +422,7 @@ export const TEXTS = {
       ] },
     ],
     foot: {
-      me: 'Hago TwitchUnblock yo solo, con asistentes de programación con IA. Reviso y pruebo cada versión, pero quedan errores: avísame en Discord o con el botón de reporte de la web y las apps.',
+      me: 'Hacemos TwitchUnblock con asistentes de programación con IA. Revisamos y probamos cada versión, pero quedan errores: avísanos en Discord o con el botón de reporte de la web y las apps.',
       notTwitch: 'TwitchUnblock es un proyecto independiente, sin relación con Twitch.',
       links: 'Enlaces', codeIos: 'Código de la app de iPhone', codeAndroid: 'Código de la app de Android', codeWeb: 'Código de la web',
     },
@@ -462,6 +489,15 @@ export const TEXTS = {
         ],
         extra: ['**Senza Homebrew Channel**: scarica il file .ipk dalle versioni del sito e installalo in modalità sviluppatore da un computer.'],
       },
+      tv: {
+        name: 'Altre TV', short: 'Samsung, Hisense, Sony…', req: 'Samsung del 2022 o più recente',
+        intro: 'L’app TV, nel browser della TV: niente da installare.',
+        steps: [
+          'Apri il browser della TV.',
+          'Scrivi questo indirizzo, poi salva la pagina nei preferiti.',
+        ],
+        extra: ['**Sony, Philips, TCL e altre TV con Google TV**: l’app Android ha più funzioni.'],
+      },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'Chip Apple (M1 o successivo)',
         steps: [
@@ -522,7 +558,7 @@ export const TEXTS = {
       ] },
     ],
     foot: {
-      me: 'Sviluppo TwitchUnblock da solo, con assistenti di programmazione IA. Rivedo e provo ogni versione, ma restano dei bug: segnalali su Discord o con il pulsante di segnalazione del sito e delle app.',
+      me: 'Sviluppiamo TwitchUnblock con assistenti di programmazione IA. Rivediamo e proviamo ogni versione, ma restano dei bug: segnalali su Discord o con il pulsante di segnalazione del sito e delle app.',
       notTwitch: 'TwitchUnblock è un progetto indipendente, non legato a Twitch.',
       links: 'Link', codeIos: 'Codice dell’app per iPhone', codeAndroid: 'Codice dell’app per Android', codeWeb: 'Codice del sito',
     },
@@ -589,6 +625,15 @@ export const TEXTS = {
         ],
         extra: ['**Без Homebrew Channel**: скачай файл .ipk в версиях сайта и установи его в режиме разработчика с компьютера.'],
       },
+      tv: {
+        name: 'Другие ТВ', short: 'Samsung, Hisense, Sony…', req: 'Samsung 2022 года или новее',
+        intro: 'Приложение для ТВ прямо в браузере телевизора: ничего не нужно устанавливать.',
+        steps: [
+          'Откройте браузер телевизора.',
+          'Введите этот адрес и добавьте страницу в закладки.',
+        ],
+        extra: ['**Sony, Philips, TCL и другие ТВ с Google TV**: в приложении для Android больше функций.'],
+      },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'Чип Apple (M1 или новее)',
         steps: [
@@ -649,7 +694,7 @@ export const TEXTS = {
       ] },
     ],
     foot: {
-      me: 'Я делаю TwitchUnblock один, с помощью ИИ-ассистентов для программирования. Я проверяю и тестирую каждую версию, но ошибки остаются: сообщай о них в Discord или кнопкой отчёта на сайте и в приложениях.',
+      me: 'Мы делаем TwitchUnblock с помощью ИИ-ассистентов для программирования. Мы проверяем и тестируем каждую версию, но ошибки остаются: сообщай о них в Discord или кнопкой отчёта на сайте и в приложениях.',
       notTwitch: 'TwitchUnblock — независимый проект, не связанный с Twitch.',
       links: 'Ссылки', codeIos: 'Код приложения для iPhone', codeAndroid: 'Код приложения для Android', codeWeb: 'Код сайта',
     },
@@ -716,6 +761,15 @@ export const TEXTS = {
         ],
         extra: ['**沒有 Homebrew Channel**：從網站的版本頁面下載 .ipk 檔，再用電腦以開發人員模式安裝。'],
       },
+      tv: {
+        name: '其他電視', short: 'Samsung、Hisense、Sony…', req: '2022 年或之後的 Samsung 電視',
+        intro: '在電視瀏覽器中使用電視版 App，無須安裝。',
+        steps: [
+          '開啟電視的瀏覽器。',
+          '輸入這個網址，然後把頁面加入書籤。',
+        ],
+        extra: ['**Sony、Philips、TCL 等搭載 Google TV 的電視**：Android App 功能更多。'],
+      },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'Apple 晶片（M1 以上）',
         steps: [
@@ -776,7 +830,7 @@ export const TEXTS = {
       ] },
     ],
     foot: {
-      me: '我一個人開發 TwitchUnblock，並使用 AI 程式助理。我會檢查並測試每個版本，但仍有錯誤：請在 Discord 回報，或使用網站和 App 中的回報按鈕。',
+      me: '我們使用 AI 程式助理開發 TwitchUnblock。我們會檢查並測試每個版本，但仍有錯誤：請在 Discord 回報，或使用網站和 App 中的回報按鈕。',
       notTwitch: 'TwitchUnblock 是獨立專案，與 Twitch 無關。',
       links: '連結', codeIos: 'iPhone App 程式碼', codeAndroid: 'Android App 程式碼', codeWeb: '網站程式碼',
     },
@@ -843,6 +897,15 @@ export const TEXTS = {
         ],
         extra: ['**بدون Homebrew Channel**: نزّل ملف ipk. من إصدارات الموقع وثبّته في وضع المطوّر من حاسوب.'],
       },
+      tv: {
+        name: 'أجهزة تلفاز أخرى', short: 'Samsung وHisense وSony…', req: 'تلفاز Samsung من 2022 أو أحدث',
+        intro: 'تطبيق التلفاز داخل متصفح التلفاز، دون تثبيت أي شيء.',
+        steps: [
+          'افتح متصفح التلفاز.',
+          'اكتب هذا العنوان، ثم احفظ الصفحة في المفضلة.',
+        ],
+        extra: ['**أجهزة Sony وPhilips وTCL وغيرها المزودة بـ Google TV**: تطبيق Android يقدم ميزات أكثر.'],
+      },
       mac: {
         name: 'Mac', short: 'PlayCover', req: 'شريحة Apple (M1 أو أحدث)',
         steps: [
@@ -903,7 +966,7 @@ export const TEXTS = {
       ] },
     ],
     foot: {
-      me: 'أطوّر TwitchUnblock وحدي، بمساعدة مساعدي برمجة بالذكاء الاصطناعي. أراجع كل إصدار وأختبره، لكن تبقى بعض الأخطاء: أبلغ عنها على Discord أو بزر الإبلاغ في الموقع والتطبيقات.',
+      me: 'نطوّر TwitchUnblock بمساعدة مساعدي برمجة بالذكاء الاصطناعي. نراجع كل إصدار ونختبره، لكن تبقى بعض الأخطاء: أبلغ عنها على Discord أو بزر الإبلاغ في الموقع والتطبيقات.',
       notTwitch: 'TwitchUnblock مشروع مستقل، لا علاقة له بـ Twitch.',
       links: 'روابط', codeIos: 'شيفرة تطبيق iPhone', codeAndroid: 'شيفرة تطبيق Android', codeWeb: 'شيفرة الموقع',
     },

@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { store } from './store.js'
+import { cleanStart, fetchPlaylist } from './adbackup.js'
 import { logError } from './errlog.js'
 import { browserCodecs, videoFamily } from './hq.js'
 import { setSourceNames } from './i18n.js'
@@ -35,23 +36,11 @@ export function normalizeWorker(raw) {
   } catch { return null }
 }
 
-/** Un Worker TwitchUnblock répond à un nom de chaîne vide par une erreur
- *  JSON (400 « Nom invalide ») : c'est ce qu'on vérifie avant de s'en servir. */
-export async function checkWorker(base) {
-  const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), 10_000)
-  try {
-    const res = await fetch(`${base}/api/get-live?name=`, { cache: 'no-store', signal: ctrl.signal })
-    const data = await res.json()
-    return (res.status === 400 || res.ok) && Boolean(data && (data.error || data.links))
-  } catch { return false } finally { clearTimeout(timer) }
-}
-
 const CUSTOM = normalizeWorker(store.prefs.customWorker)
 const CUSTOM_ALL = Boolean(CUSTOM && store.prefs.customWorkerAll)
 export const CUSTOM_WORKER = CUSTOM
 
-const OFFICIAL_URL = CFG.apiUrl === 'same-origin' ? location.origin : (CFG.apiUrl || 'https://test2.kurzmathis4.workers.dev')
+export const OFFICIAL_URL = CFG.apiUrl === 'same-origin' ? location.origin : (CFG.apiUrl || 'https://test2.kurzmathis4.workers.dev')
 export const API_URL = CUSTOM_ALL ? CUSTOM : OFFICIAL_URL
 
 // ── Workers de secours ─────────────────────────────────────────────────────
@@ -478,15 +467,6 @@ export async function workerJson(path, { timeout = 0, avoid = null } = {}) {
   logError('worker', `${path.split('?')[0]} : aucun Worker joignable (${failed.length} essayés)`)
   throw new Error('Worker injoignable')
 }
-/** Liens donnés aux applis externes (VLC, Outplayer, Infuse) : par le proxy
- *  (`true`) ou en direct depuis Twitch (`false`, ne charge pas le Worker).
- *  Décidé ici plutôt que par chaque visiteur. La lecture sur le site, elle,
- *  passe toujours par le proxy : le CDN des VODs n'accepte que twitch.tv. */
-export const EXTERNAL_LINKS_VIA_PROXY = true
-export const GITHUB_URL = 'https://github.com/TwitchUnblock/TwitchUnblock-Web'
-export const APP_GITHUB_URL = 'https://github.com/TwitchUnblock/TwitchUnblock'
-export const DISCORD_URL = 'https://discord.gg/cEsMRdxsVq'
-export const KOFI_URL = 'https://ko-fi.com/mxfia19'
 export const HELIX_CLIENT_ID = CFG.twitchClientId || 'uyvqdqrz614y5wx5l4kev6c4ln7u9a'
 export const GQL_CLIENT_ID = 'kimne78kx3ncx6brgo4mv6wki5h1ko'
 /** Client-ID public de l'app Android de Twitch (la technique d'Xtra). Twitch
@@ -629,19 +609,12 @@ const nextCursor = (conn) => (conn?.pageInfo?.hasNextPage && conn.edges?.at(-1)?
 export async function getChannelInfo(login) {
   const data = await gql(`query($l: String!) {
     user(login: $l) {
-      id login displayName profileImageURL(width: 150) lastBroadcast { startedAt }
-      stream { id title viewersCount createdAt game { id displayName name } previewImageURL(width: 640, height: 360) freeformTags { name } archiveVideo { id } }
+      id login displayName profileImageURL(width: 150) lastBroadcast { startedAt } roles { isPartner isAffiliate }
+      stream { id title viewersCount createdAt game { id displayName name slug } previewImageURL(width: 640, height: 360) freeformTags { name } archiveVideo { id } }
       broadcastSettings { title game { id displayName } }
     }
   }`, { l: login })
   return data?.user ?? null
-}
-
-/** En direct ou pas, en une petite requête (chat d'une chaîne hors ligne
- *  qui attend son live) : son nom affiché si elle est en direct, sinon null. */
-export async function liveName(login) {
-  const data = await gql(`query($l: String!) { user(login: $l) { displayName stream { id } } }`, { l: login })
-  return data?.user?.stream?.id ? (data.user.displayName || login) : null
 }
 
 /** Résolution, cadence et codec de ce que la chaîne envoie à Twitch (pas
@@ -683,11 +656,14 @@ function streamFromGQL(n) {
  *  [{ login, name, avatar, stream }] ; stream au format des cartes, ou null. */
 export async function getChannelsByLogins(logins) {
   const out = []
+  const asked = []
   for (let i = 0; i < logins.length; i += 100) {
-    const data = await gql(`query($l: [String!]) { users(logins: $l) { login displayName profileImageURL(width: 70)
+    asked.push(gql(`query($l: [String!]) { users(logins: $l) { login displayName profileImageURL(width: 70)
       lastBroadcast { startedAt }
       videos(first: 1, type: ARCHIVE, sort: TIME) { edges { node { publishedAt lengthSeconds } } }
-      stream { title viewersCount createdAt previewImageURL(width: 440, height: 248) game { id displayName } freeformTags { name } } } }`, { l: logins.slice(i, i + 100) })
+      stream { title viewersCount createdAt previewImageURL(width: 440, height: 248) game { id displayName } freeformTags { name } } } }`, { l: logins.slice(i, i + 100) }))
+  }
+  for (const data of await Promise.all(asked)) {
     for (const u of data?.users ?? []) {
       if (!u?.login) continue
       // Fin du dernier live : la dernière VOD (début + durée) ou, si plus
@@ -930,8 +906,8 @@ export function streamFromHelix(s) {
   }
 }
 
-const TOP_STREAMS_Q = `query($n: Int!, $langs: [Language!], $tags: [String!], $after: Cursor) {
-    streams(first: $n, after: $after, options: { broadcasterLanguages: $langs, freeformTags: $tags }) {
+const TOP_STREAMS_Q = `query($n: Int!, $langs: [Language!], $tags: [String!], $sort: StreamSort, $after: Cursor) {
+    streams(first: $n, after: $after, options: { broadcasterLanguages: $langs, freeformTags: $tags, sort: $sort }) {
       edges { cursor node {
         title viewersCount createdAt previewImageURL(width: 440, height: 248) freeformTags { name }
         broadcaster { login displayName profileImageURL(width: 50) }
@@ -945,9 +921,10 @@ const topStreamsFrom = (data) => ({ items: (data?.streams?.edges ?? []).map((e) 
 /** Page suivante du top des lives, sans compte (gqlNext) : 30 lives, le
  *  plafond de Twitch pour `streams`. { items, next, refused } ; lève sur une
  *  panne réseau. Sert à « Charger plus » et à compléter le top. `tags` :
- *  seulement les lives qui les portent tous (voir getTopStreams). */
-export async function getTopStreamsAfter(language, after, tags = []) {
-  const r = await gqlNext(TOP_STREAMS_Q, { n: 30, langs: language ? [language.toUpperCase()] : null, tags: tags?.length ? tags : null, after })
+ *  seulement les lives qui les portent tous, `sort` : l'ordre (voir
+ *  getTopStreams). */
+export async function getTopStreamsAfter(language, after, tags = [], sort = 'VIEWER_COUNT') {
+  const r = await gqlNext(TOP_STREAMS_Q, { n: 30, langs: language ? [language.toUpperCase()] : null, tags: tags?.length ? tags : null, sort, after })
   return { ...topStreamsFrom(r.data), refused: r.refused }
 }
 
@@ -955,20 +932,24 @@ export async function getTopStreamsAfter(language, after, tags = []) {
  *  site passait par Helix et réservait donc l'accueil aux comptes connectés.
  *  24 lives d'abord, puis par 30 avec `cursor` (voir servePage). `tags` :
  *  seulement les lives qui portent tous ces tags (freeformTags de Twitch,
- *  sans la casse, comme dans une catégorie). { items, cursor, locked } */
-export async function getTopStreams(language, cursor = null, tags = []) {
+ *  sans la casse, comme dans une catégorie). `sort` : VIEWER_COUNT,
+ *  VIEWER_COUNT_ASC ou RECENT. { items, cursor, locked } */
+export async function getTopStreams(language, cursor = null, tags = [], sort = 'VIEWER_COUNT') {
   const tagList = (tags ?? []).filter(Boolean)
   const helixLang = language ? `?language=${encodeURIComponent(language.toLowerCase().replace('_', '-'))}` : ''
   // Helix ne filtre pas par tag : un live sans tous les tags n'a pas de clé,
   // helixMore le saute (getCategoryStreams).
   const hasTags = (s) => tagList.every((x) => (s.tags ?? []).some((y) => String(y).toLowerCase() === x.toLowerCase()))
-  const helixFrom = (c) => helixMore(c, `streams${helixLang}`, streamFromHelix, (s) => (hasTags(s) ? s.login : null), 30)
+  // Helix ne connaît que l'ordre par audience : ailleurs, la liste s'arrête.
+  const helixFrom = (c) => (sort === 'VIEWER_COUNT'
+    ? helixMore(c, `streams${helixLang}`, streamFromHelix, (s) => (hasTags(s) ? s.login : null), 30)
+    : servePage({ ...c, more: false }, 30))
   let page
   if (cursor?.rest?.length) page = servePage(cursor, 30)
-  else if (cursor?.next && !cursor.blocked) page = await gqlMore(cursor, (after) => getTopStreamsAfter(language, after, tagList), (s) => s.login, 30, helixFrom)
+  else if (cursor?.next && !cursor.blocked) page = await gqlMore(cursor, (after) => getTopStreamsAfter(language, after, tagList, sort), (s) => s.login, 30, helixFrom)
   else if (cursor) page = await helixFrom(cursor)
   else {
-    const data = await gql(TOP_STREAMS_Q, { n: 24, langs: language ? [language.toUpperCase()] : null, tags: tagList.length ? tagList : null, after: null })
+    const data = await gql(TOP_STREAMS_Q, { n: 24, langs: language ? [language.toUpperCase()] : null, tags: tagList.length ? tagList : null, sort, after: null })
     const { items, next } = topStreamsFrom(data)
     page = servePage({ rest: items, seen: new Set(items.map((s) => s.login)), more: Boolean(data?.streams?.pageInfo?.hasNextPage), next, after: null }, 24)
   }
@@ -1064,6 +1045,15 @@ export async function getLive(login, { avoid = null } = {}) {
     if (bgGeo && e?.status === 404 && !e.code) e.code = 'geo_blocked'
     throw e
   }
+}
+
+export async function openLive(login, options) {
+  const first = await getLive(login, options)
+  if (store.prefs.adBackup === false || !Object.keys(first?.links ?? {}).length) return first
+  return cleanStart(first, {
+    fetchAlternate: (tried) => alternateLive(login, first.source, tried),
+    playlist: (url, ms) => fetchPlaylist(withProxyToken(url), ms),
+  })
 }
 
 /** Direct réservé à certains pays ? Demandé d'ici, avec l'adresse de la
@@ -1500,6 +1490,8 @@ async function feedbackPost(path, body, headers = {}) {
     // Réponse faite seulement de captures, refusées (limite du jour) : le
     // Worker le précise, le message affiché n'est pas « trop de messages ».
     const data = await res.json().catch(() => null)
+    // Cloudflare answers a page of its own once the day's requests run out
+    err.isDown = !data
     err.photosDropped = data?.photosDropped || 0
     // Discussion fermée par le développeur, ou pleine.
     err.closed = Boolean(data?.closed)
@@ -1548,53 +1540,6 @@ export async function getChannelVideosAfter(login, after) {
   const r = await gqlNext(CHANNEL_VODS_Q, { l: login, after })
   const page = vodsFrom(r.data?.user?.videos)
   return { ...page, more: page.more || r.refused, refused: r.refused }
-}
-
-// Jeux de chaque VOD, chapitres compris (filtre par jeu de la page d'une
-// chaîne). Le champ `game` d'une VOD n'est que sa première catégorie : une
-// VOD lancée sur « Just Chatting » puis passée sur un jeu n'y montre que
-// « Just Chatting » (sur 100 VODs d'une chaîne, 16 jeux par `game`, 91 par
-// les chapitres, 18/11). Ses chapitres (moments VIDEO_CHAPTER_MARKERS) les
-// donnent tous, comme le filtre de Twitch (`options: { gameIDs }`, qui
-// garde aussi une VOD où le jeu ne passe qu'en cours de route). À part de
-// CHANNEL_VODS_Q, qui reste aussi léger qu'avant (+50 % de poids avec les
-// chapitres) : même liste, même curseur, demandée à côté.
-const CHANNEL_VOD_GAMES_Q = `query($l: String!, $after: Cursor) { user(login: $l) {
-  videos(first: 100, type: ARCHIVE, sort: TIME, after: $after) {
-    edges { node { id game { id displayName }
-      moments(first: 25, momentRequestType: VIDEO_CHAPTER_MARKERS) { edges { node { details { ... on GameChangeMomentDetails { game { id displayName } } } } } } } }
-  } } }`
-
-/** Jeux de chaque VOD d'une page de la liste (même `after` que
- *  getChannelVideos / getChannelVideosAfter) : Map id de VOD → [{ id, name }],
- *  dans l'ordre où ils passent. Page 1 avec le Client-ID web, la suite sans
- *  compte (gqlNext). null si Twitch ne les donne pas (refus, requête en
- *  erreur : pas de jeux à moitié). Lève sur une panne réseau. */
-export async function getChannelVideoGames(login, after = null) {
-  let data
-  if (after) {
-    const r = await gqlNext(CHANNEL_VOD_GAMES_Q, { l: login, after })
-    if (r.refused) return null
-    data = r.data
-  } else {
-    const r = await gqlRaw(CHANNEL_VOD_GAMES_Q, { l: login, after: null })
-    if (r?.errors?.length) return null
-    data = r?.data
-  }
-  const edges = data?.user?.videos?.edges
-  if (!Array.isArray(edges)) return null
-  const out = new Map()
-  for (const e of edges) {
-    const v = e?.node
-    if (!v?.id) continue
-    const games = new Map()
-    for (const g of [v.game, ...(v.moments?.edges ?? []).map((m) => m?.node?.details?.game)]) {
-      const id = g?.id ? String(g.id) : ''
-      if (id && !games.has(id)) games.set(id, { id, name: String(g.displayName || id) })
-    }
-    out.set(String(v.id), [...games.values()])
-  }
-  return out
 }
 
 // ── Récupération de VODs supprimées ──────────────────────────────────────────
@@ -1907,6 +1852,36 @@ export async function getChannelAbout(login) {
     socials: (u.channel?.socialMedias ?? []).filter((s) => /^https?:\/\//i.test(s?.url ?? '')),
     panels: (u.panels ?? []).filter((p) => p?.type === 'DEFAULT' && (p.title || p.imageURL || p.description)),
   }
+}
+
+/** Points de chaîne, lecture publique : leur nom, leur icône et les
+ *  récompenses, dans la forme de `rewards.get` (extension). null si la chaîne
+ *  ne les a pas activés. Celles de Twitch (message mis en évidence, emotes à
+ *  débloquer…) sont à part et sans titre (traduit dans connect-live.js) ;
+ *  payées en Bits, elles n'ont pas de prix en points : laissées de côté. */
+export async function getChannelPoints(login) {
+  const image = 'image { url2x } defaultImage { url2x }'
+  const data = await gql(`query($l: String!) { channel(name: $l) { communityPointsSettings { name isEnabled image { url2x }
+    customRewards { id title cost isEnabled isPaused isInStock cooldownExpiresAt isUserInputRequired prompt backgroundColor ${image} }
+    automaticRewards { id type cost defaultCost isEnabled backgroundColor defaultBackgroundColor ${image} }
+  } } }`, { l: login })
+  const s = data?.channel?.communityPointsSettings
+  if (!s?.isEnabled) return null
+  const reward = (r) => ({
+    id: r.id,
+    title: r.title ?? '',
+    cost: r.cost ?? r.defaultCost,
+    prompt: r.prompt || null,
+    requiresInput: r.isUserInputRequired === true,
+    enabled: r.isEnabled === true,
+    paused: r.isPaused === true,
+    inStock: r.isInStock !== false,
+    cooldownEndsAt: r.cooldownExpiresAt ?? null,
+    color: r.backgroundColor || r.defaultBackgroundColor || null,
+    imageUrl: r.image?.url2x ?? r.defaultImage?.url2x ?? null,
+  })
+  const automatic = (s.automaticRewards ?? []).filter((r) => (r?.cost ?? r?.defaultCost) > 0)
+  return { name: s.name || null, icon: s.image?.url2x ?? null, rewards: [...automatic, ...(s.customRewards ?? [])].map(reward) }
 }
 
 // ── Planning d'une chaîne ──────────────────────────────────────────────────

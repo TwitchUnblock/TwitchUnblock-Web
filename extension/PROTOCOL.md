@@ -1,8 +1,7 @@
-# TwitchUnblock Connect — site ↔ extension protocol (v1)
+# Unblock Connect: site ↔ extension protocol (v1)
 
 Reference document shared by the extension (`extension/` folder of the web repository)
-and the site (`public/assets/js`). Both sides MUST follow it to the letter. A copy lives
-in `extension/PROTOCOL.md`.
+and the site (`public/assets/js`). Both sides MUST follow it to the letter.
 
 The protocol stays at version 1: extension 0.2.0 adds two operations to it
 (`hq.master`, `hq.playlist`, higher qualities). The site only asks for them from an
@@ -54,8 +53,7 @@ version on, and falls back to its own anonymous list when `recs.get` is missing 
   no generic relay.
 - The content script is only injected on the allowed origins, top frame only
   (`all_frames: false`):
-  - `https://twitchunblock-web.pages.dev/*` (production, on Cloudflare Pages since
-    0.4.2; `https://twitchunblock.vercel.app` before, until Vercel paused the account)
+  - `https://twitchunblock-web.pages.dev/*` (production)
   - `https://twitchunblock.tech/*` (since 0.7.1: the website's own domain, same site;
     the pages.dev address keeps working)
   - `https://test-17d298.twitchunblock-web.pages.dev/*` (Cloudflare Pages preview of
@@ -73,7 +71,7 @@ version on, and falls back to its own anonymous list when `recs.get` is missing 
   `sender.url` in the list above, `sender.frameId === 0`, types and bounds of every
   argument.
 - Operations that spend points (`predictions.bet`, `polls.vote`, `rewards.redeem`):
-  refused if the “Bets, votes and rewards from the site” setting is off, or without a
+  refused if the “Predictions, votes and rewards” setting is off, or without a
   real click. Since 0.3.0, ONE real click per request: the content script listens to
   `click` events in the capture phase and keeps only trusted ones (`isTrusted`, which a
   page script can't fake); a spend needs `navigator.userActivation.isActive`, a trusted
@@ -183,11 +181,13 @@ longer answers.
    (`storage.session`).
 14. `rewards.get` `{ channel }` →
    `{ balance, rewards: [ { id, title, cost, prompt: string | null, requiresInput: bool, enabled: bool, paused: bool, inStock: bool, cooldownEndsAt: string | null, color: string | null, imageUrl: string | null } ] }`
-   The channel's custom rewards (iOS: `ChannelPointsService.fetchRewards`).
+   The channel's custom rewards (iOS: `ChannelPointsService.fetchRewards`), and Twitch's own
+   “Highlight My Message”: `id` ends with `:SEND_HIGHLIGHTED_MESSAGE`, `requiresInput` true.
 15. `rewards.redeem` `{ channel, rewardId, cost, title, prompt: string | null, input: string | null }`
    (SPEND: real click + “Bets, votes and rewards” setting) → `{ balance }`
    Same mutation and same fields as iOS (`ChannelPointsService.redeem`), with the
-   integrity token. Checks: reward read again and existing, enabled, not paused, in
+   integrity token; “Highlight My Message” sends `input` to the chat with its own mutation,
+   `sendHighlightedChatMessage`. Checks: reward read again and existing, enabled, not paused, in
    stock, not on cooldown, cost identical to the one read again, ≤ balance; `input`
    required if `requiresInput` (1 to 200 characters) and forbidden otherwise. Twitch
    error → `twitch` with its code.
@@ -432,12 +432,13 @@ oldest, which could be the ones the player is reading). On `expired`, the site a
 
 ## Settings (extension's window, local storage, no secret)
 
-- “Connection to the TwitchUnblock site” (on by default)
-- “Claim automatically (chests and drops)” (on by default; key `autoClaim`; also for
+- “Connect to Unblock” (on by default)
+- “Claim automatically” (on by default; key `autoClaim`; also for
   the chests and drops announced by Hermes, 0.3.0)
-- “Bets, votes and rewards from the site” (on by default, always subject to the real
+- “Predictions, votes and rewards” (on by default, always subject to the real
   click; key `allowSpend`)
-- “My proxy” (0.6.0): up to 5 HTTP proxies (key `proxies`: number → `{ address, user,
+- “Open Twitch links in Unblock” (off by default; key `openOnSite`)
+- “My proxies” (0.6.0): up to 5 HTTP proxies (key `proxies`: number → `{ address, user,
   password }`). The one secret in local storage: the proxy's password, which only goes to
   that proxy. Under Firefox, adding the first one asks for the optional `proxy` permission.
 

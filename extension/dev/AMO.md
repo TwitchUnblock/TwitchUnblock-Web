@@ -1,6 +1,6 @@
 # Publishing on addons.mozilla.org (AMO)
 
-TwitchUnblock Connect is listed on addons.mozilla.org:
+Unblock Connect is listed on addons.mozilla.org:
 <https://addons.mozilla.org/firefox/addon/twitchunblock-connect/>. Firefox installs it
 permanently from there and updates it automatically.
 
@@ -42,19 +42,19 @@ with its own source code zip. Upload it from the add-on's page in the Developer 
 
 ## Describe Add-on
 
-**Name:** TwitchUnblock Connect
+**Name:** Unblock Connect
 
 **Add-on URL:** `twitchunblock-connect`
 
 **Summary** (250 characters at most):
 
-> Lets the TwitchUnblock website use your Twitch session in this browser: channel points and
+> Lets the Unblock website use your Twitch session in this browser: channel points and
 > chests, drops, predictions, polls, raids, rewards, follows, clips and lives in 1440p+.
 > Your session never leaves the extension.
 
 **Description:**
 
-> TwitchUnblock Connect links the TwitchUnblock website (https://twitchunblock-web.pages.dev),
+> Unblock Connect links the Unblock website (https://twitchunblock-web.pages.dev),
 > a lightweight way to watch Twitch, with your Twitch account in this browser.
 >
 > With it, the website can:
@@ -83,7 +83,7 @@ with its own source code zip. Upload it from the add-on's page in the Developer 
 >
 > Open source (MIT): https://github.com/TwitchUnblock/TwitchUnblock-Web/tree/main/extension
 >
-> TwitchUnblock and this extension are not affiliated with or endorsed by Twitch.
+> Unblock and this extension are not affiliated with or endorsed by Twitch.
 
 - **This add-on is experimental:** no.
 - **Requires payment, non-free services or software, or additional hardware:** no.
@@ -93,7 +93,6 @@ with its own source code zip. Upload it from the add-on's page in the Developer 
 - **License:** MIT License (see [LICENSE](../LICENSE)).
 - **This add-on has a privacy policy:** yes → paste [PRIVACY.md](../PRIVACY.md).
 - **Homepage** (in the listing's details, once submitted): https://twitchunblock-web.pages.dev
-  (https://twitchunblock.vercel.app until 21 November 2026: change it by hand on AMO)
 
 ## Notes for Reviewers
 
@@ -119,16 +118,18 @@ with its own source code zip. Upload it from the add-on's page in the Developer 
 > - scripting: mutations need a Client-Integrity token; a www.twitch.tv tab (an open one,
 >   or an inactive, muted one opened and closed for it) makes Twitch's own POST
 >   https://gql.twitch.tv/integrity via executeScript (world MAIN, a function bundled in
->   background.js). No "tabs". With "Open twitch.tv on TwitchUnblock" on (off by default),
->   registerContentScripts adds redirect.js (channel/VOD/clip pages go to the website);
-> - proxy (optional, 0.6.0): "My proxy", HTTP proxies the user adds in the popup. Only
+>   background.js). No "tabs". With "Open Twitch links in Unblock" on (off by default),
+>   registerContentScripts adds redirect.js;
+> - proxy (optional, 0.6.0): "My proxies", HTTP proxies the user adds in the popup. Only
 >   while the website plays a live through one, the live's anonymous token, usher and
 >   playlist requests go through it (proxy.onRequest: the extension's own requests only);
 > - webRequest + webRequestAuthProvider: onAuthRequired gives that proxy its credentials
 >   (isProxy, same host and port), once per request. Nothing else is intercepted;
 > - hosts: *.twitch.tv; static.twitchcdn.net (watch statistics address); usher.ttvnw.net,
 >   *.playlist.ttvnw.net (live playlists: drops, 1440p, proxies); *.hls.ttvnw.net (HEAD on
->   segments, drops); the website's origin (content script).
+>   segments, drops); the website's origin (content script);
+>   player.kick.com (kick.js: the website's play, sound, volume and quality controls for
+>   Kick's embedded player; reads no account).
 >
 > Spending points (bets, votes, rewards), following, clips and the chat badge need a real
 > click on the website (navigator.userActivation); spending also needs the website's
@@ -138,10 +139,9 @@ with its own source code zip. Upload it from the add-on's page in the Developer 
 > https://twitchunblock-web.pages.dev and a live channel: the channel points button shows
 > the balance read by the extension. Any free Twitch account works.
 >
-> Source code: the Firefox package is built from the Chrome folder by
-> extension/dev/build-firefox.mjs (only manifest.json is rewritten, other files copied
-> unchanged, without dev/ and tests/). The source package (BUILD.md at its root) is
-> attached. Build: Node.js 22+, no npm dependencies: node extension/dev/build-firefox.mjs.
+> Source code: extension/dev/build-firefox.mjs builds the Firefox package from the Chrome
+> folder (only manifest.json is rewritten). The source package, with BUILD.md at its root,
+> is attached. Build: Node.js 22+, no npm dependencies: node extension/dev/build-firefox.mjs.
 > Tests: node extension/tests/run.mjs.
 
 Never put the developer's own Twitch login in these notes. If reviewers ask for an account,
@@ -149,12 +149,12 @@ create a dedicated test account for them.
 
 ## After submitting
 
-After **Submit Version**: Developer Hub → **My Add-ons** → TwitchUnblock Connect →
+After **Submit Version**: Developer Hub → **My Add-ons** → Unblock Connect →
 **Manage Status & Versions** → open the version. Fill in **Release notes** and, if the source
 code was not given during the submission, add it at the bottom (next to **Source code**,
 **Browse**), then **Save changes**.
 
-**Next versions by hand** (when the CI job can't run): Developer Hub → TwitchUnblock
+**Next versions by hand** (when the CI job can't run): Developer Hub → Unblock
 Connect → **Upload New Version** (the Firefox zip of the release), then the source zip, the
 version's release notes and the notes for reviewers.
 

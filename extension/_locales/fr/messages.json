@@ -1,15 +1,12 @@
 {
   "extName": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Relie le site TwitchUnblock à ta session Twitch : points, coffres, drops, récompenses, prédictions, sondages. Ta session reste ici."
+    "message": "Relie Unblock à votre session Twitch : points, drops, récompenses et sondages. La session reste ici."
   },
   "actionTitle": {
-    "message": "TwitchUnblock Connect"
-  },
-  "subtitle": {
-    "message": "Ta session Twitch pour le site TwitchUnblock"
+    "message": "Unblock Connect"
   },
   "stateTitle": {
     "message": "État"
@@ -26,19 +23,19 @@
     }
   },
   "sessionNone": {
-    "message": "Connecte-toi à twitch.tv dans ce navigateur."
+    "message": "Connectez-vous à twitch.tv"
   },
   "sessionInvalid": {
-    "message": "Session refusée par Twitch : reconnecte-toi à twitch.tv."
+    "message": "Votre session a expiré. Reconnectez-vous à twitch.tv."
   },
   "sessionError": {
-    "message": "Impossible de vérifier la session Twitch (réseau ?)."
+    "message": "Impossible de vérifier votre session. Vérifiez la connexion."
   },
   "openTwitch": {
     "message": "Ouvrir twitch.tv"
   },
   "integrityUntil": {
-    "message": "Jeton d'intégrité valable jusqu'au $DATE$",
+    "message": "Vérifié jusqu’au $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,151 +43,75 @@
     }
   },
   "integrityNone": {
-    "message": "Pas encore de jeton d'intégrité : il est obtenu à la première action qui en a besoin."
+    "message": "Pas encore vérifié"
   },
   "permsMissing": {
-    "message": "Le navigateur n'a pas accordé tous les accès dont l'extension a besoin (twitch.tv et le site TwitchUnblock)."
+    "message": "Des accès manquent."
   },
   "permsGrant": {
     "message": "Autoriser l'accès"
   },
   "permsHint": {
-    "message": "Si rien ne se passe : ouvre le gestionnaire de modules, choisis TwitchUnblock Connect, puis Permissions, et autorise tous les sites."
+    "message": "Rien ne se passe ? Dans les modules, ouvrez Permissions et autorisez tous les sites."
   },
   "settingsTitle": {
     "message": "Réglages"
   },
   "setSite": {
-    "message": "Connexion au site TwitchUnblock"
+    "message": "Connexion à Unblock"
   },
   "setSiteHelp": {
-    "message": "Le site peut lire tes points, drops, récompenses, prédictions et sondages, lire les directs en 1440p et plus par ton compte, et se servir de ta session pour les actions ci-dessous."
+    "message": "Points, drops, sondages et 1440p avec votre compte"
   },
   "setClaim": {
-    "message": "Obtenir automatiquement (coffres et drops)"
+    "message": "Réclamer automatiquement"
   },
   "setClaimHelp": {
-    "message": "Obtient les coffres bonus et les drops terminés pendant que tu regardes un direct sur le site."
+    "message": "Coffres et drops terminés"
   },
   "setSpend": {
-    "message": "Prédictions, votes et récompenses depuis le site"
+    "message": "Prédictions, votes et récompenses"
   },
   "setSpendHelp": {
-    "message": "Toujours après un vrai clic sur le site et sa confirmation."
+    "message": "Après votre clic et confirmation"
   },
   "setOpenOnSite": {
-    "message": "Ouvrir twitch.tv sur TwitchUnblock"
+    "message": "Ouvrir les liens Twitch ici"
   },
   "setOpenOnSiteHelp": {
-    "message": "Les pages de chaîne, de VOD, de clip et de catégorie de twitch.tv s’ouvrent sur le site. Connexion et réglages restent sur Twitch ; ajoute ?tu=0 à l’adresse pour y rester."
+    "message": "Ajoutez ?tu=0 à un lien pour rester sur Twitch"
   },
   "diagTitle": {
-    "message": "Diagnostic"
+    "message": "Test de connexion"
   },
   "diagButton": {
-    "message": "Lancer le diagnostic"
+    "message": "Tester la connexion"
   },
   "diagRunning": {
-    "message": "Vérification de la session et nouveau jeton d'intégrité… (quelques secondes)"
+    "message": "Vérification…"
   },
   "diagFailed": {
-    "message": "L'arrière-plan de l'extension n'a pas répondu."
-  },
-  "diagSessionOk": {
-    "message": "Session OK — @$LOGIN$ (id $ID$)",
-    "placeholders": {
-      "login": {
-        "content": "$1"
-      },
-      "id": {
-        "content": "$2"
-      }
-    }
+    "message": "L’extension n’a pas répondu. Rechargez-la et réessayez."
   },
   "diagSessionNone": {
-    "message": "Pas de session Twitch : le cookie auth-token est absent. Connecte-toi à twitch.tv."
+    "message": "Connectez-vous à twitch.tv puis vérifiez à nouveau."
   },
   "diagSessionInvalid": {
-    "message": "Session refusée par Twitch (expirée ou invalide)."
+    "message": "Votre session a expiré. Reconnectez-vous à twitch.tv."
   },
   "diagSessionError": {
-    "message": "Vérification de la session impossible : $CODE$",
+    "message": "Impossible de vérifier votre session ($CODE$).",
     "placeholders": {
       "code": {
         "content": "$1"
       }
     }
   },
-  "diagClientId": {
-    "message": "Client-ID du jeton : $ID$",
-    "placeholders": {
-      "id": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagAuthToken": {
-    "message": "auth-token : $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityOk": {
-    "message": "Jeton d'intégrité OK : $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityUntil": {
-    "message": "Expiration : $DATE$",
-    "placeholders": {
-      "date": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagDevice": {
-    "message": "Appareil : $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagVia": {
-    "message": "Obtenu par $VIA$",
-    "placeholders": {
-      "via": {
-        "content": "$1"
-      }
-    }
-  },
-  "viaTab": {
-    "message": "un onglet twitch.tv déjà ouvert"
-  },
-  "viaTemp": {
-    "message": "un onglet twitch.tv temporaire (refermé ensuite)"
-  },
   "diagIntegrityFail": {
-    "message": "Jeton d'intégrité impossible à obtenir ($DETAIL$).",
+    "message": "Twitch n’a pas vérifié ce navigateur ($DETAIL$).",
     "placeholders": {
       "detail": {
         "content": "$1"
-      }
-    }
-  },
-  "maskFormat": {
-    "message": "$HEAD$… ($LEN$ car.)",
-    "placeholders": {
-      "head": {
-        "content": "$1"
-      },
-      "len": {
-        "content": "$2"
       }
     }
   },
@@ -198,7 +119,7 @@
     "message": "Sécurité"
   },
   "securityText": {
-    "message": "Ta session Twitch et tes jetons ne sortent jamais de l'extension. Le site ne peut demander qu'une liste fermée d'actions ; prédictions, votes et récompenses exigent un vrai clic. Rien n'est envoyé ailleurs que chez Twitch. Pour le 1440p, le site ne reçoit que les playlists du direct, réécrites : les adresses des morceaux de vidéo, jamais ton jeton de lecture. Avec « Mon proxy », le jeton et les playlists du direct passent par ton proxy, chiffrés de bout en bout avec Twitch."
+    "message": "Votre session et vos jetons ne quittent jamais l’extension. Le site ne peut demander qu’une liste fixe d’actions, et les paris, votes et récompenses exigent votre clic. Nous n’envoyons des données qu’à Twitch. En 1440p, le site reçoit les adresses vidéo, jamais votre jeton de lecture. Avec votre proxy, le jeton et les playlists passent par lui, chiffrés jusqu’à Twitch."
   },
   "versionLabel": {
     "message": "Version $VERSION$",
@@ -212,16 +133,16 @@
     "message": "Mes proxys"
   },
   "proxyIntro": {
-    "message": "Pour le site TwitchUnblock : le jeton et les playlists du direct passent par ton proxy HTTP, la vidéo reste lue en direct. Jusqu’à 5, essayés dans l’ordre des sources du site (Réglages → Lecteur). Colle « identifiant:mot de passe@hôte:port » pour remplir les trois champs."
+    "message": "Le jeton et les playlists du direct passent par votre proxy HTTP. La vidéo reste directe. Jusqu’à 5. Collez utilisateur:motdepasse@hôte:port pour tout remplir."
   },
   "proxyChromeNote": {
-    "message": "Chrome : pendant qu’un direct passe par un proxy, les adresses du direct de Twitch passent par lui pour tout le navigateur (twitch.tv compris)."
+    "message": "Sous Chrome, le proxy s’applique aussi aux directs sur twitch.tv."
   },
   "proxyFirefoxNote": {
     "message": "Firefox : seules les requêtes de l’extension passent par le proxy."
   },
   "proxyStoredNote": {
-    "message": "Adresse, identifiant et mot de passe restent dans l’extension, dans ce navigateur : le site n’apprend que le numéro du proxy."
+    "message": "Enregistré dans ce navigateur seulement."
   },
   "proxyName": {
     "message": "Mon proxy"
@@ -241,7 +162,7 @@
     "message": "Autoriser Firefox à passer par le proxy"
   },
   "proxyPermHint": {
-    "message": "Sans cette autorisation, Firefox ne laisse pas l’extension passer par un proxy. Tu peux l’accorder plus tard dans about:addons."
+    "message": "Firefox exige cette permission pour un proxy. Vous pouvez l’accorder plus tard dans about:addons."
   },
   "proxyAddress": {
     "message": "hôte:port"
@@ -262,16 +183,16 @@
     "message": "Test…"
   },
   "proxyBadAddress": {
-    "message": "Adresse refusée : hôte:port (http:// facultatif)."
+    "message": "Utilisez le format hôte:port"
   },
   "proxyOk": {
     "message": "Twitch répond par ce proxy"
   },
   "proxyUnreachable": {
-    "message": "Pas de réponse du proxy (adresse, port, réseau)"
+    "message": "Le proxy n’a pas répondu. Vérifiez l’adresse et le port."
   },
   "proxyAuth": {
-    "message": "Identifiants absents ou refusés par le proxy (407)"
+    "message": "Le proxy a refusé l’identifiant ou le mot de passe"
   },
   "proxyRefused": {
     "message": "Twitch refuse par ce proxy ($CODE$)",
@@ -285,12 +206,18 @@
     "message": "Un autre proxy sert en ce moment : réessaie dans quelques secondes"
   },
   "proxyConflict": {
-    "message": "Une autre extension (VPN, TTV LOL PRO…) ou une règle de Chrome tient déjà son proxy"
+    "message": "Une autre extension ou une règle contrôle le proxy"
   },
   "proxyPermission": {
     "message": "Firefox n’a pas permis à l’extension de passer par un proxy"
   },
   "proxyInUse": {
     "message": "en service"
+  },
+  "language": {
+    "message": "Langue"
+  },
+  "diagOk": {
+    "message": "Tout est en ordre"
   }
 }

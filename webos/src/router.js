@@ -8,7 +8,8 @@
 //  onShow?(), onHide?(), destroy?() }. onBack rend vrai s'il a géré Retour.
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { exitApp, focusEl, popLayer, pushLayer, restoreFocus, topLayer } from './nav.js'
+import { focusEl, popLayer, pushLayer, restoreFocus, topLayer } from './nav.js'
+import { exitApp } from './platform.js'
 
 const $ = (sel, root = document) => root.querySelector(sel)
 
@@ -44,6 +45,7 @@ function paintTopbar() {
   const bar = topbar()
   const onTab = stack.length === 1
   bar.hidden = !onTab
+  bar.classList.toggle('over', currentTab === 'home')
   for (const b of bar.querySelectorAll('[data-tab]')) b.classList.toggle('on', b.dataset.tab === currentTab)
 }
 

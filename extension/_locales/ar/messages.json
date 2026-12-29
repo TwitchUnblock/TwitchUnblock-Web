@@ -1,15 +1,12 @@
 {
   "extName": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "يربط موقع TwitchUnblock بجلسة Twitch الخاصة بك: النقاط والصناديق وDrops والمكافآت والتوقعات والاستطلاعات. تبقى الجلسة في هذه الإضافة."
+    "message": "يربط Unblock بجلستك في Twitch: النقاط والمكافآت والتصويت. جلستك تبقى هنا."
   },
   "actionTitle": {
-    "message": "TwitchUnblock Connect"
-  },
-  "subtitle": {
-    "message": "جلسة Twitch الخاصة بك لموقع TwitchUnblock"
+    "message": "Unblock Connect"
   },
   "stateTitle": {
     "message": "الحالة"
@@ -26,19 +23,19 @@
     }
   },
   "sessionNone": {
-    "message": "سجّل الدخول إلى twitch.tv في هذا المتصفح."
+    "message": "سجّل الدخول إلى twitch.tv"
   },
   "sessionInvalid": {
-    "message": "رفض Twitch هذه الجلسة. سجّل الدخول إلى twitch.tv مرة أخرى."
+    "message": "انتهت جلستك. سجّل الدخول إلى twitch.tv من جديد."
   },
   "sessionError": {
-    "message": "تعذر التحقق من جلسة Twitch. قد تكون المشكلة في الشبكة."
+    "message": "تعذّر التحقق من جلستك. تحقق من الاتصال."
   },
   "openTwitch": {
     "message": "فتح twitch.tv"
   },
   "integrityUntil": {
-    "message": "رمز السلامة صالح حتى $DATE$",
+    "message": "تم التحقق حتى $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,151 +43,75 @@
     }
   },
   "integrityNone": {
-    "message": "لا يوجد رمز سلامة بعد. يتم الحصول عليه عند أول إجراء يتطلب ذلك."
+    "message": "لم يتم التحقق بعد"
   },
   "permsMissing": {
-    "message": "لم يمنح المتصفح الإضافة جميع أذونات الوصول التي تحتاج إليها (twitch.tv وموقع TwitchUnblock)."
+    "message": "بعض الأذونات مفقودة."
   },
   "permsGrant": {
     "message": "السماح بالوصول"
   },
   "permsHint": {
-    "message": "إذا لم يحدث شيء، فافتح مدير الإضافات واختر TwitchUnblock Connect، ثم اختر «الأذونات» واسمح بالوصول إلى جميع المواقع."
+    "message": "لا شيء يحدث؟ من مدير الإضافات افتح الأذونات واسمح بكل المواقع."
   },
   "settingsTitle": {
     "message": "الإعدادات"
   },
   "setSite": {
-    "message": "الاتصال بموقع TwitchUnblock"
+    "message": "الاتصال بـ Unblock"
   },
   "setSiteHelp": {
-    "message": "يسمح للموقع بقراءة نقاطك وDrops والمكافآت والتوقعات والاستطلاعات، وتشغيل عمليات البث المباشر بدقة 1440p أو أعلى باستخدام حسابك، واستخدام جلستك لتنفيذ الإجراءات أدناه."
+    "message": "النقاط والمكافآت والتصويت و1440p بحسابك"
   },
   "setClaim": {
-    "message": "المطالبة تلقائيًا (الصناديق وDrops)"
+    "message": "استلام تلقائي"
   },
   "setClaimHelp": {
-    "message": "تتم المطالبة بصناديق المكافآت وDrops المكتملة أثناء مشاهدة بث مباشر على الموقع."
+    "message": "الصناديق والمكافآت المكتملة"
   },
   "setSpend": {
-    "message": "التوقعات والتصويت والمكافآت من الموقع"
+    "message": "التوقعات والتصويت والمكافآت"
   },
   "setSpendHelp": {
-    "message": "لا يتم تنفيذ هذه الإجراءات إلا بعد نقرة فعلية على الموقع وتأكيد منك."
+    "message": "فقط بعد نقرتك وتأكيدك"
   },
   "setOpenOnSite": {
-    "message": "فتح twitch.tv على TwitchUnblock"
+    "message": "فتح روابط Twitch هنا"
   },
   "setOpenOnSiteHelp": {
-    "message": "يتم فتح صفحات القنوات ومقاطع VOD والمقاطع والتصنيفات على twitch.tv في موقع TwitchUnblock. وتبقى صفحات تسجيل الدخول والإعدادات على Twitch. للبقاء على Twitch، أضف ?tu=0 إلى العنوان."
+    "message": "أضف ?tu=0 إلى الرابط للبقاء في Twitch"
   },
   "diagTitle": {
-    "message": "التشخيص"
+    "message": "فحص الاتصال"
   },
   "diagButton": {
-    "message": "تشغيل التشخيص"
+    "message": "افحص الاتصال"
   },
   "diagRunning": {
-    "message": "جارٍ التحقق من الجلسة والحصول على رمز سلامة جديد… قد يستغرق ذلك بضع ثوانٍ."
+    "message": "جارٍ الفحص…"
   },
   "diagFailed": {
-    "message": "لم يستجب المكوّن الخلفي للإضافة."
-  },
-  "diagSessionOk": {
-    "message": "الجلسة صالحة — @$LOGIN$ (المعرّف $ID$)",
-    "placeholders": {
-      "login": {
-        "content": "$1"
-      },
-      "id": {
-        "content": "$2"
-      }
-    }
+    "message": "لم تستجب الإضافة. أعد تحميلها وحاول مرة أخرى."
   },
   "diagSessionNone": {
-    "message": "لا توجد جلسة Twitch: ملف تعريف الارتباط auth-token مفقود. سجّل الدخول إلى twitch.tv."
+    "message": "سجّل الدخول إلى twitch.tv ثم افحص من جديد."
   },
   "diagSessionInvalid": {
-    "message": "رفض Twitch الجلسة لأنها منتهية الصلاحية أو غير صالحة."
+    "message": "انتهت جلستك. سجّل الدخول إلى twitch.tv من جديد."
   },
   "diagSessionError": {
-    "message": "فشل التحقق من الجلسة: $CODE$",
+    "message": "تعذّر التحقق من جلستك ($CODE$).",
     "placeholders": {
       "code": {
         "content": "$1"
       }
     }
   },
-  "diagClientId": {
-    "message": "Client-ID للرمز: $ID$",
-    "placeholders": {
-      "id": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagAuthToken": {
-    "message": "auth-token: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityOk": {
-    "message": "رمز السلامة صالح: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityUntil": {
-    "message": "تاريخ انتهاء الصلاحية: $DATE$",
-    "placeholders": {
-      "date": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagDevice": {
-    "message": "الجهاز: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagVia": {
-    "message": "تم الحصول عليه عبر $VIA$",
-    "placeholders": {
-      "via": {
-        "content": "$1"
-      }
-    }
-  },
-  "viaTab": {
-    "message": "علامة تبويب مفتوحة لموقع twitch.tv"
-  },
-  "viaTemp": {
-    "message": "علامة تبويب مؤقتة لموقع twitch.tv (يتم إغلاقها بعد ذلك)"
-  },
   "diagIntegrityFail": {
-    "message": "رمز السلامة غير متاح ($DETAIL$).",
+    "message": "لم يتحقق Twitch من هذا المتصفح ($DETAIL$).",
     "placeholders": {
       "detail": {
         "content": "$1"
-      }
-    }
-  },
-  "maskFormat": {
-    "message": "$HEAD$… ($LEN$ حرفًا)",
-    "placeholders": {
-      "head": {
-        "content": "$1"
-      },
-      "len": {
-        "content": "$2"
       }
     }
   },
@@ -198,7 +119,7 @@
     "message": "الأمان"
   },
   "securityText": {
-    "message": "لا تغادر جلسة Twitch والرموز الخاصة بك الإضافة مطلقاً. يمكن للموقع أن يطلب تنفيذ قائمة محددة من الإجراءات فقط، وتتطلب التوقعات والتصويت والمكافآت نقرة فعلية. لا يتم إرسال أي شيء إلى أي جهة سوى Twitch. بالنسبة إلى دقة 1440p، يحصل الموقع على قوائم تشغيل البث المباشر بعد إعادة كتابتها فقط، وهي عناوين أجزاء الفيديو، ولا يحصل مطلقاً على رمز التشغيل الخاص بك. عند استخدام «الخادم الوكيل الخاص بي»، يمر رمز البث المباشر وقوائم التشغيل عبر الخادم الوكيل الخاص بك، مع التشفير من الطرف إلى الطرف مع Twitch."
+    "message": "جلستك ورموزك لا تغادر الإضافة. لا يمكن للموقع إلا طلب قائمة محددة من الإجراءات، والتوقعات والتصويت والمكافآت تتطلب نقرتك. لا نرسل البيانات إلا إلى Twitch. في 1440p يتلقى الموقع عناوين الفيديو، وليس رمز التشغيل. مع وكيلك الخاص يمر الرمز وقوائم التشغيل عبره مشفرة حتى Twitch."
   },
   "versionLabel": {
     "message": "الإصدار $VERSION$",
@@ -212,16 +133,16 @@
     "message": "الخوادم الوكيلة الخاصة بي"
   },
   "proxyIntro": {
-    "message": "لموقع TwitchUnblock: يمر رمز البث المباشر وقوائم التشغيل عبر خادم HTTP الوكيل الخاص بك، بينما تتم قراءة الفيديو مباشرة. يمكنك إضافة 5 خوادم وكيلة كحد أقصى، ويتم تجربتها حسب ترتيب مصادر الموقع في «الإعدادات» ثم «المشغّل». الصق «user:password@host:port» لملء الحقول الثلاثة."
+    "message": "يمر رمز البث وقوائم تشغيله عبر وكيل HTTP الخاص بك، والفيديو مباشر. حتى 5. الصق user:password@host:port لملء الحقول."
   },
   "proxyChromeNote": {
-    "message": "في Chrome، أثناء مرور بث مباشر عبر خادم وكيل، تمر عناوين البث المباشر على Twitch عبره في المتصفح بالكامل، بما في ذلك twitch.tv."
+    "message": "في Chrome ينطبق الوكيل أيضًا على البث في twitch.tv."
   },
   "proxyFirefoxNote": {
     "message": "في Firefox، تمر طلبات الإضافة فقط عبر الخادم الوكيل."
   },
   "proxyStoredNote": {
-    "message": "تبقى بيانات العنوان واسم المستخدم وكلمة المرور في الإضافة داخل هذا المتصفح. ولا يعرف الموقع إلا رقم الخادم الوكيل."
+    "message": "يُحفظ في هذا المتصفح فقط."
   },
   "proxyName": {
     "message": "الخادم الوكيل الخاص بي"
@@ -241,7 +162,7 @@
     "message": "السماح لـ Firefox باستخدام الخادم الوكيل"
   },
   "proxyPermHint": {
-    "message": "بدون هذا الإذن، لن يسمح Firefox للإضافة باستخدام خادم وكيل. يمكنك منحه لاحقاً من about:addons."
+    "message": "يحتاج Firefox هذا الإذن لاستخدام وكيل. يمكنك منحه لاحقًا من about:addons."
   },
   "proxyAddress": {
     "message": "host:port"
@@ -262,16 +183,16 @@
     "message": "جارٍ الاختبار…"
   },
   "proxyBadAddress": {
-    "message": "تم رفض العنوان. استخدم التنسيق host:port (‏http:// اختياري)."
+    "message": "استخدم الصيغة host:port"
   },
   "proxyOk": {
     "message": "يستجيب Twitch عبر هذا الخادم الوكيل"
   },
   "proxyUnreachable": {
-    "message": "لا توجد استجابة من الخادم الوكيل (العنوان أو المنفذ أو الشبكة)"
+    "message": "لم يستجب الوكيل. تحقق من العنوان والمنفذ."
   },
   "proxyAuth": {
-    "message": "بيانات الاعتماد مفقودة أو رفضها الخادم الوكيل (407)"
+    "message": "رفض الوكيل اسم المستخدم أو كلمة المرور"
   },
   "proxyRefused": {
     "message": "يرفض Twitch الاتصال عبر هذا الخادم الوكيل ($CODE$)",
@@ -285,12 +206,18 @@
     "message": "يوجد خادم وكيل آخر قيد الاستخدام حالياً. حاول مرة أخرى بعد بضع ثوانٍ"
   },
   "proxyConflict": {
-    "message": "توجد إضافة أخرى (VPN أو TTV LOL PRO…) أو سياسة Chrome تتحكم بالفعل في إعدادات الخادم الوكيل"
+    "message": "إضافة أخرى أو سياسة تتحكم في الوكيل"
   },
   "proxyPermission": {
     "message": "لم يسمح Firefox للإضافة باستخدام خادم وكيل"
   },
   "proxyInUse": {
     "message": "قيد الاستخدام"
+  },
+  "language": {
+    "message": "اللغة"
+  },
+  "diagOk": {
+    "message": "كل شيء سليم"
   }
 }

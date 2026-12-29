@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TwitchUnblock</title>
+  <title>Unblock</title>
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -19,12 +19,13 @@
       // Syntaxe réécrite pour Chromium 79 (webOS 6, TV de 2021) à la fabrication.
       var MIN_CHROME = 79
       var TEXTS = {
-        en: { old: 'This TV’s browser is too old for TwitchUnblock (Chromium {v}). It needs webOS 6 (2021 TVs) or newer.', fail: 'TwitchUnblock couldn’t start.' },
-        fr: { old: 'Le navigateur de cette TV est trop ancien pour TwitchUnblock (Chromium {v}) : il faut webOS 6 (TV de 2021) ou plus récent.', fail: 'TwitchUnblock n’a pas pu démarrer.' },
-        es: { old: 'El navegador de este televisor es demasiado antiguo para TwitchUnblock (Chromium {v}): hace falta webOS 6 (televisores de 2021) o más reciente.', fail: 'TwitchUnblock no se pudo iniciar.' },
-        it: { old: 'Il browser di questa TV è troppo vecchio per TwitchUnblock (Chromium {v}): serve webOS 6 (TV del 2021) o più recente.', fail: 'TwitchUnblock non è riuscito ad avviarsi.' },
-        ru: { old: 'Браузер этого телевизора слишком старый для TwitchUnblock (Chromium {v}): нужен webOS 6 (телевизоры 2021 года) или новее.', fail: 'Не удалось запустить TwitchUnblock.' },
-        zh: { old: '這台電視的瀏覽器版本太舊，無法使用 TwitchUnblock（Chromium {v}）：需要 webOS 6（2021 年的電視）或更新版本。', fail: 'TwitchUnblock 無法啟動。' }
+        en: { old: 'This TV’s browser is too old for Unblock (Chromium {v}). It needs Chromium 79 or newer: LG TVs from 2021, Samsung TVs from 2022.', fail: 'Unblock couldn’t start.' },
+        fr: { old: 'Le navigateur de cette TV est trop ancien pour Unblock (Chromium {v}) : il faut Chromium 79 ou plus récent (TV LG de 2021, TV Samsung de 2022).', fail: 'Unblock n’a pas pu démarrer.' },
+        es: { old: 'El navegador de este televisor es demasiado antiguo para Unblock (Chromium {v}): hace falta Chromium 79 o más reciente (LG de 2021, Samsung de 2022).', fail: 'Unblock no se pudo iniciar.' },
+        it: { old: 'Il browser di questa TV è troppo vecchio per Unblock (Chromium {v}): serve Chromium 79 o più recente (LG del 2021, Samsung del 2022).', fail: 'Unblock non è riuscito ad avviarsi.' },
+        ru: { old: 'Браузер этого телевизора слишком старый для Unblock (Chromium {v}): нужен Chromium 79 или новее (LG 2021 года, Samsung 2022 года).', fail: 'Не удалось запустить Unblock.' },
+        zh: { old: '這台電視的瀏覽器版本太舊，無法使用 Unblock（Chromium {v}）：需要 Chromium 79 或更新版本（2021 年起的 LG、2022 年起的 Samsung）。', fail: 'Unblock 無法啟動。' },
+        ar: { old: 'متصفح هذا التلفاز قديم جدًا على Unblock (Chromium {v}). يلزم Chromium 79 أو أحدث: تلفاز LG من 2021 أو Samsung من 2022.', fail: 'تعذّر تشغيل Unblock.' }
       }
       var T = TEXTS[String(navigator.language || 'en').slice(0, 2).toLowerCase()] || TEXTS.en
       var msg = document.getElementById('boot-msg')
@@ -33,7 +34,8 @@
         if (!lastError) lastError = String(message) + (line ? ' (' + String(source || '').split('/').pop() + ':' + line + ')' : '')
       }
       document.addEventListener('keydown', function (e) {
-        if (window.__tuBooted || (e.keyCode !== 461 && e.keyCode !== 27)) return
+        if (window.__tuBooted || (e.keyCode !== 461 && e.keyCode !== 10009 && e.keyCode !== 27)) return
+        if (window.tizen) { window.tizen.application.getCurrentApplication().exit(); return }
         var sys = window.webOSSystem || window.PalmSystem
         if (sys && typeof sys.platformBack === 'function') sys.platformBack()
         else window.close()

@@ -52,7 +52,7 @@
 //    LIVE_IPV6        « 1 » : serveur joignable en IPv4 et en IPv6, les
 //                     chaînes de cette source sont réparties entre les deux
 //                     adresses (live-share.mjs). Le conteneur doit avoir une
-//                     IPv6 (DOCUMENTATION.md) ; si elle ne marche pas, tout repasse par
+//                     IPv6 (docs/relay.md) ; si elle ne marche pas, tout repasse par
 //                     l'IPv4. Vide = une seule adresse.
 //    STATS_WORKER     Worker qui relève les compteurs de ce relais, minute par
 //                     minute (POST /minutes, signé par sa clé ; minutes.mjs) :
@@ -94,7 +94,7 @@ if (PUBLIC_ORIGIN) {
   let ok = false
   try { const u = new URL(PUBLIC_ORIGIN); ok = /^https?:$/.test(u.protocol) && Boolean(u.hostname) } catch {}
   if (!ok) {
-    console.error(`PUBLIC_ORIGIN invalide (« ${PUBLIC_ORIGIN} ») : mettre RELAY_DOMAIN=… dans le fichier .env (README, « Video relay »).`)
+    console.error(`PUBLIC_ORIGIN invalide (« ${PUBLIC_ORIGIN} ») : mettre RELAY_DOMAIN=… dans le fichier .env (docs/relay.md).`)
     process.exit(1)
   }
 }
@@ -139,12 +139,12 @@ const CORS = {
  *  l'origine file://<id de l'app>-webos ; selon la version, l'en-tête peut
  *  aussi valoir « null » ou « file:// ». La première ne vient que de cette
  *  app (un site est toujours en http(s)) ; les deux autres, qu'un site peut
- *  obtenir (iframe isolée…), ne passent que depuis une TV LG (agent
- *  « Web0S »), qu'un site ne peut pas imiter dans le navigateur de ses
+ *  obtenir (iframe isolée…), ne passent que depuis une TV LG ou Samsung
+ *  (agent « Web0S » ou « Tizen »), qu'un site ne peut pas imiter dans le navigateur de ses
  *  visiteurs. Acceptées quelle que soit ALLOWED_ORIGINS : l'app se sert du
  *  relais officiel et de celui de Sofia (source « bg »). */
 const TV_APP_ORIGIN = 'file://com.mxfia19.twitchunblock-webos'
-const tvAppOk = (o, ua) => o === TV_APP_ORIGIN || ((o === 'null' || o === 'file://') && /\bWeb0S\b/i.test(ua || ''))
+const tvAppOk = (o, ua) => o === TV_APP_ORIGIN || ((o === 'null' || o === 'file://') && /\b(Web0S|Tizen)\b/i.test(ua || ''))
 
 /** Un autre site ne se sert pas du relais (ni de sa bande passante) : son
  *  origine est refusée. Sans en-tête Origin (lecteur natif de Safari, VLC),

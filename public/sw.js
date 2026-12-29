@@ -7,8 +7,8 @@ const CACHE = 'tu-shell-v1'
 // main.js) : un cache à part, au nom qui ne change pas — changer celui du
 // site coupait le réabonnement automatique. L'ancien est encore lu.
 const PUSH_CACHE = 'tu-push'
-// Clés gardées : « / » (index.html), « /stats », « /apps », « /__push-api » et les
-// fichiers sans query (voir fetch).
+// Clés gardées : « / » (index.html), « /stats », « /apps », « /__push-api » et les fichiers
+// sans query (voir fetch).
 const keptKey = (u) => !u.search && (['/', '/stats', '/apps', '/__push-api'].includes(u.pathname) || /\.[a-z0-9]+$/i.test(u.pathname))
 
 self.addEventListener('install', () => self.skipWaiting())
@@ -36,6 +36,8 @@ self.addEventListener('fetch', (e) => {
   // Page du transfert entre les adresses du site (move.js) : jamais en cache,
   // et surtout pas rangée sous « / » à la place de la coque.
   if (url.pathname === '/move' || url.pathname === '/move.html') return
+  // App TV (webos/) : elle a sa page, et rien d'elle n'est rangé sous « / ».
+  if (/^\/tv(\/|$)/.test(url.pathname)) return
   // Tableau de bord du propriétaire : pareil.
   if (/^\/dashboard(\.html)?$/.test(url.pathname)) return
   // Une entrée par fichier, sans la query : les pages du site (/channel/…,
@@ -79,7 +81,7 @@ const FAILED = Symbol('échec')
 self.addEventListener('push', (e) => {
   let data = {}
   try { data = e.data ? e.data.json() : {} } catch {}
-  e.waitUntil(self.registration.showNotification(data.title || 'TwitchUnblock', {
+  e.waitUntil(self.registration.showNotification(data.title || 'Unblock', {
     body: data.body || '',
     icon: data.icon || '/assets/icons/icon-192.png',
     badge: '/assets/icons/icon-192.png',

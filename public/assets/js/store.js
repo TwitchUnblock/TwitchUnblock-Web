@@ -61,9 +61,6 @@ export const DEFAULT_PREFS = {
   shareUsage: true,
   chatSync: true,
   multiChat: true,   // multi-live : chat du direct qui a le son (grand écran)
-  // Multi-live à deux vidéos, plus large que haut : un chat sous chacune
-  // (« Un chat sous chaque vidéo »), coupé par défaut.
-  multiSplitChat: false,
   autoRaid: true,
   clickPause: true,  // un clic sur la vidéo met en pause (ordinateur)
   theatreBar: false, // mode théâtre : barre du haut toujours là (sinon avec les commandes)
@@ -86,11 +83,23 @@ export const DEFAULT_PREFS = {
   // « Chaînes live pour toi » et « Les spectateurs de … regardent aussi »
   // (recs.js), sur cet appareil : pas synchronisé avec l'app.
   showRecommendations: true,
+  // Chaînes de Twitch et de Kick : accueil, navigation, recherche, colonne et
+  // chaînes suivies. L'un des deux reste toujours affiché.
+  showTwitch: true,
+  showKick: true,
+  // Durée du direct sous les spectateurs, dans la colonne des chaînes suivies.
+  sidebarTime: true,
+  // La vidéo continue en petit dans un coin quand on quitte sa page.
+  miniPlayer: true,
   // « Reprendre les VODs » : position retenue dans chaque VOD, rangée
   // « Reprendre » de l'accueil, barre violette des vignettes. Coupé : rien
   // n'est lu ni écrit (ce qui était gardé reste, pour le jour où il revient).
   vodProgress: true,
   highlightWords: [],
+  // Messages de suite de la même personne : son nom une seule fois.
+  groupMessages: true,
+  // Images des liens du chat (sites connus seulement).
+  chatImages: false,
   hideBots: false,
   // « X a offert un sub à Y » masqués (le résumé d'un lot reste). Coupé par défaut.
   hideGiftSubs: false,
@@ -177,15 +186,18 @@ export function qualityPrefOf(name) {
   return m && Number(m[1]) > 0 ? String(Number(m[1])) : 'auto'
 }
 
+// L'app TV du site (/tv/) a son propre client Twitch, donc son propre jeton.
+const TOKEN_KEY = () => globalThis.TU_CONFIG?.tokenKey || 'twitch_token'
+
 export const store = {
   // ── Session Twitch ──────────────────────────────────────────────────────
   // try/catch : stockage bloqué (navigation privée stricte…) ne doit pas
   // empêcher le site de démarrer.
-  get token() { try { return localStorage.getItem('twitch_token') } catch { return null } },
+  get token() { try { return localStorage.getItem(TOKEN_KEY()) } catch { return null } },
   set token(v) {
     try {
-      if (v) localStorage.setItem('twitch_token', v)
-      else localStorage.removeItem('twitch_token')
+      if (v) localStorage.setItem(TOKEN_KEY(), v)
+      else localStorage.removeItem(TOKEN_KEY())
     } catch {}
   },
 

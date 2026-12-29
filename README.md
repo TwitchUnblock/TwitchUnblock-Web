@@ -1,96 +1,147 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/TwitchUnblock/TwitchUnblock/master/assets/icons/previews/Purple.png" width="112" alt="TwitchUnblock icon">
+<img src=".github/images/banner.webp" width="100%" alt="The Unblock logo over soft patches of blue, violet and pink">
 
-# TwitchUnblock — Web
+# Unblock
 
-**Twitch lives and VODs in your browser: no subscription, nothing to install, and the real chat.**
+**Born from annoying ads**
 
-<a href="https://twitchunblock-web.pages.dev"><img src="https://img.shields.io/badge/Open%20the%20website-twitchunblock--web.pages.dev-9146ff?style=for-the-badge" alt="Open the website"></a>
+[![Discord](https://shieldcn.dev/discord/online-members/cEsMRdxsVq.svg?variant=secondary)](https://discord.gg/cEsMRdxsVq)
+[![GitHub stars](https://shieldcn.dev/github/stars/TwitchUnblock/TwitchUnblock-Web.svg?variant=secondary)](https://github.com/TwitchUnblock/TwitchUnblock-Web/stargazers)
+[![Contributors](https://shieldcn.dev/github/contributors/TwitchUnblock/TwitchUnblock-Web.svg?variant=secondary)](https://github.com/TwitchUnblock/TwitchUnblock-Web/graphs/contributors)
+[![Last commit](https://shieldcn.dev/github/last-commit/TwitchUnblock/TwitchUnblock-Web.svg?variant=secondary)](https://github.com/TwitchUnblock/TwitchUnblock-Web/commits)
+[![Firefox extension](https://shieldcn.dev/amo/v/twitchunblock-connect.svg?variant=secondary&label=extension)](https://addons.mozilla.org/firefox/addon/twitchunblock-connect/)
 
-[![Discord](https://img.shields.io/badge/Discord-join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/cEsMRdxsVq)
-[![Firefox Add-ons](https://img.shields.io/badge/extension-Firefox%20Add--ons-FF7139?logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/twitchunblock-connect/)
-[![Self-host with Docker](https://img.shields.io/badge/self--host-Docker-2496ED?logo=docker&logoColor=white)](#self-hosting-with-docker)
-
-[iPhone & iPad app](https://github.com/TwitchUnblock/TwitchUnblock) · [Android](https://github.com/TwitchUnblock/TwitchUnblock-Android) · [Full documentation](DOCUMENTATION.md) · [Discord](https://discord.gg/cEsMRdxsVq)
+[iPhone and iPad](https://github.com/TwitchUnblock/TwitchUnblock) · [Android](https://github.com/TwitchUnblock/TwitchUnblock-Android) · [TV](#tv) · [Docker](#self-hosting) · [Documentation](DOCUMENTATION.md)
 
 </div>
 
-> [!NOTE]
-> **New address since 21 November 2026:** twitchunblock-web.pages.dev (twitchunblock.vercel.app is paused by Vercel).
-> **Vibe-coded project:** built with AI coding assistants, prompted, reviewed and tested by a human.
-> Bug reports on Discord help a lot.
-
 ## Features
 
-#### 📺 Player
-- **Lives from the source you pick:** the Moldova relay (test) or official Twitch, a few seconds behind live. Channel ad breaks are explained, and the sound comes back after them; during a break, the live keeps going on your other source, or in 360p through Twitch’s preview stream.
-- **Rewind a live**, pick the quality (Source, including 1440p on VODs, or 1440p and up on lives with the extension), change the speed, skip ±10 s, and use theatre mode, picture in picture or the mini player.
-- **VODs** resume where you left off, with chapters, muted parts, preview thumbnails and the real time of day. Download a whole VOD or a part of it.
-- **Multi-live:** up to four lives and VODs side by side, with the chat of the one you hear.
+<p align="center">
+  <img src=".github/images/channel.webp" width="49%" alt="A channel page: the live, the channel’s description and the chat">
+  <img src=".github/images/multi-live.webp" width="49%" alt="Four lives from Twitch and Kick playing side by side">
+  <img src=".github/images/browse.webp" width="49%" alt="Categories from Twitch and Kick, the most watched first">
+  <img src=".github/images/category.webp" width="49%" alt="The lives of a category">
+  <img src=".github/images/kick-channel.webp" width="49%" alt="A Kick live with its chat">
+  <img src=".github/images/following.webp" width="49%" alt="Following: live channels from both sites and followed categories">
+  <img src=".github/images/search.webp" width="49%" alt="The search, with channels and categories from both sites">
+  <img src=".github/images/mini-player.webp" width="49%" alt="A live playing in the corner over the Browse page">
+  <img src=".github/images/clips.webp" width="49%" alt="The clips of a channel, the most watched first">
+  <img src=".github/images/settings.webp" width="49%" alt="The settings menu open over the home page">
+  <img src=".github/images/light.webp" width="49%" alt="The home page in the light theme">
+  <img src=".github/images/green.webp" width="49%" alt="A live and its chat in a black and green theme">
+</p>
 
-#### 💬 Chat
-- **Straight from Twitch IRC:** Twitch, BTTV, FFZ and 7TV emotes, badges, recent messages, an emote picker and favorites.
-- **Pinned messages, predictions, hype trains, the drops card and bot commands.** On VODs, the chat replays in sync.
-- Highlights, filters, hidden emotes, and the chat of offline channels.
-- **Who's in the chat**, and tools for moderators: delete a message, timeout, ban.
+<p align="center">
+  <img src=".github/images/phone-home.webp" width="24%" alt="The home page on a phone">
+  <img src=".github/images/phone-browse.webp" width="24%" alt="Categories on a phone">
+  <img src=".github/images/phone-following.webp" width="24%" alt="Followed channels on a phone">
+  <img src=".github/images/phone-channel.webp" width="24%" alt="A channel and its chat on a phone">
+</p>
 
-#### 🧭 Browse
-- **Top streams without logging in**, your followed channels once logged in (by viewers or the ones you watch most), categories filtered by language or tag, search (even while watching), schedules and clips.
-- Pin streamers, hide channels, categories or tags, and preview a card by hovering it.
-- **Live channels for you** under your followed channels, and what a channel's viewers also watch, like Twitch's left column.
-- **Twitch-style links:** replace `twitch.tv` with the site's address, as in `/xqc`, `/xqc/clips` or `/videos/…`.
+<p align="center">
+  <a href="DOCUMENTATION.md#features"><b>See more features</b></a>
+</p>
 
-#### ⚙️ And also
-- **Live notifications**, even with the site closed. History, progress and settings are synced with your Twitch account.
-- Themes, keyboard shortcuts, 7 languages, and you can **install it as an app** (PWA).
+## Unblock Connect
 
-**Everything, in detail:** [DOCUMENTATION.md](DOCUMENTATION.md#features) · **every setting:** [Settings reference](DOCUMENTATION.md#settings-reference)
+A website can't use your twitch.tv session. This small browser extension lets the site use it, and the session never leaves the extension.
 
-## TwitchUnblock Connect
+<p align="center">
+  <img src=".github/images/extension.webp" width="340" alt="The extension window: account, settings, proxies and connection">
+</p>
 
-A website can't use your twitch.tv session. This small browser extension lets the site use it, and the session never leaves the extension. It adds **channel points and bonus chests, drops, predictions, polls, raids, follows, clips, your chat badge, 1440p and ad-free lives with your sub, your yearly Twitch Recap, live channels picked for your account**.
+<p align="center">
+  <a href="https://addons.mozilla.org/firefox/addon/twitchunblock-connect/"><img src="https://shieldcn.dev/badge/Firefox-ff7139.svg?logo=firefoxbrowser" alt="Firefox"></a>
+  <a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest"><img src="https://shieldcn.dev/badge/Chrome-4285f4.svg?logo=googlechrome" alt="Chrome"></a>
+  <a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest"><img src="https://shieldcn.dev/badge/Edge-0078d7.svg?logo=ri:FaEdge" alt="Edge"></a>
+  <a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest"><img src="https://shieldcn.dev/badge/Brave-fb542b.svg?logo=brave" alt="Brave"></a>
+</p>
 
-**[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/twitchunblock-connect/)** · **[Chrome, Edge, Brave](https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest)** (zip) · [install guide](extension/INSTALL.md) · [more about it](extension/README.md)
+<p align="center">
+  <a href="extension/INSTALL.md">Install guide</a> · <a href="extension/README.md">More about it</a> · <a href="extension/PRIVACY.md">Privacy</a>
+</p>
 
-## LG TV (webOS)
+## TV
 
-An app made for the remote, on webOS 6 or newer. It has your followed lives, search, categories, a full-screen player with the chat, and sign-in with a code. Install it from the Homebrew Channel with this source, or in Developer Mode ([steps](DOCUMENTATION.md#lg-tv-webos)):
+An app made for the remote: Twitch and Kick, search, categories, and a full-screen player with the chat. You sign in to Twitch with a code.
+
+<p align="center">
+  <img src=".github/images/tv-home.webp" width="49%" alt="The TV app: a large picture of the live chosen, over the followed channels of Twitch and Kick">
+  <img src=".github/images/tv-player.webp" width="49%" alt="A Twitch live on the TV, with its chat">
+  <img src=".github/images/tv-search.webp" width="49%" alt="The search on the TV, with its keyboard in the middle">
+  <img src=".github/images/tv-channel.webp" width="49%" alt="A channel on the TV, with its past broadcasts">
+</p>
+
+| Your TV | How to get it |
+|---|---|
+| Any TV with a recent browser | Open `twitchunblock-web.pages.dev/tv/` in it. Nothing to install |
+| LG, from 2021 | Add the source below in the Homebrew Channel, or [use Developer Mode](DOCUMENTATION.md#lg-tv-webos) |
+| Samsung, from 2022 | Use the browser, or [build and sign the app](docs/tv.md#install-on-a-samsung-tv) |
+| Android TV, Google TV, Fire TV | Install the [Android app](https://github.com/TwitchUnblock/TwitchUnblock-Android/releases/latest) |
 
 ```
 https://raw.githubusercontent.com/TwitchUnblock/TwitchUnblock-Web/webos-repo/apps.json
 ```
 
-## Self-hosting with Docker
+## Self-hosting
 
-The website and the Worker run in one container, with a local database, so you don't need a Cloudflare account. Put [`docker-compose.yml`](docker-compose.yml) in a folder, then:
+Your own Unblock, on your computer or server. You need [Docker](https://docs.docker.com/get-started/get-docker/).
+
+### Start it
 
 ```bash
-docker compose up -d                          # then open http://localhost:8787
-docker compose pull && docker compose up -d   # to update
+mkdir unblock && cd unblock
+curl -O https://raw.githubusercontent.com/TwitchUnblock/TwitchUnblock-Web/main/docker-compose.yml
+docker compose up -d
 ```
 
-> **The image moved** on 22 December 2026: if your `docker-compose.yml` still says `ghcr.io/mxfia19/twitchunblock-web`, change it to `ghcr.io/twitchunblock/twitchunblock-web`, then update as above. The old name no longer gets updates.
+Open `http://localhost:8787`. That's it: the site, its server and its database run together.
 
-Settings and Twitch login are covered in [DOCUMENTATION.md](DOCUMENTATION.md#self-hosting-with-docker).
+### Update it
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+### Make it yours
+
+These are optional. Change them in `docker-compose.yml`, then run `docker compose up -d` again.
+
+| Setting | What it does |
+|---|---|
+| `PUBLIC_URL` | The address people open, such as `https://tv.example.com` |
+| `TWITCH_CLIENT_ID` | Lets people log in with Twitch. Create an app in the [Twitch console](https://dev.twitch.tv/console) with your address and a final `/` as its redirect URL |
+
+<p align="center">
+  <a href="docs/self-hosting.md">All settings and common problems</a>
+</p>
 
 ## Documentation
 
-| Topic | What's inside |
+| For | Guides |
 |---|---|
-| [Settings reference](DOCUMENTATION.md#settings-reference) | Every setting of the website, the LG TV app and the extension: where it is, its default, what it does |
-| [How it works](DOCUMENTATION.md#how-it-works) | The website, the Worker, the relays, and security |
-| [Configuration](DOCUMENTATION.md#configuration) | Worker, relay and Twitch app addresses (`api.js`) |
-| [Deployment](DOCUMENTATION.md#deployment) | Cloudflare Pages and Worker, fallback Worker, daily quota reserve, database backup |
-| [Video relay](DOCUMENTATION.md#video-relay-on-your-own-server-vps) | The video relay on your own server (VPS) |
-| [Discord bot](DOCUMENTATION.md#discord-bot-feedback-alerts-releases) | Feedback, alerts, releases, to-do list, announcements of what ships, an assistant that answers questions from the docs |
-| [Reading reports](DOCUMENTATION.md#reading-reports-from-your-computer) | Bug reports and ideas from your computer |
-| [Usage count](DOCUMENTATION.md#usage-count) | What is counted, and how |
-| [Repository layout](DOCUMENTATION.md#repository-layout) | Where everything is |
+| **Use it** | [Features](DOCUMENTATION.md#features) · [Settings](DOCUMENTATION.md#settings) · [What we count](DOCUMENTATION.md#usage-count) |
+| **Host it** | [Self-hosting](docs/self-hosting.md) · [Video relay](docs/relay.md) · [Discord bot](docs/discord-bot.md) · [Server](docs/server.md) |
+| **Work on it** | [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Conventions](docs/conventions.md) · [TVs](docs/tv.md) |
+
+## Contributing
+
+Found a bug or have an idea? Tell us on [Discord](https://discord.gg/cEsMRdxsVq).
+
+To send code or a translation, follow the [contributing guide](CONTRIBUTING.md). The [code of conduct](CODE_OF_CONDUCT.md) applies to everyone.
 
 ## Credits
 
-Made by [MXFia19](https://github.com/MXFia19). Thanks to [hls.js](https://github.com/video-dev/hls.js), [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [7TV](https://7tv.app), [recent-messages](https://recent-messages.robotty.de), [Lucide](https://lucide.dev) (icons) and [Inter](https://rsms.me/inter/) (font).
-Traditional Chinese translation by [trend0522](https://github.com/trend0522), Italian by [Domenico-lel](https://github.com/Domenico-lel), Arabic by [ipapplus](https://github.com/ipapplus); hover thumbnails by [CreepsoOff](https://github.com/CreepsoOff).
+<div align="center">
 
-<sub>Independent project, not affiliated with Twitch.</sub>
+<a href="https://github.com/emiliioaguirre/Unblock/graphs/contributors"><img src="https://contrib.rocks/image?repo=emiliioaguirre/Unblock" alt="Everyone who has contributed"></a>
+
+**Built with** [hls.js](https://github.com/video-dev/hls.js), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com) and [Vite](https://vite.dev)<br>
+**Emotes and chat history** from [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [7TV](https://7tv.app) and [recent-messages](https://recent-messages.robotty.de)<br>
+**Icons and fonts** from [Keyline](https://keylineicons.com), [Lucide](https://lucide.dev), [Allo](https://allo.joshpuckett.me) and [Inter](https://rsms.me/inter/) · Badges by [shieldcn](https://shieldcn.dev)
+
+<sub>Independent project, not affiliated with Twitch or Kick.</sub>
+
+</div>

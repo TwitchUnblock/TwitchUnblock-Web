@@ -9,7 +9,8 @@ import { esc } from '../../public/assets/js/util.js'
 import { el } from './ui.js'
 import { tt } from './strings.js'
 
-const LETTERS = ['abcdefghi', 'jklmnopqr', 'stuvwxyz_', '1234567890']
+const LETTERS = ['1234567890', 'abcdefghi', 'jklmnopqr', 'stuvwxyz_']
+const WIDE = ['1234567890_', 'abcdefghijklm', 'nopqrstuvwxyz']
 const SYMBOLS = ".,!?'@:-()"
 
 /**
@@ -17,20 +18,21 @@ const SYMBOLS = ".,!?'@:-()"
  * @param {string} [o.placeholder]
  * @param {number} [o.max]  longueur maximale
  * @param {boolean} [o.symbols]
+ * @param {boolean} [o.wide]  treize touches par ligne, sur moins de hauteur
  * @param {string} [o.submit]  texte du bouton de validation (sinon aucun)
  * @param {(text: string) => void} [o.onInput]
  * @param {(text: string) => void} [o.onSubmit]
  */
 export function createKeyboard(o = {}) {
-  const rows = [...LETTERS, ...(o.symbols ? [SYMBOLS] : [])]
-  const root = el(`<div class="kb">
+  const rows = [...(o.wide ? WIDE : LETTERS), ...(o.symbols ? [SYMBOLS] : [])]
+  const root = el(`<div class="kb${o.wide ? ' wide' : ''}">
     <input class="kb-field" type="text" maxlength="${o.max || 100}" placeholder="${esc(o.placeholder || '')}" autocomplete="off" spellcheck="false">
     <div class="kb-keys">
       ${rows.map((r) => `<div class="kb-row">${[...r].map((c) => `<button class="key" type="button" data-k="${esc(c)}">${esc(c === '_' ? '_' : c)}</button>`).join('')}</div>`).join('')}
       <div class="kb-row">
-        <button class="key wide" type="button" data-k=" ">${esc(tt('tv_kb_space'))}</button>
-        <button class="key mid" type="button" data-act="del">⌫ ${esc(tt('tv_kb_delete'))}</button>
         <button class="key mid" type="button" data-act="clear">${esc(tt('tv_kb_clear'))}</button>
+        <button class="key mid" type="button" data-k=" ">${esc(tt('tv_kb_space'))}</button>
+        <button class="key mid" type="button" data-act="del">⌫ ${esc(tt('tv_kb_delete'))}</button>
       </div>
       ${o.submit ? `<div class="kb-row"><button class="key submit" type="button" data-act="submit">${esc(o.submit)}</button></div>` : ''}
     </div>
@@ -60,6 +62,6 @@ export function createKeyboard(o = {}) {
     get value() { return field.value },
     set value(v) { field.value = String(v ?? ''); changed() },
     /** Première touche, pour poser le focus. */
-    first: () => root.querySelector('.key'),
+    first: () => root.querySelector('[data-k="a"]'),
   }
 }

@@ -1,11 +1,11 @@
-# Relais vidéo de TwitchUnblock sur un VPS (README, « Video relay »).
+# Relais vidéo de TwitchUnblock sur un VPS (docs/relay.md).
 #
 # Dans un dossier, avec le Caddyfile à côté et un fichier .env :
 #   RELAY_DOMAIN=monrelais.duckdns.org     (nom qui pointe vers le VPS)
 #
 # Serveur web déjà en place sur les ports 80/443 (Caddy, nginx…) :
 #   docker compose up -d
-#   puis faire suivre RELAY_DOMAIN vers 127.0.0.1:8788 (README).
+#   puis faire suivre RELAY_DOMAIN vers 127.0.0.1:8788 (docs/relay.md).
 # Ports 80/443 libres : le Caddy fourni s'occupe de l'HTTPS (certificat
 # Let's Encrypt automatique) :
 #   docker compose --profile caddy up -d
@@ -37,7 +37,7 @@ services:
     environment:
       # RELAY_DOMAIN obligatoire (.env) : sans lui, chaque requête finissait
       # en 502, sans un mot dans le journal.
-      PUBLIC_ORIGIN: "https://${RELAY_DOMAIN:?set RELAY_DOMAIN in the .env file (README, Video relay)}"
+      PUBLIC_ORIGIN: "https://${RELAY_DOMAIN:?set RELAY_DOMAIN in the .env file (docs/relay.md)}"
       # Autres noms du même relais, séparés par des espaces
       # (RELAY_ALIASES=relais.twitchunblock.tech dans le .env) : une requête
       # venue par l'un d'eux reçoit des adresses avec ce nom. Vide = aucun.
@@ -63,9 +63,9 @@ services:
       LIVE_SOURCE: "${LIVE_SOURCE-}"
       # « 1 » : chaînes de cette source réparties entre l'IPv4 et l'IPv6 du
       # serveur. Demande un réseau Docker en IPv6, dans un fichier
-      # docker-compose.override.yml (DOCUMENTATION.md, « Second address »). Vide = non.
+      # docker-compose.override.yml (docs/relay.md, « Second address »). Vide = non.
       LIVE_IPV6: "${LIVE_IPV6-}"
-      # Bot Discord (README, « Discord bot ») : jeton du bot,
+      # Bot Discord (docs/discord-bot.md) : jeton du bot,
       # secret partagé avec le Worker (FEEDBACK_BOT_SECRET, même valeur),
       # Worker des retours, autres comptes Discord autorisés à répondre.
       # Sans jeton, coupé.
@@ -81,7 +81,7 @@ services:
       SUMMARY_HOUR: "${SUMMARY_HOUR-}"
       # Facultatif : quotas gratuits de Cloudflare surveillés par le bot (jeton
       # en lecture seule « Account Analytics: Read » et compte du Worker).
-      # Vides = coupé (README, « Discord bot »).
+      # Vides = coupé (docs/discord-bot.md).
       CLOUDFLARE_API_TOKEN: "${CLOUDFLARE_API_TOKEN-}"
       CLOUDFLARE_ACCOUNT_ID: "${CLOUDFLARE_ACCOUNT_ID-}"
     logging:

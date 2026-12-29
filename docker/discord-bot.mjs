@@ -6146,7 +6146,7 @@ export function startDiscordBridge({
       await rest('PUT', `/applications/${st.app}/guilds/${st.guild}/commands`, anywhere ? GUILD_COMMANDS : COMMANDS)
       log.log(`Discord bridge: ${COMMANDS.length} slash commands ready${anywhere ? ` (${GLOBAL_COMMANDS.length} usable anywhere)` : ''}`)
     } catch (e) {
-      log.warn(`Discord bridge: slash commands not registered (${e.message}) — invite the bot again with the applications.commands scope (README)`)
+      log.warn(`Discord bridge: slash commands not registered (${e.message}) — invite the bot again with the applications.commands scope (docs/discord-bot.md)`)
     }
   }
 
@@ -6628,7 +6628,7 @@ export function startDiscordBridge({
       ask: /\b(iphone|ipad|ios|ipados|apple ?tv|tvos|mac|macos|sidestore|altstore|livecontainer)\b/i },
     { title: 'Android app (phone & TV)', repo: repos.android, files: ['README.md'],
       ask: /\b(android|apk|google ?tv|fire ?tv)\b/i },
-    { title: 'Website (also the Connect extension and LG TV)', repo: repos.web, files: ['README.md', 'DOCUMENTATION.md'],
+    { title: 'Website (also the Connect extension and LG TV)', repo: repos.web, files: ['README.md', 'DOCUMENTATION.md', 'docs/details.md'],
       ask: /\b(site|website|web|navigateur|browser|chrome|firefox|edge|pc|ordinateur|computer|lg|webos)\b/i },
   ]
   // App nommée dans la question : ses passages gagnent ça sur les autres
@@ -7234,7 +7234,7 @@ export function startDiscordBridge({
         gw.readyAt = Date.now()
         log.log(`Discord bridge: connected (${d.user?.username || '?'})`)
         if (st.guild && !(d.guilds || []).some((g) => g.id === st.guild)) {
-          log.warn('Discord bridge: the bot isn’t on the webhook’s server — invite it (README, “Discord bot”)')
+          log.warn('Discord bridge: the bot isn’t on the webhook’s server — invite it (docs/discord-bot.md)')
         }
         await registerCommands()
         updatePresence().catch(() => {})

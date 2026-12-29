@@ -20,12 +20,15 @@ export const INSTALL_URL = 'https://github.com/TwitchUnblock/TwitchUnblock-Web/r
 // Firefox : la page de l'extension sur Firefox Add-ons (AMO), où le workflow
 // envoie chaque version ; installée de là, elle se met à jour seule.
 export const AMO_URL = 'https://addons.mozilla.org/firefox/addon/twitchunblock-connect/'
+/** Extension du site lui-même (config.js, connectUrl) : l'officielle ne
+ *  marche que sur les adresses officielles. */
+export const OWN_URL = globalThis.window?.TU_CONFIG?.connectUrl ?? null
 
-// ── Version publiée : bandeau de mise à jour, comptage d'usage ────────────
+// ── Version publiée : mise à jour, comptage d'usage ────────────
 /** Dernière version publiée de l'extension : celle de extension/manifest.json
  *  (extension/dev/check-site-version.mjs le vérifie en CI). Installée à la
  *  main depuis GitHub (Chrome, Edge, Brave), l'extension ne se met jamais à
- *  jour seule : plus ancienne, le site le dit (connect-update.js). */
+ *  jour seule : plus ancienne, le site le dit. */
 export const CONNECT_LATEST = '0.7.3'
 /** Première version qui suit une chaîne (follow.*) et dit si le compte est
  *  sans pub (hq.master `account`). */
@@ -66,7 +69,7 @@ export function extBrowser(st, ua = globalThis.navigator?.userAgent ?? '') {
 /** Où installer l'extension : Firefox Add-ons pour Firefox, la release GitHub
  *  pour les autres (Chrome, Edge, Brave). */
 export function installUrlFor(st, ua) {
-  return extBrowser(st, ua) === 'firefox' ? AMO_URL : INSTALL_URL
+  return OWN_URL ?? (extBrowser(st, ua) === 'firefox' ? AMO_URL : INSTALL_URL)
 }
 
 /** Mise à jour à proposer : { latest, current } quand l'extension détectée
@@ -418,12 +421,13 @@ function normPulse(d) {
 /** Couleur d'une récompense (elle finit dans un style) : #rgb à #rrggbbaa. */
 const color = (v) => (isStr(v) && /^#[0-9a-f]{3,8}$/i.test(v) ? v : null)
 
-function normRewards(d) {
+export function normRewards(d) {
   const balance = countOrNull(d.balance)
   if (balance === undefined || !Array.isArray(d.rewards)) return null
   const rewards = []
   for (const r of d.rewards.slice(0, 100)) {
     if (!isObj(r) || !ident(r.id) || count(r.cost) === null) return null
+    const ends = time(r.cooldownEndsAt)
     if (['requiresInput', 'enabled', 'paused', 'inStock'].some((k) => typeof r[k] !== 'boolean')) return null
     rewards.push({
       id: r.id,
@@ -434,7 +438,7 @@ function normRewards(d) {
       enabled: r.enabled,
       paused: r.paused,
       inStock: r.inStock,
-      cooldownEndsAt: time(r.cooldownEndsAt),
+      cooldownEndsAt: ends > Date.now() ? ends : null,
       color: color(r.color),
       imageUrl: httpsUrl(r.imageUrl),
     })

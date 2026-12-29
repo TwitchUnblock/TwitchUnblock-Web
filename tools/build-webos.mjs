@@ -3,6 +3,9 @@
 //    build/webos/app/        l'app : index.html, app.js, app.css, config.js,
 //                            vendor/hls.min.js, appinfo.json, icônes
 //    build/webos/*.ipk       le paquet (avec --package)
+//    build/tizen/            l'app pour Samsung, et son .wgt à signer (--tizen)
+//    public/tv/              la même app sur le site, pour le navigateur de
+//                            n'importe quelle TV (--site ; à enregistrer)
 //    build/webos/com.mxfia19.twitchunblock.manifest.json, apps.json
 //                            manifeste et dépôt de la Homebrew Channel
 //
@@ -15,6 +18,8 @@
 //
 //  node tools/build-webos.mjs [--package] [options]
 //    --package              crée aussi l'IPK (ares-package) et les manifestes
+//    --tizen                crée aussi le .wgt de Samsung, sans signature
+//    --site                 refait public/tv/
 //    --esbuild <dossier>    paquet esbuild (sinon $ESBUILD_DIR, puis celui
 //                           de npm install -g esbuild@0.28.2)
 //    --ares <fichier>       ares-package.js de @webos-tools/cli (sinon
@@ -27,7 +32,7 @@
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -39,6 +44,8 @@ const SRC = join(WEBOS, 'src')
 const OUT = join(ROOT, 'build', 'webos')
 const APP = join(OUT, 'app')
 const CACHE = join(ROOT, 'build', 'cache')
+const TIZEN = join(ROOT, 'build', 'tizen')
+const SITE = join(ROOT, 'public', 'tv')
 const REPO = process.env.GITHUB_REPOSITORY || 'TwitchUnblock/TwitchUnblock-Web'
 const MANIFEST = 'com.mxfia19.twitchunblock.manifest.json'
 /** Nom fixe du paquet dans la release (liens du README). */
@@ -143,9 +150,9 @@ async function bundle(info) {
     entryPoints: [join(SRC, 'main.js')],
     outfile: join(APP, 'app.js'),
     format: 'iife',
-    define: { TU_TV_VERSION: JSON.stringify(info.version), TU_TV_BUILD: JSON.stringify(gitSha()) },
+    define: { TU_TV_VERSION: JSON.stringify(info.version), TU_TV_BUILD: JSON.stringify(flag('--site') ? '' : gitSha()) },
   }).catch((e) => fail(`esbuild (app.js) : ${e.message}`))
-  const css = await esbuild.build({ ...common, entryPoints: [join(SRC, 'app.css')], outfile: join(APP, 'app.css') })
+  const css = await esbuild.build({ ...common, entryPoints: [join(SRC, 'app.css')], external: ['fonts/*'], outfile: join(APP, 'app.css') })
     .catch((e) => fail(`esbuild (app.css) : ${e.message}`))
   const warnings = [...js.warnings, ...css.warnings]
   if (warnings.length) {
@@ -228,6 +235,39 @@ function homebrew(info, ipk) {
   return manifest
 }
 
+// ── Samsung (Tizen) ────────────────────────────────────────────────────────
+// Un .wgt est un zip avec config.xml. Une TV n'accepte que celui signé avec
+// un certificat Samsung à son nom : à faire chez soi (docs/tv.md).
+function tizenApp(info) {
+  rmSync(TIZEN, { recursive: true, force: true })
+  cpSync(APP, join(TIZEN, 'app'), { recursive: true })
+  rmSync(join(TIZEN, 'app/appinfo.json'))
+  const config = readFileSync(join(WEBOS, 'tizen.xml'), 'utf8').replace('{version}', info.version)
+  writeFileSync(join(TIZEN, 'app/config.xml'), config)
+  const wgt = join(TIZEN, `unblock-tizen-${info.version}.wgt`)
+  const r = spawnSync('zip', ['-qr', wgt, '.'], { cwd: join(TIZEN, 'app'), stdio: 'inherit' })
+  if (r.status !== 0) fail('zip introuvable ou en échec : le .wgt n’est pas créé')
+  return wgt
+}
+
+// ── Le site (/tv/) ─────────────────────────────────────────────────────────
+// Polices, hls.js et config.js sont ceux du site. La page reçoit sa CSP :
+// son script en ligne et les onerror des images y sont par leur empreinte.
+function siteApp() {
+  rmSync(SITE, { recursive: true, force: true })
+  mkdirSync(SITE, { recursive: true })
+  for (const f of ['app.js', 'config.js', info.icon, info.largeIcon]) copyFileSync(join(APP, f), join(SITE, f))
+  writeFileSync(join(SITE, 'app.css'), readFileSync(join(APP, 'app.css'), 'utf8').replaceAll('fonts/', '/assets/vendor/'))
+  const page = readFileSync(join(APP, 'index.html'), 'utf8')
+    .replace("['config.js', 'vendor/hls.min.js', 'app.js']", "['/config.js', 'config.js', '/assets/vendor/hls.min.js', 'app.js']")
+  const sha = (text) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`
+  const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => sha(m[1]))
+  const code = readFileSync(join(APP, 'app.js'), 'utf8')
+  const handlers = [...new Set([...code.matchAll(/ on[a-z]+="([^"$]*)"/g)].map((m) => m[1]))].sort().map(sha)
+  const csp = `script-src 'self' ${[...scripts, "'unsafe-hashes'", ...handlers].join(' ')}; worker-src 'self' blob:; object-src 'none'; base-uri 'none'`
+  writeFileSync(join(SITE, 'index.html'), page.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${csp}">\n  <meta name="robots" content="noindex">`))
+}
+
 // ── Fabrication ────────────────────────────────────────────────────────────
 const info = readAppInfo()
 step(`${info.id} ${info.version}`)
@@ -235,10 +275,14 @@ rmSync(APP, { recursive: true, force: true })
 mkdirSync(APP, { recursive: true })
 for (const f of ['appinfo.json', info.icon, info.largeIcon]) copyFileSync(join(WEBOS, f), join(APP, f))
 for (const f of ['index.html', 'config.js']) copyFileSync(join(SRC, f), join(APP, f))
+mkdirSync(join(APP, 'fonts'), { recursive: true })
+for (const f of ['Allo-latin.woff2', 'Allo-cyrillic.woff2', 'Allo-LICENSE.txt']) copyFileSync(join(ROOT, 'public/assets/vendor', f), join(APP, 'fonts', f))
 const hls = await vendorHls()
 step(`hls.js ${hls} : vendor/hls.min.js (empreinte vérifiée)`)
 const size = await bundle(info)
 step(`app.js ${(size.js / 1024).toFixed(0)} Ko, app.css ${(size.css / 1024).toFixed(0)} Ko (esbuild, chrome79)`)
+if (flag('--tizen')) step(`${tizenApp(info).slice(ROOT.length + 1)} : à signer`)
+if (flag('--site')) { siteApp(); step('public/tv/ refait') }
 if (flag('--package')) {
   const ipk = packageApp(info)
   const m = homebrew(info, ipk)

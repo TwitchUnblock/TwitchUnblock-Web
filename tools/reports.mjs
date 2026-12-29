@@ -3,7 +3,7 @@
 // bot Discord, depuis le PC du propriétaire : l'assistant de développement
 // les lit ici au lieu qu'on les lui recopie, et marque lui-même ce qui est
 // fait. Appelle /api/admin/reports du Worker avec la clé REPORTS_KEY
-// (README, « Reading reports from your computer ») : GET pour lire, POST
+// (docs/reports.md) : GET pour lire, POST
 // pour les trois seuls changements permis — une réponse écrite à un retour
 // et son état (comme depuis /stats), et les cartes de la liste à faire
 // (faites ou rouvertes, par le bot). Ni suppression, ni fusion, ni photo

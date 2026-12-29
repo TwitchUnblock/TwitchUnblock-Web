@@ -4,39 +4,36 @@
   les réglages, Mon proxy (0.6.0 : jusqu'à 5 proxys HTTP pour le site), un
   diagnostic et une courte note de sécurité. Ouverte aussi dans un onglet
   (popup.html?tab=1#proxies) par le bouton du site.
-  Textes dans _locales (remplis par popup.js). Aucun jeton n'est affiché en
-  clair : au plus ses 4 premiers caractères et sa longueur.
+  Textes dans _locales (remplis par popup.js). Aucun jeton n'est affiché.
   Pas de script en ligne (interdit par la CSP des extensions MV3).
 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TwitchUnblock Connect</title>
+  <title>Unblock Connect</title>
   <style>
+    @font-face { font-family: "Allo"; src: url("fonts/Allo-latin.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+    @font-face { font-family: "Allo"; src: url("fonts/Allo-cyrillic.woff2") format("woff2"); font-weight: 400 900; font-display: swap; unicode-range: U+400-45F, U+490-491, U+2116; }
+    /* Couleurs, ombres et interrupteur de l'interface du site */
     :root {
-      --bg: #0e0e10;
-      --card: #18181b;
-      --line: #2f2f35;
-      --fg: #efeff1;
-      --muted: #adadb8;
-      --accent: #9147ff;
-      --ok: #00c389;
+      color-scheme: dark;
+      --bg: oklch(0.163 0.021 299);
+      --card: oklch(0.198 0.024 299);
+      --field: oklch(0.231 0.029 299);
+      --raised: oklch(0.275 0.034 299);
+      --line: rgb(255 255 255 / 0.08);
+      --fg: oklch(0.96 0.011 299);
+      --muted: oklch(0.722 0.031 299);
+      --accent: #7c4ddf;
+      --accent-hi: #8d62ec;
+      --ok: #3ddc97;
       --warn: #ffb31a;
-      --err: #ff5b5b;
-    }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f7f7f8;
-        --card: #ffffff;
-        --line: #dedee3;
-        --fg: #0e0e10;
-        --muted: #53535f;
-        --accent: #772ce8;
-        --ok: #00805a;
-        --warn: #a66b00;
-        --err: #d42c2c;
-      }
+      --err: #ff8280;
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
+      --depth: 0 0 0 1px var(--accent), 0 3px 6px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.25),
+        inset 0 0 0 1px rgb(255 255 255 / 0.2), inset 0 0 6px 2px rgb(255 255 255 / 0.24);
+      --edge: 0 0 0 1px var(--line), inset 0 1px 0 rgb(255 255 255 / 0.06);
     }
     * { box-sizing: border-box; }
     body {
@@ -45,18 +42,23 @@
       padding: 12px;
       background: var(--bg);
       color: var(--fg);
-      font: 13px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font: 13px/1.45 "Allo", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-user-select: none;
+      user-select: none;
     }
-    header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    header img { width: 28px; height: 28px; border-radius: 6px; }
-    h1 { font-size: 14px; margin: 0; }
-    h2 { font-size: 12px; margin: 0 0 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-    .sub { color: var(--muted); font-size: 11px; margin: 0; }
-    .card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: var(--card); }
-    .card.warn { border-color: var(--warn); }
+    input, .result { -webkit-user-select: text; user-select: text; }
+    :focus { outline: none; }
+    header { display: flex; align-items: center; gap: 10px; padding: 2px 4px; margin-bottom: 12px; }
+    header img { width: 32px; height: 32px; border-radius: 9px; }
+    h1 { font-size: 15px; font-weight: 700; margin: 0; text-wrap: balance; }
+    h2 { font-size: 13px; font-weight: 700; margin: 0 0 10px; }
+    p { text-wrap: pretty; }
+    .card { border-radius: 14px; padding: 12px; margin-bottom: 8px; background: var(--card); box-shadow: var(--edge); }
+    .card.warn { box-shadow: 0 0 0 1px var(--warn); }
     .row { display: flex; align-items: flex-start; gap: 8px; }
     .row + .row { margin-top: 6px; }
-    .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; background: var(--muted); }
+    .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; background: var(--muted); }
     .dot.ok { background: var(--ok); }
     .dot.err { background: var(--err); }
     .dot.warn { background: var(--warn); }
@@ -64,23 +66,53 @@
     .small { font-size: 12px; }
     button {
       width: 100%;
-      padding: 8px 10px;
+      min-height: 36px;
+      padding: 8px 12px;
       border: 0;
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--accent);
+      box-shadow: var(--depth);
       color: #fff;
+      font-family: inherit;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      transition: background-color 120ms var(--ease), scale 120ms var(--ease);
     }
-    button:hover { filter: brightness(1.08); }
+    button:hover { background: var(--accent-hi); }
+    button:active { scale: 0.97; }
     button:disabled { opacity: .5; cursor: progress; }
-    button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--line); margin-top: 8px; }
-    label.toggle { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
-    label.toggle + label.toggle { margin-top: 10px; }
-    label.toggle input { margin: 2px 0 0; width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
-    label.toggle b { display: block; font-weight: 600; }
-    label.toggle small { display: block; color: var(--muted); font-size: 11px; }
+    button.secondary { margin-top: 8px; background: var(--field); box-shadow: var(--edge); color: var(--fg); }
+    button.secondary:hover { background: var(--raised); }
+    label.toggle { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 0 -6px; padding: 8px 6px; border-radius: 10px; cursor: pointer; }
+    label.toggle:hover { background: var(--field); }
+    label.toggle span { order: -1; }
+    label.toggle b { display: block; font-weight: 700; }
+    label.toggle small { display: block; color: var(--muted); font-size: 12px; }
+    label.toggle input {
+      appearance: none;
+      flex: none;
+      width: 36px;
+      height: 20px;
+      margin: 0;
+      padding: 2px;
+      border-radius: 999px;
+      background: var(--raised);
+      cursor: pointer;
+      transition: background-color 150ms var(--ease);
+    }
+    label.toggle input::before {
+      content: "";
+      display: block;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+      transition: translate 150ms var(--ease);
+    }
+    label.toggle input:checked { background: var(--accent); }
+    label.toggle input:checked::before { translate: 16px 0; }
     .result {
       margin: 8px 0 0;
       font: 12px/1.45 ui-monospace, Consolas, "SFMono-Regular", Menlo, monospace;
@@ -89,9 +121,8 @@
       color: var(--muted);
     }
     .result:empty { display: none; }
-    .result.ok { color: var(--ok); }
     .result.err { color: var(--err); }
-    footer { color: var(--muted); font-size: 11px; text-align: center; }
+    footer { color: var(--muted); font-size: 11px; text-align: center; padding-top: 2px; font-variant-numeric: tabular-nums; }
     /* Fenêtre ouverte dans un onglet (proxy.settings du site) */
     body.tab { width: auto; max-width: 520px; margin: 24px auto; }
     /* Mon proxy (0.6.0) */
@@ -100,14 +131,17 @@
     .proxy-head .dot { margin-top: 0; }
     .proxy input {
       width: 100%;
-      padding: 6px 8px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--bg);
+      height: 34px;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--field);
+      box-shadow: var(--edge);
       color: var(--fg);
       font: inherit;
+      cursor: text;
     }
-    .proxy input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .proxy input:focus { box-shadow: 0 0 0 1px var(--accent); }
     .proxy-creds, .proxy-actions { display: flex; gap: 6px; margin-top: 6px; }
     .proxy-actions button { margin-top: 0; }
     .proxy-status { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
@@ -116,14 +150,77 @@
     .proxy-status.err { color: var(--err); }
     .proxy-status.warn { color: var(--warn); }
     [hidden] { display: none !important; }
+    html { scrollbar-width: none; interpolate-size: allow-keywords; }
+    ::-webkit-scrollbar { display: none; }
+    details.card { padding: 0; }
+    summary { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font-weight: 700; list-style: none; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: ""; width: 7px; height: 7px; margin-inline-end: 4px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate 200ms var(--ease); }
+    .fold { padding: 0 14px 14px; }
+    .fold > :first-child { margin-top: 0; }
+    .fold > :last-child { margin-bottom: 0; }
+    details[open] > summary::after { rotate: 225deg; }
+    /* formes arrondies : rayons emboîtés (carte 22, bloc 14, 8 d'écart) */
+    .card { border-radius: 22px; padding: 14px; }
+    button { border-radius: 999px; }
+    .proxy input { border-radius: 999px; padding: 6px 14px; }
+    header img { border-radius: 10px; }
+    .card:not(details) { padding: 8px; }
+    .card:not(details) > h2 { margin: 6px 8px 10px; }
+    .row { padding: 10px 12px; border-radius: 14px; background: var(--field); }
+    .row .dot { margin-top: 6px; }
+    label.toggle { margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--field); }
+    label.toggle + label.toggle { margin-top: 6px; }
+    label.toggle:hover { background: var(--raised); }
+    label.toggle input:not(:checked) { background: rgb(255 255 255 / 0.16); }
+    /* le bouton garde sa taille : son texte laisse place au chargement puis au résultat */
+    #diag { position: relative; display: block; height: 36px; overflow: hidden; white-space: nowrap; transition: background-color 200ms var(--ease), scale 120ms var(--ease); }
+    #diag:disabled { opacity: 1; }
+    #diag[data-state="ok"] { background: #17915f; box-shadow: none; }
+    #diag[data-state="err"] { background: #c93c46; box-shadow: none; }
+    #diag > * { position: absolute; top: 50%; left: 50%; translate: -50% -50%; transition: opacity 200ms var(--ease), filter 200ms var(--ease), scale 200ms var(--ease); }
+    #diag > i { width: 16px; height: 16px; border: 2px solid rgb(255 255 255 / 0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    #diag > svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    #diag > svg path { stroke-dasharray: 1; stroke-dashoffset: 1; visibility: hidden; }
+    #diag:not([data-state="idle"]) > span, #diag:not([data-state="busy"]) > i, #diag:not([data-state="ok"], [data-state="err"]) > svg { opacity: 0; filter: blur(2px); scale: 0.6; }
+    #diag[data-state="ok"] .yes, #diag[data-state="err"] .no { visibility: visible; stroke-dashoffset: 0; transition: stroke-dashoffset 350ms var(--ease) 150ms; }
+    @keyframes spin { to { rotate: 360deg; } }
+    .result { transition: opacity 250ms var(--ease), translate 250ms var(--ease); }
+    @starting-style { .result:not(:empty) { opacity: 0; translate: 0 4px; } }
+    @media (prefers-reduced-motion: reduce) { #diag > i { animation-duration: 2s; } }
+    pre.result { font: inherit; font-size: 12px; text-align: center; }
+    .language { margin-top: 6px; border-radius: 14px; background: var(--field); }
+    .language summary { gap: 8px; padding: 10px 12px; }
+    .language summary span { margin-inline-start: auto; color: var(--muted); font-weight: 400; }
+    .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 0 8px 8px; }
+    .langs label { position: relative; padding: 7px 10px; border-radius: 10px; text-align: center; cursor: pointer; transition: background-color 150ms var(--ease); }
+    .langs label:hover { background: rgb(255 255 255 / 0.06); }
+    .langs label:has(:checked) { background: var(--accent); color: #fff; }
+    .langs label:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .result.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .langs input { position: absolute; opacity: 0; pointer-events: none; }
+    /* le point d'état bat comme un direct */
+    .dot { position: relative; }
+    .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: live 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    @keyframes live { from { opacity: 0.6; scale: 1; } 70%, to { opacity: 0; scale: 2.6; } }
+    @media (prefers-reduced-motion: reduce) { .dot::after { animation: none; opacity: 0; } }
+    /* les interrupteurs ne rejouent pas leur position à l'ouverture */
+    body:not(.ready) label.toggle input, body:not(.ready) label.toggle input::before { transition: none; }
+    /* le signe reste le temps que le bouton reprenne son texte */
+    #diag > svg path { transition: visibility 0s 200ms, stroke-dashoffset 0s 200ms; }
+    [dir="rtl"] label.toggle input:checked::before { translate: -16px 0; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after, details::details-content { transition: none !important; } }
+    /* la hauteur s'anime là où le navigateur sait le faire */
+    details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 200ms var(--ease), opacity 200ms var(--ease), content-visibility 200ms allow-discrete; }
+    details[open]::details-content { height: auto; opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { * , *::before { transition: none !important; } }
   </style>
 </head>
 <body>
   <header>
     <img src="icons/icon-48.png" alt="">
     <div>
-      <h1 data-i18n="extName">TwitchUnblock Connect</h1>
-      <p class="sub" data-i18n="subtitle"></p>
+      <h1 data-i18n="extName">Unblock Connect</h1>
     </div>
   </header>
 
@@ -158,10 +255,23 @@
       <input type="checkbox" id="set-openOnSite">
       <span><b data-i18n="setOpenOnSite"></b><small data-i18n="setOpenOnSiteHelp"></small></span>
     </label>
+    <details class="language" id="lang">
+      <summary><b id="lang-label" data-i18n="language"></b><span id="lang-name"></span></summary>
+      <div class="langs" role="radiogroup" aria-labelledby="lang-label">
+          <label><input type="radio" name="lang" value="en"><span lang="en">English</span></label>
+          <label><input type="radio" name="lang" value="es"><span lang="es">Español</span></label>
+          <label><input type="radio" name="lang" value="fr"><span lang="fr">Français</span></label>
+          <label><input type="radio" name="lang" value="it"><span lang="it">Italiano</span></label>
+          <label><input type="radio" name="lang" value="ru"><span lang="ru">Русский</span></label>
+          <label><input type="radio" name="lang" value="ja"><span lang="ja">日本語</span></label>
+          <label><input type="radio" name="lang" value="ar"><span lang="ar">العربية</span></label>
+      </div>
+    </details>
   </section>
 
-  <section class="card" id="proxies">
-    <h2 data-i18n="proxiesTitle"></h2>
+  <details class="card" id="proxies">
+    <summary data-i18n="proxiesTitle"></summary>
+    <div class="fold">
     <p class="small muted" data-i18n="proxyIntro"></p>
     <p class="small muted" id="proxy-browser-note"></p>
     <p class="small muted" data-i18n="proxyStoredNote"></p>
@@ -169,19 +279,33 @@
     <button type="button" class="secondary" id="proxy-grant" data-i18n="proxyGrant" hidden></button>
     <button type="button" class="secondary" id="proxy-add" data-i18n="proxyAdd"></button>
     <p class="small muted" id="proxy-perm-hint" data-i18n="proxyPermHint" hidden></p>
-  </section>
+    </div>
+  </details>
 
-  <section class="card">
-    <h2 data-i18n="diagTitle"></h2>
-    <button type="button" id="diag" data-i18n="diagButton"></button>
-    <pre class="result" id="diag-session"></pre>
-    <pre class="result" id="diag-integrity"></pre>
-  </section>
+  <details class="card">
+    <summary data-i18n="diagTitle"></summary>
+    <div class="fold">
+    <button type="button" id="diag" data-state="idle">
+      <span data-i18n="diagButton"></span>
+      <i aria-hidden="true"></i>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="yes" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/>
+        <path class="no" pathLength="1" d="M7 7l10 10M17 7L7 17"/>
+      </svg>
+    </button>
+    <div aria-live="polite">
+      <pre class="result" id="diag-session"></pre>
+      <pre class="result" id="diag-integrity"></pre>
+    </div>
+    </div>
+  </details>
 
-  <section class="card">
-    <h2 data-i18n="securityTitle"></h2>
+  <details class="card">
+    <summary data-i18n="securityTitle"></summary>
+    <div class="fold">
     <p class="small muted" data-i18n="securityText"></p>
-  </section>
+    </div>
+  </details>
 
   <footer id="version"></footer>
 

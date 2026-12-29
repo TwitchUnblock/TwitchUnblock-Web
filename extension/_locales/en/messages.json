@@ -1,21 +1,18 @@
 {
   "extName": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Links the TwitchUnblock site to your Twitch session: points, chests, drops, rewards, predictions, polls. Session stays here."
+    "message": "Use your Twitch account on Unblock: points, drops, rewards and polls. Your session stays here."
   },
   "actionTitle": {
-    "message": "TwitchUnblock Connect"
-  },
-  "subtitle": {
-    "message": "Your Twitch session for the TwitchUnblock site"
+    "message": "Unblock Connect"
   },
   "stateTitle": {
     "message": "Status"
   },
   "sessionChecking": {
-    "message": "Checking the Twitch session…"
+    "message": "Checking your session…"
   },
   "sessionConnected": {
     "message": "Connected as @$LOGIN$",
@@ -26,19 +23,19 @@
     }
   },
   "sessionNone": {
-    "message": "Log in to twitch.tv in this browser."
+    "message": "Log in to twitch.tv"
   },
   "sessionInvalid": {
-    "message": "Twitch refused the session: log in to twitch.tv again."
+    "message": "Session expired. Log in to twitch.tv again."
   },
   "sessionError": {
-    "message": "Could not check the Twitch session (network?)."
+    "message": "We couldn’t check your session"
   },
   "openTwitch": {
     "message": "Open twitch.tv"
   },
   "integrityUntil": {
-    "message": "Integrity token valid until $DATE$",
+    "message": "Browser verified until $DATE$",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,151 +43,75 @@
     }
   },
   "integrityNone": {
-    "message": "No integrity token yet: it is obtained at the first action that needs one."
+    "message": "Browser not verified yet"
   },
   "permsMissing": {
-    "message": "The browser has not granted all the access the extension needs (twitch.tv and the TwitchUnblock site)."
+    "message": "Permissions missing"
   },
   "permsGrant": {
-    "message": "Allow access"
+    "message": "Allow permissions"
   },
   "permsHint": {
-    "message": "If nothing happens: open the add-ons manager, choose TwitchUnblock Connect, then Permissions, and allow every site."
+    "message": "Nothing happens? Open Permissions in the add-ons manager and allow all sites."
   },
   "settingsTitle": {
     "message": "Settings"
   },
   "setSite": {
-    "message": "Connection to the TwitchUnblock site"
+    "message": "Connect to Unblock"
   },
   "setSiteHelp": {
-    "message": "Lets the site read your points, drops, rewards, predictions and polls, play lives in 1440p and above through your account, and use your session for the actions below."
+    "message": "Points, drops, polls and 1440p"
   },
   "setClaim": {
-    "message": "Claim automatically (chests and drops)"
+    "message": "Claim automatically"
   },
   "setClaimHelp": {
-    "message": "Claims bonus chests and finished drops while you watch a live stream on the site."
+    "message": "Bonus chests and drops"
   },
   "setSpend": {
-    "message": "Predictions, votes and rewards from the site"
+    "message": "Predictions, votes and rewards"
   },
   "setSpendHelp": {
-    "message": "Always after a real click on the site and its confirmation."
+    "message": "We ask you to confirm first"
   },
   "setOpenOnSite": {
-    "message": "Open twitch.tv on TwitchUnblock"
+    "message": "Open Twitch links in Unblock"
   },
   "setOpenOnSiteHelp": {
-    "message": "Channel, VOD, clip and category pages of twitch.tv open on the site. Sign-in and settings stay on Twitch; add ?tu=0 to the address to stay there."
+    "message": "Add ?tu=0 to stay on Twitch"
   },
   "diagTitle": {
-    "message": "Diagnostic"
+    "message": "Connection"
   },
   "diagButton": {
-    "message": "Run the diagnostic"
+    "message": "Check"
   },
   "diagRunning": {
-    "message": "Checking the session and getting a new integrity token… (a few seconds)"
+    "message": "Checking…"
   },
   "diagFailed": {
-    "message": "The extension's background did not answer."
-  },
-  "diagSessionOk": {
-    "message": "Session OK — @$LOGIN$ (id $ID$)",
-    "placeholders": {
-      "login": {
-        "content": "$1"
-      },
-      "id": {
-        "content": "$2"
-      }
-    }
+    "message": "No response. Reload the extension and try again."
   },
   "diagSessionNone": {
-    "message": "No Twitch session: the auth-token cookie is missing. Log in to twitch.tv."
+    "message": "Log in to twitch.tv, then check again."
   },
   "diagSessionInvalid": {
-    "message": "Session refused by Twitch (expired or invalid)."
+    "message": "Session expired. Log in to twitch.tv again."
   },
   "diagSessionError": {
-    "message": "Session check failed: $CODE$",
+    "message": "We couldn’t check your session ($CODE$).",
     "placeholders": {
       "code": {
         "content": "$1"
       }
     }
   },
-  "diagClientId": {
-    "message": "Token Client-ID: $ID$",
-    "placeholders": {
-      "id": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagAuthToken": {
-    "message": "auth-token: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityOk": {
-    "message": "Integrity token OK: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityUntil": {
-    "message": "Expires: $DATE$",
-    "placeholders": {
-      "date": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagDevice": {
-    "message": "Device: $MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagVia": {
-    "message": "Obtained via $VIA$",
-    "placeholders": {
-      "via": {
-        "content": "$1"
-      }
-    }
-  },
-  "viaTab": {
-    "message": "an open twitch.tv tab"
-  },
-  "viaTemp": {
-    "message": "a temporary twitch.tv tab (closed afterwards)"
-  },
   "diagIntegrityFail": {
-    "message": "Integrity token unavailable ($DETAIL$).",
+    "message": "Twitch didn’t verify this browser ($DETAIL$).",
     "placeholders": {
       "detail": {
         "content": "$1"
-      }
-    }
-  },
-  "maskFormat": {
-    "message": "$HEAD$… ($LEN$ chars)",
-    "placeholders": {
-      "head": {
-        "content": "$1"
-      },
-      "len": {
-        "content": "$2"
       }
     }
   },
@@ -198,7 +119,7 @@
     "message": "Security"
   },
   "securityText": {
-    "message": "Your Twitch session and tokens never leave the extension. The site can only ask for a closed list of actions; predictions, votes and rewards need a real click. Nothing is sent anywhere but Twitch. For 1440p, the site only gets the live's playlists, rewritten: the addresses of the video pieces, never your playback token. With “My proxy”, the live’s token and playlists go through your proxy, encrypted end to end with Twitch."
+    "message": "The site never gets your session or tokens. It can only ask for a fixed list of actions, and predictions, votes and rewards need your click. We only send data to Twitch. For 1440p, the site gets video addresses, not your playback token. With your proxy, the token and playlists go through it, encrypted up to Twitch."
   },
   "versionLabel": {
     "message": "Version $VERSION$",
@@ -212,16 +133,16 @@
     "message": "My proxies"
   },
   "proxyIntro": {
-    "message": "For the TwitchUnblock site: the live’s token and playlists go through your HTTP proxy, the video is still read directly. Up to 5, tried in the site’s source order (Settings → Player). Paste “user:password@host:port” to fill the three fields."
+    "message": "Streams start through your HTTP proxy; video stays direct. Up to 5. You can paste user:password@host:port."
   },
   "proxyChromeNote": {
-    "message": "Chrome: while a live goes through a proxy, Twitch’s live addresses go through it for the whole browser (twitch.tv included)."
+    "message": "In Chrome, also used on twitch.tv."
   },
   "proxyFirefoxNote": {
-    "message": "Firefox: only the extension’s requests go through the proxy."
+    "message": "In Firefox, only the extension uses it."
   },
   "proxyStoredNote": {
-    "message": "Address, username and password stay in the extension, in this browser: the site only learns the proxy’s number."
+    "message": "Saved only in this browser."
   },
   "proxyName": {
     "message": "My proxy"
@@ -238,10 +159,10 @@
     "message": "Add a proxy"
   },
   "proxyGrant": {
-    "message": "Allow Firefox to use the proxy"
+    "message": "Allow proxy"
   },
   "proxyPermHint": {
-    "message": "Without this permission, Firefox doesn’t let the extension use a proxy. You can grant it later in about:addons."
+    "message": "Firefox needs this permission. You can also allow it in about:addons."
   },
   "proxyAddress": {
     "message": "host:port"
@@ -262,19 +183,19 @@
     "message": "Testing…"
   },
   "proxyBadAddress": {
-    "message": "Address refused: host:port (http:// optional)."
+    "message": "Use the format host:port"
   },
   "proxyOk": {
-    "message": "Twitch answers through this proxy"
+    "message": "The proxy works"
   },
   "proxyUnreachable": {
-    "message": "No answer from the proxy (address, port, network)"
+    "message": "No response. Check the address and port."
   },
   "proxyAuth": {
-    "message": "Credentials missing or refused by the proxy (407)"
+    "message": "Wrong username or password"
   },
   "proxyRefused": {
-    "message": "Twitch refuses through this proxy ($CODE$)",
+    "message": "Twitch refused this proxy ($CODE$)",
     "placeholders": {
       "code": {
         "content": "$1"
@@ -282,15 +203,21 @@
     }
   },
   "proxyBusy": {
-    "message": "Another proxy is in use right now: try again in a few seconds"
+    "message": "Another proxy is in use. Try again shortly."
   },
   "proxyConflict": {
-    "message": "Another extension (VPN, TTV LOL PRO…) or a Chrome policy already controls its proxy"
+    "message": "Another extension or your organization controls the proxy"
   },
   "proxyPermission": {
-    "message": "Firefox hasn’t allowed the extension to use a proxy"
+    "message": "Firefox permission needed"
   },
   "proxyInUse": {
     "message": "in use"
+  },
+  "language": {
+    "message": "Language"
+  },
+  "diagOk": {
+    "message": "All good"
   }
 }

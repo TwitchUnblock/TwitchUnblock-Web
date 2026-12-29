@@ -1,4 +1,13 @@
 .git
 node_modules
 *.md
-docker-compose.yml
+docker-compose*.yml
+# only worker.js, docker/ and public/ go in the image
+.github
+build
+client
+docs
+extension
+relay
+tools
+webos

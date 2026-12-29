@@ -1,15 +1,12 @@
 {
   "extName": {
-    "message": "TwitchUnblock Connect"
+    "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "TwitchUnblock サイトを Twitch セッションにつなぎます：ポイント、ボーナス、Drops、報酬、予想、アンケート。セッションは拡張機能の外に出ません。"
+    "message": "Unblock を Twitch のセッションに接続します：ポイント、ドロップ、報酬、投票。セッションは外に出ません。"
   },
   "actionTitle": {
-    "message": "TwitchUnblock Connect"
-  },
-  "subtitle": {
-    "message": "TwitchUnblock サイト用の Twitch セッション"
+    "message": "Unblock Connect"
   },
   "stateTitle": {
     "message": "状態"
@@ -26,19 +23,19 @@
     }
   },
   "sessionNone": {
-    "message": "このブラウザで twitch.tv にログインしてください。"
+    "message": "twitch.tv にログインしてください"
   },
   "sessionInvalid": {
-    "message": "Twitch がセッションを拒否しました。twitch.tv に再ログインしてください。"
+    "message": "セッションの期限が切れました。twitch.tv に再度ログインしてください。"
   },
   "sessionError": {
-    "message": "Twitch のセッションを確認できませんでした（ネットワーク？）。"
+    "message": "セッションを確認できませんでした。接続を確認してください。"
   },
   "openTwitch": {
     "message": "twitch.tv を開く"
   },
   "integrityUntil": {
-    "message": "整合性トークンの有効期限：$DATE$",
+    "message": "$DATE$ まで認証済み",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -46,151 +43,75 @@
     }
   },
   "integrityNone": {
-    "message": "整合性トークンはまだありません。必要になった最初の操作で取得されます。"
+    "message": "まだ認証されていません"
   },
   "permsMissing": {
-    "message": "拡張機能に必要なアクセス（twitch.tv と TwitchUnblock サイト）がすべて許可されていません。"
+    "message": "一部のアクセス権がありません。"
   },
   "permsGrant": {
     "message": "アクセスを許可"
   },
   "permsHint": {
-    "message": "何も起きない場合：アドオンマネージャーを開き、TwitchUnblock Connect を選んで「権限」からすべてのサイトを許可してください。"
+    "message": "反応がない場合は、アドオン管理の「権限」ですべてのサイトを許可してください。"
   },
   "settingsTitle": {
     "message": "設定"
   },
   "setSite": {
-    "message": "TwitchUnblock サイトとの接続"
+    "message": "Unblock に接続"
   },
   "setSiteHelp": {
-    "message": "サイトがポイント・Drops・報酬・予想・アンケートを読み取り、あなたのアカウントで 1440p 以上の配信を再生し、下の操作にあなたのセッションを使えるようにします。"
+    "message": "ポイント、ドロップ、投票、1440p"
   },
   "setClaim": {
-    "message": "自動で受け取る（ボーナスとDrops）"
+    "message": "自動で受け取る"
   },
   "setClaimHelp": {
-    "message": "サイトで配信を視聴中に、ボーナスと完了したDropsを自動で受け取ります。"
+    "message": "ボーナス宝箱と完了したドロップ"
   },
   "setSpend": {
-    "message": "サイトからの予想・投票・報酬の交換"
+    "message": "予想、投票、報酬"
   },
   "setSpendHelp": {
-    "message": "サイトでの実際のクリックと確認の後にだけ行います。"
+    "message": "クリックして確認した後のみ"
   },
   "setOpenOnSite": {
-    "message": "twitch.tv を TwitchUnblock で開く"
+    "message": "Twitch のリンクをここで開く"
   },
   "setOpenOnSiteHelp": {
-    "message": "twitch.tv のチャンネル、VOD、クリップ、カテゴリーのページをサイトで開きます。ログインと設定は Twitch のままです。アドレスに ?tu=0 を付けると Twitch に留まります。"
+    "message": "Twitch に残るにはリンクに ?tu=0 を追加"
   },
   "diagTitle": {
-    "message": "診断"
+    "message": "接続テスト"
   },
   "diagButton": {
-    "message": "診断を実行"
+    "message": "接続を確認"
   },
   "diagRunning": {
-    "message": "セッションを確認し、新しい整合性トークンを取得しています…（数秒）"
+    "message": "確認中…"
   },
   "diagFailed": {
-    "message": "拡張機能のバックグラウンドが応答しませんでした。"
-  },
-  "diagSessionOk": {
-    "message": "セッション OK — @$LOGIN$（id $ID$）",
-    "placeholders": {
-      "login": {
-        "content": "$1"
-      },
-      "id": {
-        "content": "$2"
-      }
-    }
+    "message": "拡張機能が応答しません。再読み込みしてもう一度お試しください。"
   },
   "diagSessionNone": {
-    "message": "Twitch のセッションがありません（auth-token クッキーなし）。twitch.tv にログインしてください。"
+    "message": "twitch.tv にログインして、もう一度確認してください。"
   },
   "diagSessionInvalid": {
-    "message": "Twitch がセッションを拒否しました（期限切れまたは無効）。"
+    "message": "セッションの期限が切れました。twitch.tv に再度ログインしてください。"
   },
   "diagSessionError": {
-    "message": "セッションを確認できません：$CODE$",
+    "message": "セッションを確認できませんでした（$CODE$）。",
     "placeholders": {
       "code": {
         "content": "$1"
       }
     }
   },
-  "diagClientId": {
-    "message": "トークンの Client-ID：$ID$",
-    "placeholders": {
-      "id": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagAuthToken": {
-    "message": "auth-token：$MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityOk": {
-    "message": "整合性トークン OK：$MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagIntegrityUntil": {
-    "message": "有効期限：$DATE$",
-    "placeholders": {
-      "date": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagDevice": {
-    "message": "デバイス：$MASK$",
-    "placeholders": {
-      "mask": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagVia": {
-    "message": "取得方法：$VIA$",
-    "placeholders": {
-      "via": {
-        "content": "$1"
-      }
-    }
-  },
-  "viaTab": {
-    "message": "開いている twitch.tv のタブ"
-  },
-  "viaTemp": {
-    "message": "一時的な twitch.tv のタブ（取得後に閉じます）"
-  },
   "diagIntegrityFail": {
-    "message": "整合性トークンを取得できません（$DETAIL$）。",
+    "message": "Twitch がこのブラウザーを認証できませんでした（$DETAIL$）。",
     "placeholders": {
       "detail": {
         "content": "$1"
-      }
-    }
-  },
-  "maskFormat": {
-    "message": "$HEAD$…（$LEN$ 文字）",
-    "placeholders": {
-      "head": {
-        "content": "$1"
-      },
-      "len": {
-        "content": "$2"
       }
     }
   },
@@ -198,7 +119,7 @@
     "message": "セキュリティ"
   },
   "securityText": {
-    "message": "Twitch のセッションとトークンが拡張機能の外に出ることはありません。サイトが要求できるのは決められた操作だけで、予想・投票・報酬の交換には実際のクリックが必要です。Twitch 以外には何も送信しません。1440p では、サイトが受け取るのは書き換えた配信のプレイリスト（動画の断片のアドレス）だけで、再生トークンは渡しません。 「マイプロキシ」を使うと、配信のトークンとプレイリストはあなたのプロキシを経由します（Twitch との間はエンドツーエンドで暗号化）。"
+    "message": "セッションとトークンは拡張機能の外に出ません。サイトが依頼できる操作は決まったものだけで、予想、投票、報酬にはあなたのクリックが必要です。データの送信先は Twitch のみです。1440p ではサイトは映像のアドレスを受け取り、再生トークンは受け取りません。自分のプロキシを使うと、トークンとプレイリストは Twitch まで暗号化されたまま経由します。"
   },
   "versionLabel": {
     "message": "バージョン $VERSION$",
@@ -212,16 +133,16 @@
     "message": "マイプロキシ"
   },
   "proxyIntro": {
-    "message": "TwitchUnblock サイト用：配信のトークンとプレイリストはあなたの HTTP プロキシを経由し、映像はこれまでどおり直接読み込まれます。最大 5 個まで、サイトのソース順（設定 → プレーヤー）で試します。「ユーザー名:パスワード@ホスト:ポート」を貼り付けると 3 つの欄が埋まります。"
+    "message": "配信のトークンとプレイリストは HTTP プロキシを経由し、映像は直接読み込みます。最大 5 件。ユーザー:パスワード@ホスト:ポート を貼り付けると自動入力します。"
   },
   "proxyChromeNote": {
-    "message": "Chrome：配信がプロキシを経由している間は、ブラウザ全体（twitch.tv を含む）で Twitch の配信アドレスがそのプロキシを経由します。"
+    "message": "Chrome では twitch.tv の配信にもプロキシが適用されます。"
   },
   "proxyFirefoxNote": {
     "message": "Firefox：プロキシを経由するのは拡張機能のリクエストだけです。"
   },
   "proxyStoredNote": {
-    "message": "アドレス、ユーザー名、パスワードはこのブラウザの拡張機能内にとどまり、サイトが知るのはプロキシの番号だけです。"
+    "message": "このブラウザーにのみ保存します。"
   },
   "proxyName": {
     "message": "マイプロキシ"
@@ -241,7 +162,7 @@
     "message": "Firefox にプロキシの使用を許可"
   },
   "proxyPermHint": {
-    "message": "この許可がないと、Firefox は拡張機能にプロキシを使わせません。あとから about:addons で許可できます。"
+    "message": "Firefox でプロキシを使うにはこの権限が必要です。後から about:addons で許可できます。"
   },
   "proxyAddress": {
     "message": "ホスト:ポート"
@@ -262,16 +183,16 @@
     "message": "テスト中…"
   },
   "proxyBadAddress": {
-    "message": "無効なアドレス：ホスト:ポート（http:// は任意）。"
+    "message": "ホスト:ポート の形式で入力してください"
   },
   "proxyOk": {
     "message": "このプロキシ経由で Twitch が応答しました"
   },
   "proxyUnreachable": {
-    "message": "プロキシから応答がありません（アドレス、ポート、ネットワーク）"
+    "message": "プロキシが応答しません。アドレスとポートを確認してください。"
   },
   "proxyAuth": {
-    "message": "認証情報がないか、プロキシに拒否されました（407）"
+    "message": "プロキシがユーザー名かパスワードを拒否しました"
   },
   "proxyRefused": {
     "message": "このプロキシ経由では Twitch が拒否しました（$CODE$）",
@@ -285,12 +206,18 @@
     "message": "別のプロキシが使用中です。数秒後にもう一度お試しください"
   },
   "proxyConflict": {
-    "message": "別の拡張機能（VPN、TTV LOL PRO など）または Chrome のポリシーがすでにプロキシを管理しています"
+    "message": "別の拡張機能かポリシーがプロキシを管理しています"
   },
   "proxyPermission": {
     "message": "Firefox が拡張機能のプロキシ使用を許可していません"
   },
   "proxyInUse": {
     "message": "使用中"
+  },
+  "language": {
+    "message": "言語"
+  },
+  "diagOk": {
+    "message": "問題ありません"
   }
 }

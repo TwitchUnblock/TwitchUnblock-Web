@@ -17,7 +17,7 @@ globalThis.document ??= { createElement: () => ({ canPlayType: () => '', style: 
 globalThis.addEventListener ??= () => {}
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} })
 
-const { AdBackup } = await import('../public/assets/js/adbackup.js')
+const { AdBackup, cleanStart } = await import('../public/assets/js/adbackup.js')
 
 // ── Horloge, lecteur et playlists simulés ────────────────────────────────
 const set = (name, source) => ({ links: { Auto: `${name}/auto`, '720p60': `${name}/720`, '360p': `${name}/360` },
@@ -138,6 +138,35 @@ test('pub sur le flux de secours et la source habituelle : l\'autre flux de seco
   assert.equal(player.quality, '720p60', 'qualité d\'avant retrouvée sur l\'autre source')
 })
 
+const AD = '#EXTM3U\n#EXT-X-DATERANGE:ID="x",CLASS="twitch-stitched-ad",START-DATE="2026-01-01T00:00:00Z",DURATION=30\n#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:00Z\n#EXTINF:2.000,\ns.ts\n'
+const CLEAN = '#EXTM3U\n#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:00Z\n#EXTINF:2.000,live\ns.ts\n'
+const opening = async (withAd, others = [['us', 'us'], ['eu', 'euw']], unreadable = []) => {
+  const asked = []
+  const got = await cleanStart(set('main', 'mx'), {
+    playlist: async (url) => {
+      const name = url.split('/')[0]
+      return unreadable.includes(name) ? null : withAd.includes(name) ? AD : CLEAN
+    },
+    fetchAlternate: async (tried) => {
+      asked.push([...tried])
+      const next = others.find(([, id]) => !tried.includes(id))
+      return next ? set(...next) : null
+    },
+  })
+  return { source: got.source, asked }
+}
+test('a live opens on its usual source, with no search, when it has no ad', async () => {
+  assert.deepEqual(await opening([]), { source: 'mx', asked: [] })
+  assert.deepEqual(await opening([], [], ['main']), { source: 'mx', asked: [] })
+})
+test('a live that would open with an ad opens on the first source without one', async () => {
+  assert.equal((await opening(['main'])).source, 'us')
+  assert.equal((await opening(['main', 'us'])).source, 'euw')
+})
+test('an ad on every source: the live still opens on the usual one', async () => {
+  assert.equal((await opening(['main', 'us', 'eu'])).source, 'mx')
+})
+
 test('pubs répétées après le retour : séjours plus longs, jamais abandonné', async () => {
   const { t, playing } = bench()
   let swaps = 0
@@ -228,4 +257,15 @@ test('fMP4, segment vide ou sans son : aucun format', () => {
   assert.equal(tsAudioFormatOf(new Uint8Array(1000)), null)
   assert.equal(tsAudioFormatOf(null), null)
   assert.equal(tsAudioFormatOf(ts(48000, 2, { frames: 0 }).slice(0, 188 * 5)), null)
+})
+
+const { menuQualities, qualityText } = await import('../public/assets/js/player.js')
+test('the quality menu shows resolutions, Auto first and from high to low', () => {
+  const variants = { Source: { h: 1080, fps: 60 } }
+  const keys = ['audio_only', '480p30', 'Source', '160p30', '720p60', 'Auto', '1080p60']
+  const labels = menuQualities(keys, variants).map((k) => qualityText(k, variants))
+  assert.deepEqual(labels.slice(1, -1), ['1080p60', '720p60', '480p', '160p'])
+  assert.equal(menuQualities(keys, variants)[0], 'Auto')
+  assert.equal(qualityText('1440p60 (Source)', {}), '1440p60')
+  assert.equal(qualityText('Source'), 'Source')
 })

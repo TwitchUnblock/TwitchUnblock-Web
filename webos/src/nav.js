@@ -8,15 +8,15 @@
 //    le mode TV du site, public/assets/js/tv.js). Une rangée (data-row)
 //    retient sa dernière carte : y redescendre la retrouve.
 //  - OK : l'élément choisi (un champ de texte s'ouvre à l'écriture).
-//  - Retour : 461 sur webOS, Échap, Retour arrière hors d'un champ.
+//  - Retour : 461 sur webOS, 10009 sur Tizen, Échap, Retour arrière hors d'un champ.
 //  - Lecture, pause, avance et retour rapides, stop : au calque (lecteur).
 //  - Pointeur de la Magic Remote : le survol choisit, le clic active, la
 //    molette fait défiler.
 // ═══════════════════════════════════════════════════════════════════════════
 
 const CODES = {
-  37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 461: 'back', 27: 'back', 8: 'backspace',
-  415: 'play', 19: 'pause', 179: 'playpause', 412: 'rewind', 417: 'forward', 413: 'stop',
+  37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 461: 'back', 10009: 'back', 27: 'back', 8: 'backspace',
+  415: 'play', 19: 'pause', 179: 'playpause', 10252: 'playpause', 412: 'rewind', 417: 'forward', 413: 'stop',
 }
 const KEYS = {
   ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down', Enter: 'ok',
@@ -24,7 +24,7 @@ const KEYS = {
   MediaPlay: 'play', MediaPause: 'pause', MediaPlayPause: 'playpause',
   MediaRewind: 'rewind', MediaFastForward: 'forward', MediaStop: 'stop',
 }
-const DIRS = new Set(['left', 'right', 'up', 'down'])
+export const DIRS = new Set(['left', 'right', 'up', 'down'])
 
 /** Calques, du plus ancien au plus récent : { root, onKey, onBack, initial, last }. */
 const layers = []
@@ -83,8 +83,12 @@ function visible(el) {
   return cs.visibility !== 'hidden' && cs.opacity !== '0'
 }
 
+// Appelé à chaque touche : les blocs fermés sont cherchés une fois, pas en
+// remontant depuis chacun des boutons (des centaines sur l'accueil).
 function candidates(root) {
-  return [...root.querySelectorAll(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && !el.closest('[data-nofocus]'))
+  if (root.closest('[data-nofocus]')) return []
+  const closed = [...root.querySelectorAll('[data-nofocus]')]
+  return [...root.querySelectorAll(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && !closed.some((box) => box.contains(el)))
 }
 
 /** Premier élément d'un calque : le dernier choisi, sinon le sien, sinon
@@ -103,6 +107,10 @@ export function focusEl(el, { reveal = true } = {}) {
   try { el.focus({ preventScroll: true }) } catch { el.focus() }
   if (document.activeElement !== el) return false
   if (reveal) revealEl(el)
+  // Sur la barre des onglets, la page se montre depuis son début.
+  if (reveal && el.closest('[data-down-initial]')) {
+    for (const box of topLayer()?.root.querySelectorAll('[data-scroll="y"]') ?? []) box.scrollTop = 0
+  }
   return true
 }
 
@@ -111,8 +119,15 @@ export function restoreFocus() {
   const layer = topLayer()
   if (!layer) return
   const a = document.activeElement
-  if (a && a !== document.body && layer.root.contains(a) && visible(a)) return
+  // Un panneau qui se ferme se voit encore un instant : le focus en sort.
+  if (a && a !== document.body && layer.root.contains(a) && !a.closest('[data-nofocus]') && visible(a)) return
   focusEl(initialIn(layer))
+}
+
+/** Sur la première ligne choisissable d'une page : rien à atteindre au-dessus. */
+function onFirstLine(el, box) {
+  const first = candidates(box).find(visible)
+  return Boolean(first) && el.getBoundingClientRect().top < first.getBoundingClientRect().bottom
 }
 
 /** Défilement des conteneurs marqués data-scroll="x" ou "y" pour que
@@ -129,12 +144,13 @@ export function revealEl(el) {
       if (r.left < cr.left + pad) c.scrollLeft -= cr.left + pad - r.left
       else if (r.right > cr.right - pad) c.scrollLeft += r.right - (cr.right - pad)
     } else {
+      // Première ligne : tout en haut (le titre de l'écran se voit).
+      if (onFirstLine(el, c)) { c.scrollTop = 0; continue }
       const target = el.closest('[data-block]') && c.contains(el.closest('[data-block]')) ? el.closest('[data-block]') : el
       const r = target.getBoundingClientRect()
+      if (c.dataset.snap !== undefined) { c.scrollTop += r.top - cr.top; continue }
       const pad = Number(c.dataset.pad || 40)
-      // Premier bloc de la page : tout en haut (le titre de l'écran se voit).
-      if (target.matches?.('[data-block]:first-child') && c.scrollTop > 0 && r.top < cr.top + pad) c.scrollTop = 0
-      else if (r.top < cr.top + pad) c.scrollTop -= cr.top + pad - r.top
+      if (r.top < cr.top + pad) c.scrollTop -= cr.top + pad - r.top
       else if (r.bottom > cr.bottom - pad) c.scrollTop += Math.min(r.bottom - (cr.bottom - pad), r.top - (cr.top + pad))
     }
   }
@@ -194,24 +210,27 @@ export function move(dir) {
     const back = layer.content?.isConnected && layer.root.contains(layer.content) && visible(layer.content) ? layer.content : layer.initial?.()
     if (back && visible(back)) return focusEl(back)
   }
-  const list = candidates(layer.root)
   // Barre des onglets : gauche / droite y restent. À gauche du premier
   // onglet, le focus sautait dans la page, sur son bouton le plus à gauche
   // (« Oublier la session » dans les réglages : un OK de trop l'effaçait).
   const bar = a.closest('[data-down-initial]')
   if (bar && (dir === 'left' || dir === 'right')) {
-    const beside = nearest(a, list.filter((el) => bar.contains(el)), dir)
+    const beside = nearest(a, candidates(bar), dir)
     return beside ? focusEl(beside) : false
   }
   const row = a.closest('[data-row]')
   let next
   if (row && (dir === 'left' || dir === 'right')) {
-    // Au bout d'une rangée, on n'entre pas dans une autre rangée (la carte
-    // suivante se charge, onEdge) ; on peut en sortir vers ce qui n'en est
-    // pas une (le clavier à gauche des résultats de recherche).
-    next = nearest(a, list.filter((el) => row.contains(el)), dir)
-      ?? nearest(a, list.filter((el) => !el.closest('[data-row]')), dir)
-  } else next = nearest(a, list, dir)
+    // Au bout d'une rangée, on y reste (la carte suivante se charge, onEdge).
+    next = nearest(a, candidates(row), dir)
+  } else {
+    // La barre des onglets seulement quand la page n'a plus rien au-dessus :
+    // fixe, elle passait devant les lignes défilées hors de l'écran.
+    const list = candidates(layer.root)
+    const bars = [...layer.root.querySelectorAll('[data-down-initial]')]
+    next = nearest(a, bars.length ? list.filter((el) => !bars.some((b) => b.contains(el))) : list, dir)
+    if (!next && (dir === 'up' || dir === 'down')) next = nearest(a, list, dir)
+  }
   if (next && (dir === 'up' || dir === 'down')) {
     // Une autre rangée : sa dernière carte choisie, si elle se voit encore.
     const row = next.closest('[data-row]')
@@ -220,6 +239,8 @@ export function move(dir) {
       if (kept?.isConnected && row.contains(kept) && visible(kept)) next = kept
     }
   }
+  // De la page vers la barre : l'onglet où l'on est.
+  if (next && !bar) next = next.closest('[data-down-initial]')?.querySelector('.on') ?? next
   if (next) return focusEl(next)
   layer.onEdge?.(dir)
   return false
@@ -287,13 +308,10 @@ function onFocusIn(e) {
   if (row) rowMemory.set(row, el)
 }
 
-/** Quitter l'app : comme Retour sur la première page d'une app webOS. */
-export function exitApp() {
-  const sys = window.webOSSystem || window.PalmSystem
-  try {
-    if (sys && typeof sys.platformBack === 'function') { sys.platformBack(); return }
-  } catch {}
-  try { window.close() } catch {}
+/** Retour venu du navigateur d'une TV, sans touche (platform.js). */
+export function tapBack() {
+  if (editing(document.activeElement)) lock(document.activeElement)
+  else topLayer()?.onBack?.()
 }
 
 /** Branché une fois, au démarrage (main.js). */
