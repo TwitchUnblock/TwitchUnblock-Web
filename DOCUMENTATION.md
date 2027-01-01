@@ -842,6 +842,14 @@ already playing switches over by itself and resumes where it was.
    `DEFAULT_FALLBACK_URLS` in `public/assets/js/api.js`, and to
    `kAPIFallbackURLs` in the iOS app.
 
+Each push to `main` then deploys both Workers (a check per Worker on the
+commit: *Workers Builds: test2* and *Workers Builds: test2-fallback*). When the
+code moves to another GitHub owner or name, each account's connection has to
+be made again (*Settings → Builds*: Disconnect, then Connect): until then that
+Worker keeps serving its last build without any error, as the fallback did from 22/12/2026
+to 01/01/2027. Its settings that aren't in `wrangler.toml` (`PROXY_TOKEN_KEY`,
+`PROXY_TOKEN_MODE`) are best added as *Secrets*, which deploys never remove.
+
 A copy of the site with its own Worker lists its fallbacks in
 `public/config.js`: `window.TU_CONFIG = { apiUrl: '…', fallbackApiUrls: ['…'] }`.
 
