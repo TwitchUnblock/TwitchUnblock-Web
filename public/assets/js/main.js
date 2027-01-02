@@ -498,7 +498,9 @@ function rememberAccount(token, v) {
   try { localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ tag: tokenTag(token), userId: v.userId, login: v.login, scopes: v.scopes })) } catch {}
   // Outils de modération accordés (bouton du chat) : redemandés aux
   // connexions suivantes, jusqu'à la déconnexion.
-  if (api.hasModScopes(v.scopes)) try { localStorage.setItem(api.MOD_TOOLS_KEY, '1') } catch {}
+  // Outils accordés (de base, nouveaux, modos et VIP) : redemandés ensuite.
+  const modLevel = api.modToolsLevel(v.scopes)
+  if (modLevel) try { localStorage.setItem(api.MOD_TOOLS_KEY, String(modLevel)) } catch {}
 }
 function rememberedAccount(token) {
   try {

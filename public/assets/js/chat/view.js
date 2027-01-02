@@ -13,10 +13,12 @@ import { copyBotCommand, showBotCommands } from './botcmds.js'
 import { VodChat } from './vod.js'
 import { ConnectLive, errorText } from './connect-live.js'
 import { canAccount } from '../connect.js'
+import { ModFeed } from './modfeed.js'
 import { badgeInfo, parseBadgeTag } from './badges.js'
 import { emoteCatalog, findEmote, ownEmoteGroups, suggestEmotes } from './emotes.js'
 import { plainText, resolveWords, systemMessage } from './message.js'
 import {
+  MOD_SCOPES_MORE, OWNER_SCOPES, manageHeldMessage, pinChatMessage, setChannelModerator, setChannelVip, setSuspiciousUser, unpinChatMessage, warnChatUser,
   banUser, clipSlugFrom, deleteChatMessage, getChannelVips, getChatters, getFollowedAt, getUserId, gql, hasModScopes, unbanUser,
 } from '../api.js'
 import { lang, t } from '../i18n.js'
@@ -196,7 +198,38 @@ function commandSeconds(word) {
 }
 /** « /timeout x 10m raison », « /ban x raison », « /unban x » (aussi avec un
  *  point, comme COMMAND de live.js). */
-const MOD_COMMAND = /^[/.](timeout|ban|unban|untimeout)\s+@?(\w{1,25})(?:\s+(.*))?$/i
+const MOD_COMMAND = /^[/.](timeout|ban|unban|untimeout|warn)\s+@?(\w{1,25})(?:\s+(.*))?$/i
+/** Message retenu par AutoMod gardé dans la file au plus (ms) : Twitch ne
+ *  dit pas quand il expire. */
+const HELD_MAX = 15 * 60000
+/** Actions des modos montrées dans le chat (EventSub channel.moderate). */
+const MODLOG_USER = { ban: 'modlog_ban', unban: 'modlog_unban', untimeout: 'modlog_untimeout', delete: 'modlog_delete', warn: 'modlog_warn', mod: 'modlog_mod', unmod: 'modlog_unmod', vip: 'modlog_vip', unvip: 'modlog_unvip' }
+const MODLOG_MODES = new Set(['emoteonly', 'emoteonlyoff', 'followers', 'followersoff', 'uniquechat', 'uniquechatoff', 'slow', 'slowoff', 'subscribers', 'subscribersoff'])
+
+/** La ligne du journal pour une action d'un modo, ou '' (raid, termes
+ *  bloqués, demandes de débannissement, chat partagé : pas montrés). */
+function modLogText(ev) {
+  const a = String(ev?.action ?? '')
+  const m = ev.moderator_user_name || ev.moderator_user_login || '?'
+  const o = ev[a] ?? {}
+  const u = o.user_name || o.user_login || '?'
+  const why = o.reason ? ` (${o.reason})` : ''
+  if (a === 'clear') return t('modlog_clear', { m })
+  if (MODLOG_MODES.has(a)) return t('modlog_modes', { m })
+  if (a === 'timeout') {
+    const secs = Math.round((Date.parse(o.expires_at) - Date.now()) / 1000)
+    return t('modlog_timeout', { m, u, d: Number.isFinite(secs) ? secondsLabel(Math.max(1, secs)) : '?' }) + why
+  }
+  const key = MODLOG_USER[a]
+  return key ? t(key, { m, u }) + (a === 'ban' || a === 'warn' ? why : '') : ''
+}
+
+/** Pourquoi AutoMod a retenu un message : sa catégorie, ou terme / lien bloqué. */
+function heldReason(ev) {
+  if (ev.reason === 'blocked_term') return t('automod_term')
+  if (ev.reason === 'blocked_link') return t('automod_link')
+  return String(ev.automod?.category ?? ev.category ?? '')
+}
 const MOD_BADGE = /(^|,)(broadcaster|lead_moderator|moderator)\//
 
 // Chat synchronisé avec la vidéo : les messages d'un direct attendent le
@@ -357,6 +390,11 @@ export class ChatView {
     this.o = o
     this.client = null
     this.mode = null
+    // Flux des modos (AutoMod, journal) et messages retenus en attente.
+    this.modFeed = null
+    this.modFeedKey = ''
+    this.held = new Map()
+    this.heldCollapsed = false
     this.messages = []         // gardés pour la fiche utilisateur et les mentions
     this.conv = null           // conversation ouverte dans la fiche (showConversation)
     this.queue = []
@@ -441,6 +479,7 @@ export class ChatView {
         </div>
         <div class="chat-replying" hidden><span></span><button class="icon-btn xs" type="button">${icon('x', 14)}</button></div>
         <div class="chat-rules" hidden role="dialog"></div>
+        <div class="chat-automod" role="region" hidden></div>
         <div class="chat-gate" role="status" hidden></div>
         <div class="chat-modes" hidden></div>
         <div class="chat-input-row">
@@ -474,6 +513,7 @@ export class ChatView {
       inputRow: $('.chat-input-row', this.root),
       modes: $('.chat-modes', this.root),
       gate: $('.chat-gate', this.root),
+      automod: $('.chat-automod', this.root),
       rules: $('.chat-rules', this.root),
       pinned: $('.chat-pinned', this.root),
       pinBtn: $('.pin-chip', this.root),
@@ -565,8 +605,17 @@ export class ChatView {
       this.el.pinBtn.hidden = true
       if (this.pin) { this.el.pinned.hidden = true; this.renderPinned(this.pin, true) }
     })
+    // File AutoMod : replier, autoriser, refuser.
+    this.el.automod.addEventListener('click', (e) => {
+      if (e.target.closest('[data-am-toggle]')) { this.heldCollapsed = !this.heldCollapsed; this.renderHeld(); return }
+      const btn = e.target.closest('[data-am-act]')
+      const item = btn?.closest('[data-am]')
+      if (btn && item) void this.decideHeld(item.dataset.am, btn.dataset.amAct, btn)
+    })
     this.el.pinned.addEventListener('click', (e) => {
       if (e.target.closest('a')) return
+      const unpin = e.target.closest('[data-pin-unpin]')
+      if (unpin) { void this.unpinCurrent(unpin); return }
       const img = e.target.closest('img.emote, img.badge')
       if (img) { if (!this.takePress(img)) this.showInfo(img); return }
       // Pseudo mentionné dans le message épinglé : même fiche que dans la liste.
@@ -1190,7 +1239,10 @@ export class ChatView {
       if (left <= 0) { this.renderPinned(null); return }
       this.pinExpiry = setTimeout(() => { if (this.pin?.id === pin.id) this.renderPinned(null) }, left)
     }
-    if (!changed && !box.hidden) { this.updatePinMeta(); return }
+    // Modo dont le jeton a les droits : « Désépingler » sous le message.
+    const canUnpin = this.canUnpin()
+    if (!changed && !box.hidden && canUnpin === this.pinUnpin) { this.updatePinMeta(); return }
+    this.pinUnpin = canUnpin
 
     box.classList.remove('open', 'can-open')
     box.style.height = ''
@@ -1205,7 +1257,7 @@ export class ChatView {
         <button class="icon-btn xs pin-toggle" type="button" data-pin-toggle aria-expanded="false" aria-label="${esc(t('pinned'))}" hidden>${icon('chevronDown', 16)}</button>
         <button class="icon-btn xs" type="button" data-pin-close aria-label="${esc(t('close'))}">${icon('x', 14)}</button>
       </div>
-      <div class="pin-meta"></div>
+      ${canUnpin ? `<div class="pin-foot"><div class="pin-meta"></div><button class="pin-unpin" type="button" data-pin-unpin>${esc(t('mod_unpin'))}</button></div>` : '<div class="pin-meta"></div>'}
       ${pin.endsAt && pin.startsAt ? '<div class="pin-progress"><i></i></div>' : ''}</div>`
     for (const img of box.querySelectorAll('img.badge')) img.addEventListener('error', () => img.remove(), { once: true })
     box.hidden = false
@@ -1259,6 +1311,21 @@ export class ChatView {
       })
     })
     this.pinResize.observe(body)
+  }
+
+  canUnpin() { return Boolean(this.pin?.msgId) && this.isModerator() && this.modReady() }
+
+  async unpinCurrent(btn) {
+    const pin = this.pin
+    if (!pin?.msgId || btn.disabled) return
+    btn.disabled = true
+    const ids = await this.modIds()
+    const r = ids ? await unpinChatMessage(ids.broadcaster, ids.moderator, pin.msgId) : { ok: false, status: 401, message: '' }
+    if (btn.isConnected) btn.disabled = false
+    if (!r.ok) { toast(this.modError(r), 'error'); return }
+    toast(t('mod_done_unpin'))
+    if (this.pin?.id === pin.id) this.renderPinned(null)
+    setTimeout(() => this.refreshPinned(), 3000)
   }
 
   /** Changement signalé en temps réel (Hermes) : relecture immédiate. */
@@ -1580,6 +1647,7 @@ export class ChatView {
     this.usersSeq++
     this.vips = null
     this.modChannelId = null
+    this.stopModFeed()
     clearInterval(this.pinTimer)
     clearTimeout(this.pinExpiry)
     this.pinResize?.disconnect()
@@ -2128,6 +2196,10 @@ export class ChatView {
 
   // ── Saisie ─────────────────────────────────────────────────────────────
   refreshComposer(rescope = false) {
+    // État du compte changé (connexion, badges, droits) : flux des modos et
+    // « Désépingler » suivent.
+    void this.syncModFeed()
+    if (this.pin && !this.el.pinned.hidden && this.canUnpin() !== this.pinUnpin) this.renderPinned(this.pin, true)
     if (this.mode !== 'live') { this.el.composer.hidden = true; return }
     this.el.composer.hidden = false
     this.authFailed ||= rescope
@@ -2358,9 +2430,97 @@ export class ChatView {
     return MOD_BADGE.test(c.me?.badges ?? '') || (c.o.login ?? '').toLowerCase() === this.channel
   }
 
+  /** La chaîne elle-même, dans son propre chat. */
+  isOwner() { return this.mode === 'live' && Boolean(this.channel) && (this.client?.o.login ?? '').toLowerCase() === this.channel }
+
   /** Droits de modération accordés au jeton (« Activer les outils de
    *  modération ») : jamais demandés à la connexion ordinaire. */
   modReady() { return hasModScopes(this.o.session().scopes) }
+
+  /** Un droit précis du jeton : chaque outil venu après ceux de base a le
+   *  sien, et n'apparaît qu'une fois accordé. */
+  modCan(scope) { return Boolean(this.o.session().scopes?.includes(scope)) }
+
+  // ── Flux des modos : file AutoMod et journal ───────────────────────────
+  /** Ouvert pour un modo du direct dont le jeton a les droits ; refait si
+   *  la chaîne, le compte ou les droits changent. */
+  async syncModFeed() {
+    const s = this.o.session()
+    const on = this.mode === 'live' && this.isModerator() && this.modReady()
+    const subs = []
+    if (on && this.modCan('moderator:manage:automod')) subs.push({ type: 'automod.message.hold', version: '2' }, { type: 'automod.message.update', version: '2' })
+    if (on && MOD_SCOPES_MORE.every((x) => this.modCan(x))) subs.push({ type: 'channel.moderate', version: '2' })
+    const key = subs.length ? `${this.channel}|${s.userId}|${subs.map((x) => x.type).join(',')}` : ''
+    if (key === this.modFeedKey) return
+    this.stopModFeed()
+    this.modFeedKey = key
+    if (!key) return
+    const channel = this.channel
+    const ids = await this.modIds()
+    if (!ids || this.modFeedKey !== key || this.channel !== channel) return
+    this.modFeed = new ModFeed({
+      subs,
+      condition: { broadcaster_user_id: ids.broadcaster, moderator_user_id: ids.moderator },
+      onEvent: (type, ev) => { if (this.channel === channel && this.modFeedKey === key) this.onModEvent(type, ev) },
+    })
+    this.modFeed.start()
+  }
+
+  stopModFeed() {
+    this.modFeed?.stop()
+    this.modFeed = null
+    this.modFeedKey = ''
+    this.held.clear()
+    this.renderHeld()
+  }
+
+  onModEvent(type, ev) {
+    if (type === 'automod.message.hold') {
+      if (!ev?.message_id) return
+      this.held.set(ev.message_id, { id: ev.message_id, user: ev.user_name || ev.user_login || '', text: String(ev.message?.text ?? ''), why: heldReason(ev), at: Date.now() })
+      this.renderHeld()
+    } else if (type === 'automod.message.update') {
+      this.held.delete(ev?.message_id)
+      this.renderHeld()
+      const key = ev?.status === 'approved' ? 'modlog_allow' : ev?.status === 'denied' ? 'modlog_deny' : ''
+      if (key) this.modLog(t(key, { m: ev.moderator_user_name || ev.moderator_user_login || '?', u: ev.user_name || ev.user_login || '?' }))
+    } else if (type === 'channel.moderate') {
+      const text = modLogText(ev)
+      if (text) this.modLog(text)
+    }
+  }
+
+  modLog(text) { this.enqueue(systemMessage(text)) }
+
+  /** File des messages retenus, au-dessus du champ : autoriser ou refuser. */
+  renderHeld() {
+    const box = this.el?.automod
+    if (!box) return
+    const now = Date.now()
+    for (const [id, h] of this.held) if (now - h.at > HELD_MAX) this.held.delete(id)
+    const items = [...this.held.values()]
+    box.hidden = !items.length
+    if (!items.length) { box.innerHTML = ''; return }
+    const folded = this.heldCollapsed
+    box.classList.toggle('collapsed', folded)
+    box.innerHTML = `<button class="am-head" type="button" data-am-toggle aria-expanded="${!folded}">${icon('info', 14)}<span>${esc(t('automod_title', { n: items.length }))}</span>${icon(folded ? 'chevronUp' : 'chevronDown', 14)}</button>
+      <div class="am-list">${items.map((h) => `<div class="am-item" data-am="${esc(h.id)}">
+        <div class="am-text"><b>${esc(h.user)}</b>: ${esc(h.text)}${h.why ? ` <span class="am-why">${esc(h.why)}</span>` : ''}</div>
+        <div class="am-acts"><button class="btn sm primary" type="button" data-am-act="ALLOW">${icon('check', 14)} ${esc(t('automod_allow'))}</button><button class="btn sm danger" type="button" data-am-act="DENY">${icon('x', 14)} ${esc(t('automod_deny'))}</button></div>
+      </div>`).join('')}</div>`
+  }
+
+  async decideHeld(id, action, btn) {
+    if (btn.disabled) return
+    const row = [...btn.parentElement.querySelectorAll('button')]
+    for (const b of row) b.disabled = true
+    const r = await manageHeldMessage(this.o.session().userId, id, action)
+    // 400 : déjà traité par un autre modo, ou expiré — il sort de la file.
+    if (!r.ok && r.status !== 400) { for (const b of row) if (b.isConnected) b.disabled = false; toast(this.modError(r), 'error'); return }
+    if (!r.ok) toast(this.modError(r), 'error')
+    this.held.delete(id)
+    this.renderHeld()
+  }
 
   /** Identifiants pour Helix : la chaîne (lue si le lecteur ne l'avait pas)
    *  et le compte connecté. */
@@ -2480,7 +2640,7 @@ export class ChatView {
   onUsersClick(e) {
     if (e.target.closest('[data-close]')) { this.el.users.hidden = true; return }
     if (e.target.closest('[data-cu-refresh]')) { this.loadUsers(); return }
-    if (e.target.closest('[data-mod-enable]')) { this.o.onLogin?.({ mod: true }); return }
+    if (e.target.closest('[data-mod-enable]')) { this.o.onLogin?.({ mod: this.isOwner() ? 'owner' : true }); return }
     const row = e.target.closest('[data-cu]')
     if (row) this.showCard(row.dataset.cu, null, { id: row.dataset.cuId })
   }
@@ -2495,13 +2655,31 @@ export class ChatView {
       return `<div class="user-card-mod"><button class="btn sm ghost" type="button" data-act="mod-enable">${esc(t('cu_mod_enable'))}</button></div>`
     }
     const canDelete = msg && !msg.isSelf && !msg.isDeleted && !msg.systemMsg
+    const pinned = canDelete && msg.id && this.pin?.msgId === msg.id
+    const owner = this.isOwner()
+    const badges = msg?.badgeTag ?? ''
+    const isMod = MOD_BADGE.test(badges)
+    const isVip = /(^|,)vip\//.test(badges) || (Array.isArray(this.vips) && this.vips.some((v) => v?.login === login))
+    const sus = this.modCan('moderator:manage:suspicious_users')
+    // Outils venus après ceux de base, pas encore accordés : un bouton les
+    // demande (la chaîne : avec les modos et VIP).
+    const more = !MOD_SCOPES_MORE.every((x) => this.modCan(x)) || (owner && !OWNER_SCOPES.every((x) => this.modCan(x)))
     return `<div class="user-card-label">${esc(t('mod_title'))}</div>
       <div class="user-card-mod">
+        <input type="text" class="text-input mod-reason" maxlength="500" autocomplete="off" placeholder="${esc(t('mod_reason_ph'))}" aria-label="${esc(t('mod_reason_ph'))}">
         ${canDelete ? `<button class="btn sm" type="button" data-act="mod-delete">${icon('trash', 14)} ${esc(t('mod_delete'))}</button>` : ''}
+        ${canDelete && msg.id ? `<button class="btn sm" type="button" data-act="${pinned ? 'mod-unpin' : 'mod-pin'}">${icon('pin', 14)} ${esc(t(pinned ? 'mod_unpin' : 'mod_pin'))}</button>` : ''}
         ${TIMEOUTS.map((s) => `<button class="btn sm" type="button" data-act="mod-timeout" data-secs="${s}" title="${esc(t('mod_timeout_for', { d: secondsLabel(s) }))}">${icon('clock', 14)} ${esc(secondsLabel(s))}</button>`).join('')}
         <span class="mod-custom"><input type="number" class="text-input mod-custom-n" min="1" step="1" inputmode="numeric" placeholder="${esc(t('mod_custom'))}" aria-label="${esc(t('mod_custom'))}"><select class="text-input mod-custom-unit" aria-label="${esc(t('mod_custom_unit'))}">${TIMEOUT_UNITS.map(([u, n]) => `<option value="${n}"${n === 60 ? ' selected' : ''}>${esc(unitShort(u))}</option>`).join('')}</select><button class="btn sm" type="button" data-act="mod-timeout" data-custom="1">${icon('clock', 14)} ${esc(t('mod_timeout_btn'))}</button></span>
         <button class="btn sm danger" type="button" data-act="mod-ban">${esc(t('mod_ban'))}</button>
         <button class="btn sm ghost" type="button" data-act="mod-unban">${esc(t('mod_unban'))}</button>
+        ${this.modCan('moderator:manage:warnings') ? `<button class="btn sm" type="button" data-act="mod-warn">${icon('megaphone', 14)} ${esc(t('mod_warn'))}</button>` : ''}
+        ${sus ? `<button class="btn sm ghost" type="button" data-act="mod-sus-watch">${icon('eye', 14)} ${esc(t('mod_sus_watch'))}</button>
+        <button class="btn sm ghost" type="button" data-act="mod-sus-restrict">${icon('eyeOff', 14)} ${esc(t('mod_sus_restrict'))}</button>
+        <button class="btn sm ghost" type="button" data-act="mod-sus-off">${esc(t('mod_sus_off'))}</button>` : ''}
+        ${owner && this.modCan('channel:manage:moderators') ? `<button class="btn sm ghost" type="button" data-act="${isMod ? 'mod-remove-mod' : 'mod-add-mod'}">${esc(t(isMod ? 'mod_remove_mod' : 'mod_add_mod'))}</button>` : ''}
+        ${owner && this.modCan('channel:manage:vips') ? `<button class="btn sm ghost" type="button" data-act="${isVip ? 'mod-remove-vip' : 'mod-add-vip'}">${esc(t(isVip ? 'mod_remove_vip' : 'mod_add_vip'))}</button>` : ''}
+        ${more ? `<button class="btn sm ghost mod-more" type="button" data-act="mod-more">${esc(t('mod_more_enable'))}</button>` : ''}
       </div>`
   }
 
@@ -2531,6 +2709,9 @@ export class ChatView {
         return
       }
     }
+    const reasonField = card.querySelector('.mod-reason')
+    const reason = (reasonField?.value ?? '').trim()
+    if (act === 'mod-warn' && !reason) { toast(t('mod_warn_reason'), 'error'); reasonField?.focus(); return }
     btn.disabled = true
     const msgId = card.dataset.msg
     const name = this.chatters.get(login)?.name || login
@@ -2538,18 +2719,33 @@ export class ChatView {
     // la carte, et l'exclusion touchait cette autre personne.
     let uid = card.dataset.uid
     const ids = await this.modIds()
-    if (!uid && act !== 'mod-delete') uid = (await getUserId(login)) ?? ''
+    const onMessage = act === 'mod-delete' || act === 'mod-pin' || act === 'mod-unpin'
+    if (!uid && !onMessage) uid = (await getUserId(login)) ?? ''
+    const role = /^mod-(add|remove)-(mod|vip)$/.exec(act)
     let r = { ok: false, status: 0, message: '' }
     let done = ''
     if (ids && act === 'mod-delete' && msgId) {
       r = await deleteChatMessage(ids.broadcaster, ids.moderator, msgId)
       done = t('mod_done_delete')
+    } else if (ids && msgId && (act === 'mod-pin' || act === 'mod-unpin')) {
+      r = await (act === 'mod-pin' ? pinChatMessage : unpinChatMessage)(ids.broadcaster, ids.moderator, msgId)
+      done = t(act === 'mod-pin' ? 'mod_done_pin' : 'mod_done_unpin')
     } else if (ids && uid && act === 'mod-timeout') {
-      r = await banUser(ids.broadcaster, ids.moderator, uid, secs)
+      r = await banUser(ids.broadcaster, ids.moderator, uid, secs, reason)
       done = t('mod_done_timeout', { u: name, d: secondsLabel(secs) })
     } else if (ids && uid && act === 'mod-ban') {
-      r = await banUser(ids.broadcaster, ids.moderator, uid)
+      r = await banUser(ids.broadcaster, ids.moderator, uid, 0, reason)
       done = t('mod_done_ban', { u: name })
+    } else if (ids && uid && act === 'mod-warn') {
+      r = await warnChatUser(ids.broadcaster, ids.moderator, uid, reason)
+      done = t('mod_done_warn', { u: name })
+    } else if (ids && uid && act.startsWith('mod-sus-')) {
+      const status = { 'mod-sus-watch': 'ACTIVE_MONITORING', 'mod-sus-restrict': 'RESTRICTED' }[act] ?? null
+      r = await setSuspiciousUser(ids.broadcaster, ids.moderator, uid, status)
+      done = t(`mod_done_${act.slice(4).replace(/-/g, '_')}`, { u: name })
+    } else if (ids && uid && role) {
+      r = await (role[2] === 'mod' ? setChannelModerator : setChannelVip)(ids.broadcaster, uid, role[1] === 'add')
+      done = t(`mod_done_${role[1]}_${role[2]}`, { u: name })
     } else if (ids && uid && act === 'mod-unban') {
       r = await unbanUser(ids.broadcaster, ids.moderator, uid)
       done = t('mod_done_unban', { u: name })
@@ -2559,8 +2755,15 @@ export class ChatView {
     toast(done)
     // Message retiré : la fiche reste (exclure ensuite) ; exclu ou banni :
     // elle se ferme ; débanni : elle reste.
+    // Message retiré ou (dés)épinglé : la fiche reste ; nommé ou retiré :
+    // le bouton passe à l'inverse ; exclu, banni ou averti : elle se ferme.
     if (act === 'mod-delete') btn.remove()
-    else if (act !== 'mod-unban' && card.dataset.login === login) this.hideCard()
+    else if (act === 'mod-pin' || act === 'mod-unpin') { btn.remove(); setTimeout(() => this.refreshPinned(), 1500) }
+    else if (role) {
+      const next = role[1] === 'add' ? 'remove' : 'add'
+      btn.dataset.act = `mod-${next}-${role[2]}`
+      btn.textContent = t(`mod_${next}_${role[2]}`)
+    } else if ((act === 'mod-timeout' || act === 'mod-ban' || act === 'mod-warn') && card.dataset.login === login) this.hideCard()
   }
 
   /** « /timeout x 10m », « /ban x », « /unban x » tapés par un modérateur
@@ -2573,6 +2776,10 @@ export class ChatView {
     const act = m[1].toLowerCase()
     const login = m[2].toLowerCase()
     let rest = (m[3] ?? '').trim()
+    // /warn : seulement avec son droit (sinon elle part dans le chat), et
+    // jamais sans raison.
+    if (act === 'warn' && !this.modCan('moderator:manage:warnings')) return false
+    if (act === 'warn' && !rest) { toast(t('mod_warn_reason'), 'error'); return true }
     let secs = 0
     if (act === 'timeout') {
       const [first = '', ...more] = rest.split(/\s+/)
@@ -2594,9 +2801,11 @@ export class ChatView {
     const uid = ids ? await getUserId(login) : null
     if (!ids) { toast(t('mod_err_scope'), 'error'); return }
     if (!uid) { toast(t('not_found'), 'error'); return }
-    const r = act === 'unban' ? await unbanUser(ids.broadcaster, ids.moderator, uid) : await banUser(ids.broadcaster, ids.moderator, uid, secs, reason)
+    const r = act === 'unban' ? await unbanUser(ids.broadcaster, ids.moderator, uid)
+      : act === 'warn' ? await warnChatUser(ids.broadcaster, ids.moderator, uid, reason)
+      : await banUser(ids.broadcaster, ids.moderator, uid, secs, reason)
     if (!r.ok) { toast(this.modError(r), 'error'); return }
-    toast(act === 'unban' ? t('mod_done_unban', { u: name }) : act === 'ban' ? t('mod_done_ban', { u: name }) : t('mod_done_timeout', { u: name, d: secondsLabel(secs) }))
+    toast(act === 'unban' ? t('mod_done_unban', { u: name }) : act === 'warn' ? t('mod_done_warn', { u: name }) : act === 'ban' ? t('mod_done_ban', { u: name }) : t('mod_done_timeout', { u: name, d: secondsLabel(secs) }))
   }
 
   /** Refus de Twitch, dans la langue du site. */
@@ -2903,7 +3112,7 @@ export class ChatView {
     if (!act) return
     const card = this.el.card
     if (act === 'close') return this.hideCard()
-    if (act === 'mod-enable') return this.o.onLogin?.({ mod: true })
+    if (act === 'mod-enable' || act === 'mod-more') return this.o.onLogin?.({ mod: this.isOwner() ? 'owner' : true })
     if (act.startsWith('mod-')) return this.moderateUser(act, e.target.closest('[data-act]'))
     if (act === 'block') {
       const hidden = this.toggleBlocked(card.dataset.login)

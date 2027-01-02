@@ -513,11 +513,31 @@ export const SCOPES = ['user:read:follows', 'chat:read', 'chat:edit']
  *  ordinaire : seulement quand un modérateur les active depuis le chat
  *  (liste des présents ou fiche d'une personne). */
 export const MOD_SCOPES = ['moderator:read:chatters', 'moderator:manage:banned_users', 'moderator:manage:chat_messages']
+/** Outils venus ensuite : avertir, suspects, file AutoMod et journal des
+ *  modos (les droits en lecture sont ceux que Twitch exige pour le
+ *  journal). Demandés en plus à qui active ou réactive les outils ; sans
+ *  eux, ceux de base restent (jetons accordés avant leur arrivée). */
+export const MOD_SCOPES_MORE = [
+  'moderator:manage:warnings', 'moderator:manage:suspicious_users', 'moderator:manage:automod',
+  'moderator:read:blocked_terms', 'moderator:read:chat_settings', 'moderator:read:unban_requests',
+  'moderator:read:moderators', 'moderator:read:vips',
+]
+/** Nommer ou retirer modos et VIP : la chaîne seulement, quand elle active
+ *  les outils dans son propre chat. */
+export const OWNER_SCOPES = ['channel:manage:moderators', 'channel:manage:vips']
 /** Posé quand le compte a accordé les droits de modération : les connexions
  *  suivantes les redemandent (sans lui, se reconnecter les perdait). Retiré à
  *  la déconnexion (appareil partagé). */
 export const MOD_TOOLS_KEY = 'tu_mod_tools'
 export const hasModScopes = (scopes) => MOD_SCOPES.every((s) => scopes?.includes(s))
+/** Outils accordés au jeton, gardés pour les connexions suivantes
+ *  (MOD_TOOLS_KEY) : 0 aucun, 1 de base, 2 avec les nouveaux, 3 avec les
+ *  modos et VIP. */
+export function modToolsLevel(scopes) {
+  if (!hasModScopes(scopes)) return 0
+  if (!MOD_SCOPES_MORE.every((s) => scopes.includes(s))) return 1
+  return OWNER_SCOPES.every((s) => scopes.includes(s)) ? 3 : 2
+}
 
 const LOGIN_RE = /^[a-z0-9_]{1,25}$/
 
@@ -1786,6 +1806,60 @@ export function deleteChatMessage(broadcasterId, moderatorId, messageId) {
   return helixSend('DELETE', `moderation/chat?${q}`)
 }
 
+/** Épingle un message jusqu'à la fin du direct (droit
+ *  moderator:manage:chat_messages, déjà parmi ceux de base). */
+export function pinChatMessage(broadcasterId, moderatorId, messageId) {
+  const q = new URLSearchParams({ broadcaster_id: broadcasterId, moderator_id: moderatorId, message_id: messageId })
+  return helixSend('PUT', `chat/pins?${q}`)
+}
+
+/** Retire l'épinglage d'un message. */
+export function unpinChatMessage(broadcasterId, moderatorId, messageId) {
+  const q = new URLSearchParams({ broadcaster_id: broadcasterId, moderator_id: moderatorId, message_id: messageId })
+  return helixSend('DELETE', `chat/pins?${q}`)
+}
+
+/** Avertit quelqu'un : il doit l'accepter avant de réécrire. Raison
+ *  obligatoire (500 caractères au plus). */
+export function warnChatUser(broadcasterId, moderatorId, userId, reason) {
+  const q = new URLSearchParams({ broadcaster_id: broadcasterId, moderator_id: moderatorId })
+  return helixSend('POST', `moderation/warnings?${q}`, { data: { user_id: userId, reason: String(reason ?? '').trim().slice(0, 500) } })
+}
+
+/** Statut suspect : ACTIVE_MONITORING (messages signalés aux modos),
+ *  RESTRICTED (vus des modos seulement) ou null (retiré). */
+export function setSuspiciousUser(broadcasterId, moderatorId, userId, status) {
+  const q = new URLSearchParams({ broadcaster_id: broadcasterId, moderator_id: moderatorId })
+  if (!status) {
+    q.set('user_id', userId)
+    return helixSend('DELETE', `moderation/suspicious_users?${q}`)
+  }
+  return helixSend('POST', `moderation/suspicious_users?${q}`, { user_id: userId, status })
+}
+
+/** Message retenu par AutoMod : ALLOW (publié) ou DENY (refusé). */
+export function manageHeldMessage(moderatorId, msgId, action) {
+  return helixSend('POST', 'moderation/automod/message', { user_id: moderatorId, msg_id: msgId, action })
+}
+
+/** Nomme (`on`) ou retire un modérateur : la chaîne seulement. */
+export function setChannelModerator(broadcasterId, userId, on) {
+  const q = new URLSearchParams({ broadcaster_id: broadcasterId, user_id: userId })
+  return helixSend(on ? 'POST' : 'DELETE', `moderation/moderators?${q}`)
+}
+
+/** Nomme (`on`) ou retire un VIP : la chaîne seulement. */
+export function setChannelVip(broadcasterId, userId, on) {
+  const q = new URLSearchParams({ broadcaster_id: broadcasterId, user_id: userId })
+  return helixSend(on ? 'POST' : 'DELETE', `channels/vips?${q}`)
+}
+
+/** Abonnement EventSub sur une connexion WebSocket ouverte (jeton du
+ *  compte, avec les droits du type demandé). */
+export function subscribeEventSub(type, version, condition, sessionId) {
+  return helixSend('POST', 'eventsub/subscriptions', { type, version, condition, transport: { method: 'websocket', session_id: sessionId } })
+}
+
 /** Identifiant Twitch d'un pseudo (GQL public), ou null. */
 export async function getUserId(login) {
   const d = await gql('query($l: String!) { user(login: $l) { id } }', { l: login }).catch(() => null)
@@ -1833,21 +1907,24 @@ export const FORCE_VERIFY_KEY = 'tu_force_verify'
 
 /** `mod` : droits de modération en plus (bouton « Activer les outils de
  *  modération » du chat), redemandés ensuite à chaque connexion tant que le
- *  compte les garde (MOD_TOOLS_KEY). */
+ *  compte les garde (MOD_TOOLS_KEY).
+ *  @param {{ chooseAccount?: boolean, mod?: boolean | 'owner' }} [opts] */
 export function loginUrl({ chooseAccount = false, mod = false } = {}) {
   // Valeur aléatoire vérifiée au retour (index.html et main.js).
   const state = crypto.randomUUID?.() ?? String(Math.random()).slice(2) + Date.now()
   try { localStorage.setItem('tu_oauth_state', state) } catch {}
   let verify = chooseAccount
   try { verify ||= localStorage.getItem(FORCE_VERIFY_KEY) === '1' } catch {}
-  let modTools = mod
-  try { modTools ||= localStorage.getItem(MOD_TOOLS_KEY) === '1' } catch {}
+  // `mod` : true pour les outils des modos, 'owner' avec les modos et VIP
+  // (la chaîne). Un ancien « 1 » gardé ne redemande que ceux de base.
+  let level = mod === 'owner' ? 3 : mod ? 2 : 0
+  try { level = Math.max(level, Number(localStorage.getItem(MOD_TOOLS_KEY)) || 0) } catch {}
   const params = new URLSearchParams({
     state,
     client_id: HELIX_CLIENT_ID,
     redirect_uri: REDIRECT_URI,
     response_type: 'token',
-    scope: (modTools ? [...SCOPES, ...MOD_SCOPES] : SCOPES).join(' '),
+    scope: [...SCOPES, ...(level >= 1 ? MOD_SCOPES : []), ...(level >= 2 ? MOD_SCOPES_MORE : []), ...(level >= 3 ? OWNER_SCOPES : [])].join(' '),
   })
   if (verify) params.set('force_verify', 'true')
   return `https://id.twitch.tv/oauth2/authorize?${params}`
