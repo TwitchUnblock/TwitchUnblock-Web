@@ -943,7 +943,7 @@ function loadContent(opts = {}) {
       sendMessage: (m) => { sent.push(clone(m)); return opts.sendMessage ? opts.sendMessage(clone(m)) : Promise.resolve(undefined); }
     }
   });
-  const ctx = vm.createContext({ window: win, navigator: nav, location: { origin }, document: documentTrap, chrome: makeChrome(), console });
+  const ctx = vm.createContext({ window: win, navigator: nav, location: { origin, pathname: opts.pathname || "/" }, document: documentTrap, chrome: makeChrome(), console });
   const inject = () => vm.runInContext(CONTENT, ctx, { filename: "content.js" });
   inject();
   let n = 0;
@@ -958,6 +958,12 @@ function loadContent(opts = {}) {
     orphan: () => { ctx.chrome.runtime.id = undefined; ctx.chrome = makeChrome(); },
     // Message de l'extension (tabs.sendMessage) aux scripts reliés à l'API actuelle.
     runtimeMessage: (msg, sender) => ctx.chrome.runtime.onMessage.listeners.forEach((fn) => fn(clone(msg), sender, () => {})),
+    pageInfo: () => {
+      let info = null;
+      const ask = (fn) => fn({ tuConnect: 1, kind: "page" }, { id: EXT_ID }, (v) => (info = clone(v)));
+      ctx.chrome.runtime.onMessage.listeners.forEach(ask);
+      return info;
+    },
     // La page envoie un message (par défaut : depuis elle-même, sa propre origine).
     dispatch: (data, over = {}) => [...listeners].forEach((fn) => fn({ source: win, origin, data: clone(data), ...over })),
     request(op, args, over = {}) {
@@ -2683,6 +2689,61 @@ test("redirect.js : seules les pages que le site a, jamais depuis le site ni ave
   assert.equal(run("https://www.twitch.tv/xqc", "", false), null, "jamais dans un cadre");
 });
 
+test("« Ouvrir kick.com sur Unblock » : canaux et catégories, jamais la connexion", async () => {
+  const h = loadBackground({ local: { settings: { siteEnabled: true, openKick: true } } });
+  await ticks(5);
+  assert.deepEqual(
+    h.tabLog.registered.map((s) => [s.id, s.matches]),
+    [["tu-open-kick", ["https://kick.com/*", "https://www.kick.com/*"]]],
+  );
+  assert.equal(redirectOf("https://kick.com/"), SITE + "/");
+  assert.equal(redirectOf("https://www.kick.com/XQC"), SITE + "/kick/xqc");
+  assert.equal(
+    redirectOf("https://kick.com/category/just-chatting"),
+    SITE + "/directory/category/just-chatting?site=kick",
+  );
+  for (const stay of [
+    "https://kick.com/?next=x",
+    "https://kick.com/login",
+    "https://kick.com/browse",
+    "https://kick.com/privacy-policy",
+    "https://kick.com/xqc/videos",
+    "https://kick.com/xqc?tu=0",
+  ]) {
+    assert.equal(redirectOf(stay), null, stay);
+  }
+  assert.equal(redirectOf("https://kick.com/xqc", SITE + "/kick/xqc"), null, "ouverte depuis le site");
+});
+
+test("couleur du site : le bouton suit la page, la fenêtre la demande", async () => {
+  const icons = [];
+  const h = loadBackground({ extraApi: () => ({ action: { setIcon: async (o) => icons.push(clone(o)) } }) });
+  const say = (site, over) => h.deliver({ tuConnect: 1, kind: "site", site }, h.siteSender(over));
+  await say("kick");
+  await say("constructor");
+  await say("kick", { url: "https://evil.example/", origin: "https://evil.example" });
+  assert.deepEqual(icons, [{ tabId: 1, path: { 16: "/icons/kick-16.png", 32: "/icons/kick-32.png" } }]);
+  for (const path of Object.values(icons[0].path)) readFileSync(join(DIR, path));
+
+  const page = loadContent({ pathname: "/kick/xqc" });
+  assert.deepEqual(
+    page.pageInfo(),
+    { site: "twitch", channel: null, quality: "" },
+    "tant que le site ne dit rien",
+  );
+  const player = { origin: "https://player.kick.com" };
+  page.dispatch({ tuConnect: 1, dir: "site", site: "kick" }, { origin: "https://evil.example" });
+  page.dispatch({ tuConnect: 1, dir: "site", site: "autre" });
+  page.dispatch({ tuConnect: 1, dir: "site", site: "kick" });
+  page.dispatch({ tuConnect: 1, dir: "site", site: "kick" });
+  assert.equal(page.sent.filter((m) => m.kind === "site").length, 1, "dit une fois");
+  page.dispatch({ tuKick: 1, state: { quality: "720p60" } }, player);
+  page.dispatch({ tuKick: 1, state: { quality: "480p" } });
+  assert.deepEqual(page.pageInfo(), { site: "kick", channel: "xqc", quality: "720p60" });
+  page.dispatch({ tuKick: 1, state: { quality: "<b>" } }, player);
+  assert.equal(page.pageInfo().quality, "");
+});
+
 // --- Manifeste ---------------------------------------------------------------------------------------------
 
 test("manifeste : origines, permissions et arrière-plan attendus", () => {
@@ -2711,6 +2772,8 @@ test("manifeste : origines, permissions et arrière-plan attendus", () => {
   assert.equal(MANIFEST.version, "0.7.3");
   // 0.3.0 : plus de « tabs » — les accès d'hôte suffisent pour chercher les
   // onglets du site et de twitch.tv par leur adresse.
+  // demandé au besoin, à l'allumage du réglage
+  assert.deepEqual(MANIFEST.optional_host_permissions, ["https://kick.com/*", "https://www.kick.com/*"]);
   // 0.6.0 (Mon proxy) : « proxy », et webRequest + webRequestAuthProvider pour
   // donner ses identifiants au proxy (onAuthRequired) ; rien de bloquant d’autre.
   assert.deepEqual([...MANIFEST.permissions].sort(), ["cookies", "proxy", "scripting", "storage", "webRequest", "webRequestAuthProvider"]);
@@ -2724,6 +2787,11 @@ test("manifeste : origines, permissions et arrière-plan attendus", () => {
   assert.deepEqual(MANIFEST.content_scripts[0].matches, [SITE + "/*", DOMAIN + "/*", PREVIEW + "/*"], "le dossier extension/ garde l'aperçu pour les essais");
   assert.equal(MANIFEST.declarative_net_request, undefined);
   assert.equal(MANIFEST.optional_permissions, undefined);
+  assert.deepEqual(
+    MANIFEST.optional_host_permissions,
+    ["https://kick.com/*", "https://www.kick.com/*"],
+    "Kick : demandé au besoin",
+  );
   assert.equal(MANIFEST.externally_connectable, undefined);
   assert.equal(MANIFEST.web_accessible_resources, undefined);
   // Version Firefox (dev/build-firefox.mjs) : script d'arrière-plan et identifiant.

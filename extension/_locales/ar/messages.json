@@ -3,13 +3,10 @@
     "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "يربط Unblock بجلستك في Twitch: النقاط والمكافآت والتصويت. جلستك تبقى هنا."
+    "message": "Twitch وKick على Unblock: نقاطك وجوائزك وجودة أعلى وأزرار التحكم الخاصة بنا. جلستك تبقى هنا."
   },
   "actionTitle": {
     "message": "Unblock Connect"
-  },
-  "stateTitle": {
-    "message": "الحالة"
   },
   "sessionChecking": {
     "message": "جارٍ التحقق من جلسة Twitch…"
@@ -61,7 +58,7 @@
     "message": "الاتصال بـ Unblock"
   },
   "setSiteHelp": {
-    "message": "النقاط والمكافآت والتصويت و1440p بحسابك"
+    "message": "Twitch وKick"
   },
   "setClaim": {
     "message": "استلام تلقائي"
@@ -119,7 +116,7 @@
     "message": "الأمان"
   },
   "securityText": {
-    "message": "جلستك ورموزك لا تغادر الإضافة. لا يمكن للموقع إلا طلب قائمة محددة من الإجراءات، والتوقعات والتصويت والمكافآت تتطلب نقرتك. لا نرسل البيانات إلا إلى Twitch. في 1440p يتلقى الموقع عناوين الفيديو، وليس رمز التشغيل. مع وكيلك الخاص يمر الرمز وقوائم التشغيل عبره مشفرة حتى Twitch."
+    "message": "جلستك ورموزك لا تغادر الإضافة. لا يمكن للموقع إلا طلب قائمة محددة من الإجراءات، والتوقعات والتصويت والمكافآت تتطلب نقرتك. لا نرسل البيانات إلا إلى Twitch. في 1440p يتلقى الموقع عناوين الفيديو، وليس رمز التشغيل. مع وكيلك الخاص يمر الرمز وقوائم التشغيل عبره مشفرة حتى Twitch. على Kick نتحكم فقط بمشغّله داخل Unblock ولا نقرأ أي حساب."
   },
   "versionLabel": {
     "message": "الإصدار $VERSION$",
@@ -219,5 +216,34 @@
   },
   "diagOk": {
     "message": "كل شيء سليم"
+  },
+  "sites": {
+    "message": "الموقع"
+  },
+  "kickWatching": {
+    "message": "تشاهد $CHANNEL$",
+    "placeholders": {
+      "channel": {
+        "content": "$1"
+      }
+    }
+  },
+  "kickIdle": {
+    "message": "افتح بثًا من Kick على Unblock"
+  },
+  "openSite": {
+    "message": "فتح Unblock"
+  },
+  "kickControls": {
+    "message": "أزرار التحكم الخاصة بنا"
+  },
+  "kickControlsHelp": {
+    "message": "الإيقاف والصوت والجودة حتى 720p"
+  },
+  "setOpenKick": {
+    "message": "فتح روابط Kick هنا"
+  },
+  "setOpenKickHelp": {
+    "message": "أضف ?tu=0 إلى الرابط للبقاء في Kick"
   }
 }

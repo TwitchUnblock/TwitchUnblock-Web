@@ -30,8 +30,50 @@
     "passport", "payments", "popout", "prime", "products", "redeem", "search", "settings",
     "signup", "store", "subs", "subscriptions", "team", "turbo", "u", "user", "wallet",
   ]);
+  const KICK_RESERVED = new Set([
+    "about",
+    "api",
+    "auth",
+    "browse",
+    "categories",
+    "clips",
+    "dashboard",
+    "drops",
+    "following",
+    "help",
+    "login",
+    "logout",
+    "messages",
+    "moderator",
+    "oauth",
+    "popout",
+    "register",
+    "search",
+    "settings",
+    "signup",
+    "store",
+    "subscriptions",
+    "transactions",
+    "video",
+    "videos",
+    "wallet",
+  ]);
+  const KICK_SLUG = /^[\w-]{1,60}$/;
   const LOGIN = /^[a-zA-Z0-9_]{1,25}$/;
   const SECTIONS = new Set(["", "about", "clips", "schedule", "videos"]);
+
+  function kickTarget(url) {
+    const [a = "", b = "", ...rest] = url.pathname.split("/").filter(Boolean);
+    const first = a.toLowerCase();
+    // with a query it can be a step of the login
+    if (!first) return url.search ? null : "/";
+    if (first === "category")
+      return KICK_SLUG.test(b) && !rest.length ? "/directory/category/" + b + "?site=kick" : null;
+    // its rules and policies have names like community-guidelines
+    if (b || !KICK_SLUG.test(a) || KICK_RESERVED.has(first) || /-(policy|guidelines|service)$/.test(first))
+      return null;
+    return "/kick/" + first;
+  }
 
   /** Chemin du site pour cette page de Twitch, ou null pour la laisser. */
   function target(url) {
@@ -58,6 +100,11 @@
     const url = new URL(location.href);
     if (url.searchParams.get("tu") === "0") return;
     if (document.referrer && SITE_ORIGIN.test(new URL(document.referrer).origin)) return;
+    if (/^(www\.)?kick\.com$/.test(url.hostname)) {
+      const path = kickTarget(url);
+      if (path) location.replace(SITE + path);
+      return;
+    }
     const path = target(url);
     if (path) location.replace(SITE + path + url.search + url.hash);
   } catch (e) {

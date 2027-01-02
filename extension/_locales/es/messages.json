@@ -3,13 +3,10 @@
     "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Usa tu cuenta de Twitch en Unblock: puntos, drops, recompensas y encuestas. Tu sesión se queda aquí."
+    "message": "Twitch y Kick en Unblock: tus puntos y drops, más calidad y nuestros controles. Tu sesión se queda aquí."
   },
   "actionTitle": {
     "message": "Unblock Connect"
-  },
-  "stateTitle": {
-    "message": "Estado"
   },
   "sessionChecking": {
     "message": "Comprobando tu sesión…"
@@ -61,7 +58,7 @@
     "message": "Conectar con Unblock"
   },
   "setSiteHelp": {
-    "message": "Puntos, drops, encuestas y 1440p"
+    "message": "Twitch y Kick"
   },
   "setClaim": {
     "message": "Reclamar automáticamente"
@@ -119,7 +116,7 @@
     "message": "Seguridad"
   },
   "securityText": {
-    "message": "El sitio nunca recibe tu sesión ni tus tokens. Solo puede pedir acciones de una lista fija, y las predicciones, votos y recompensas requieren tu clic. Solo enviamos datos a Twitch. Para 1440p, el sitio recibe las direcciones del video, no tu token de reproducción. Con tu proxy, el token y las listas pasan por él, cifrados hasta Twitch."
+    "message": "El sitio nunca recibe tu sesión ni tus tokens. Solo puede pedir acciones de una lista fija, y las predicciones, votos y recompensas requieren tu clic. Solo enviamos datos a Twitch. Para 1440p, el sitio recibe las direcciones del video, no tu token de reproducción. Con tu proxy, el token y las listas pasan por él, cifrados hasta Twitch. En Kick solo manejamos su reproductor dentro de Unblock y no leemos ninguna cuenta."
   },
   "versionLabel": {
     "message": "Versión $VERSION$",
@@ -219,5 +216,34 @@
   },
   "diagOk": {
     "message": "Todo en orden"
+  },
+  "sites": {
+    "message": "Sitio"
+  },
+  "kickWatching": {
+    "message": "Viendo $CHANNEL$",
+    "placeholders": {
+      "channel": {
+        "content": "$1"
+      }
+    }
+  },
+  "kickIdle": {
+    "message": "Abre un live de Kick en Unblock"
+  },
+  "openSite": {
+    "message": "Abrir Unblock"
+  },
+  "kickControls": {
+    "message": "Nuestros controles"
+  },
+  "kickControlsHelp": {
+    "message": "Pausa, sonido y calidad hasta 720p"
+  },
+  "setOpenKick": {
+    "message": "Abrir enlaces de Kick en Unblock"
+  },
+  "setOpenKickHelp": {
+    "message": "Agrega ?tu=0 para quedarte en Kick"
   }
 }

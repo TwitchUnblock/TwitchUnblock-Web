@@ -56,5 +56,6 @@
     "https://twitchunblock-web.pages.dev/*",
     "https://twitchunblock.tech/*",
     "https://test-17d298.twitchunblock-web.pages.dev/*"
-  ]
+  ],
+  "optional_host_permissions": ["https://kick.com/*", "https://www.kick.com/*"]
 }

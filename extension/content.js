@@ -205,6 +205,7 @@
       window.removeEventListener("message", onPageMessage);
       return;
     }
+    onShown(event);
     if (event.source !== window || event.origin !== ORIGIN) return;
     const m = event.data;
     if (!m || typeof m !== "object" || m.tuConnect !== 1 || m.dir !== "req") return;
@@ -273,6 +274,32 @@
 
   // --- Événements du compte (Hermes, arrière-plan) ---------------------------------
 
+  // the extension's button and window wear the colors of the site on screen
+  const SITES = ["twitch", "kick"];
+  const KICK_PLAYER = "https://player.kick.com";
+  const QUALITY_RE = /^[0-9]{3,4}p[0-9]{0,3}$/;
+  let shownSite = SITES[0];
+  let quality = "";
+
+  function onShown(event) {
+    const m = event.data;
+    if (!m || typeof m !== "object") return;
+    if (event.origin === KICK_PLAYER && m.tuKick === 1) {
+      const now = m.state && m.state.quality;
+      quality = typeof now === "string" && QUALITY_RE.test(now) ? now : "";
+      return;
+    }
+    if (event.source !== window || event.origin !== ORIGIN || m.tuConnect !== 1 || m.dir !== "site") return;
+    if (!SITES.includes(m.site) || m.site === shownSite) return;
+    shownSite = m.site;
+    toBackground({ tuConnect: 1, kind: "site", site: shownSite }).catch(() => {});
+  }
+
+  function pageInfo() {
+    const [, channel] = (shownSite === "kick" && /^\/kick\/([\w-]{1,60})\/?$/.exec(location.pathname)) || [];
+    return { site: shownSite, channel: channel || null, quality: channel ? quality : "" };
+  }
+
   const NUM_ID_RE = /^[0-9]{1,20}$/;
   const num = (v) => (typeof v === "number" && Number.isFinite(v) ? Math.trunc(v) : null);
   const idOrNull = (v, re) => (typeof v === "string" && re.test(v) ? v : null);
@@ -308,9 +335,10 @@
   // l'annonce (tabs.sendMessage), et le site suit tout de suite. Événement du
   // compte : relayé à la page.
   if (api.runtime.onMessage && typeof api.runtime.onMessage.addListener === "function") {
-    api.runtime.onMessage.addListener((msg, sender) => {
+    api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (!sender || sender.id !== api.runtime.id || sender.tab) return;
       if (!msg || msg.tuConnect !== 1) return;
+      if (msg.kind === "page") return sendResponse(pageInfo());
       if (msg.kind === "event") {
         const event = cleanEvent(msg.event);
         if (event) post({ tuConnect: 1, dir: "event", event });

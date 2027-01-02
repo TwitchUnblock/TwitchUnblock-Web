@@ -3,13 +3,10 @@
     "message": "Unblock Connect"
   },
   "extDescription": {
-    "message": "Unblock を Twitch のセッションに接続します：ポイント、ドロップ、報酬、投票。セッションは外に出ません。"
+    "message": "Unblock で Twitch と Kick を視聴。ポイント、ドロップ、高画質、プレーヤー操作に対応。セッションは外に出ません。"
   },
   "actionTitle": {
     "message": "Unblock Connect"
-  },
-  "stateTitle": {
-    "message": "状態"
   },
   "sessionChecking": {
     "message": "Twitch のセッションを確認しています…"
@@ -61,7 +58,7 @@
     "message": "Unblock に接続"
   },
   "setSiteHelp": {
-    "message": "ポイント、ドロップ、投票、1440p"
+    "message": "Twitch と Kick"
   },
   "setClaim": {
     "message": "自動で受け取る"
@@ -119,7 +116,7 @@
     "message": "セキュリティ"
   },
   "securityText": {
-    "message": "セッションとトークンは拡張機能の外に出ません。サイトが依頼できる操作は決まったものだけで、予想、投票、報酬にはあなたのクリックが必要です。データの送信先は Twitch のみです。1440p ではサイトは映像のアドレスを受け取り、再生トークンは受け取りません。自分のプロキシを使うと、トークンとプレイリストは Twitch まで暗号化されたまま経由します。"
+    "message": "セッションとトークンは拡張機能の外に出ません。サイトが依頼できる操作は決まったものだけで、予想、投票、報酬にはあなたのクリックが必要です。データの送信先は Twitch のみです。1440p ではサイトは映像のアドレスを受け取り、再生トークンは受け取りません。自分のプロキシを使うと、トークンとプレイリストは Twitch まで暗号化されたまま経由します。Kick では Unblock 内のプレーヤーを操作するだけで、アカウントは読み取りません。"
   },
   "versionLabel": {
     "message": "バージョン $VERSION$",
@@ -219,5 +216,34 @@
   },
   "diagOk": {
     "message": "問題ありません"
+  },
+  "sites": {
+    "message": "サイト"
+  },
+  "kickWatching": {
+    "message": "$CHANNEL$ を視聴中",
+    "placeholders": {
+      "channel": {
+        "content": "$1"
+      }
+    }
+  },
+  "kickIdle": {
+    "message": "Unblock で Kick の配信を開いてください"
+  },
+  "openSite": {
+    "message": "Unblock を開く"
+  },
+  "kickControls": {
+    "message": "Unblock のプレーヤー操作"
+  },
+  "kickControlsHelp": {
+    "message": "一時停止、音量、最大 720p の画質"
+  },
+  "setOpenKick": {
+    "message": "Kick のリンクをここで開く"
+  },
+  "setOpenKickHelp": {
+    "message": "Kick に残るにはリンクに ?tu=0 を追加"
   }
 }
