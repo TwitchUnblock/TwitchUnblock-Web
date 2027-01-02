@@ -475,6 +475,14 @@ export class ChatView {
     }
 
     this.el.list.addEventListener('scroll', () => this.onScroll(), { passive: true })
+    document.addEventListener('keydown', (e) => this.holdAlt(e))
+    document.addEventListener('keyup', (e) => {
+      if (e.key !== 'Alt') return
+      if (this.altHold) e.preventDefault()
+      this.releaseAlt()
+    })
+    // Alt+Tab : le relâchement n'arrive pas à la page.
+    window.addEventListener('blur', () => this.releaseAlt())
     $('.chat-cmds-btn', this.root).addEventListener('click', () => this.toggleBotCommands())
     // Personnes dans le chat : la liste, et la fiche de chacune au toucher.
     this.el.usersBtn.addEventListener('click', () => this.toggleUsers())
@@ -838,6 +846,8 @@ export class ChatView {
     if (m.verified) chips.push(['check', t('chat_mode_verified')])
     this.el.modes.innerHTML = chips.map(([ic, label]) => `<span class="chat-mode">${icon(ic, 12)}<span>${esc(label)}</span></span>`).join('')
     this.el.modes.hidden = !chips.length
+    // Récompenses ouvertes : « Envoyer un message en mode abonnés » suit.
+    this.cx?.modesChanged()
   }
 
   /** Règles de la chaîne, à accepter avant d'écrire (comme sur Twitch) :
@@ -1885,6 +1895,7 @@ export class ChatView {
       + (m.announce ? ' msg-announce' : '')
       + (m.isHighlight && !(m.isHighlightedMsg && this.o.prefs.plainHighlights) ? ' hl' : '')
       + (m.isHighlightedMsg ? ' hl-msg' : '')
+      + (m.isSubModeMsg ? ' submode-msg' : '')
       + (m.streak ? ' streak' : '')
       + (m.isFirstMessage ? ' first' : '')
       + (this.mentionsMe(m) ? ' me' : '')
@@ -1900,6 +1911,8 @@ export class ChatView {
       const parent = m.replyParentId ? ` data-parent="${esc(m.replyParentId)}"` : ''
       html += `<button class="msg-reply" type="button"${parent} title="${esc(t('reply_show_conversation'))}">${icon('reply', 12)}<span>${esc(t('reply_to', { u: m.replyTo }))}${m.replyBody ? ` : ${esc(m.replyBody)}` : ''}</span></button>`
     }
+    // Écrit en mode abonnés avec des points de chaîne : dit au-dessus, comme Twitch.
+    if (m.isSubModeMsg) html += `<span class="msg-redeemed">${icon('points', 12)}<span>${esc(t('chat_submode_redeemed'))}</span></span>`
     const time = this.mode === 'vod' && m.offset !== null ? formatClock(m.offset) : timeLabel(m.timestamp, this.o.prefs.timeFormat)
     html += `<span class="msg-time">${esc(time)}</span>`
     m.badgeList ??= parseBadgeTag(m.badgeTag, this.badgeScope)
@@ -1966,6 +1979,8 @@ export class ChatView {
   onScroll() {
     const l = this.el.list
     const atBottom = l.scrollHeight - l.scrollTop - l.clientHeight < 40
+    // Alt maintenu : le chat reste en pause, même tout en bas.
+    if (this.altHold) return
     if (atBottom && !this.stick) {
       this.stick = true
       this.pending = 0
@@ -1974,6 +1989,30 @@ export class ChatView {
       this.stick = false
       this.showResume()
     }
+  }
+
+  /** Alt maintenu : le chat s'arrête, et repart quand on relâche (comme sur
+   *  twitch.tv). Seul : ni raccourci (Ctrl, Maj, ⌘), ni AltGr, qui sert à
+   *  écrire. Remonté à la main pendant l'appui : il reste où on l'a mis. */
+  holdAlt(e) {
+    if (e.key !== 'Alt' || e.code === 'AltRight' || e.ctrlKey || e.shiftKey || e.metaKey) return
+    if (!this.mode || !this.el.list.clientHeight) return
+    if (!this.altHold && (e.repeat || !this.stick)) return
+    // Sous Windows, Alt seul ouvre le menu du navigateur au relâchement.
+    e.preventDefault()
+    if (this.altHold) return
+    this.altHold = { top: this.el.list.scrollTop }
+    this.stick = false
+    this.showResume()
+  }
+
+  releaseAlt() {
+    const held = this.altHold
+    if (!held) return
+    this.altHold = null
+    // Déjà reparti (bouton « reprendre », autre chat ouvert), ou remonté.
+    if (this.stick || this.el.list.scrollTop < held.top - 4) return
+    this.scrollToBottom(true)
   }
 
   scrollToBottom(force = false) {
@@ -2382,8 +2421,10 @@ export class ChatView {
     btn.disabled = true
     const msgId = card.dataset.msg
     const name = this.chatters.get(login)?.name || login
-    const ids = await this.modIds()
+    // Lu avant l'attente : une autre fiche ouverte pendant ce temps changeait
+    // la carte, et l'exclusion touchait cette autre personne.
     let uid = card.dataset.uid
+    const ids = await this.modIds()
     if (!uid && act !== 'mod-delete') uid = (await getUserId(login)) ?? ''
     let r = { ok: false, status: 0, message: '' }
     let done = ''

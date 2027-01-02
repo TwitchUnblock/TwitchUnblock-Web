@@ -46,7 +46,7 @@
     "message": "لم يتم التحقق بعد"
   },
   "permsMissing": {
-    "message": "بعض الأذونات مفقودة."
+    "message": "لم يمنح المتصفح الإضافة جميع صلاحيات الوصول التي تحتاج إليها (twitch.tv وموقع TwitchUnblock)."
   },
   "permsGrant": {
     "message": "السماح بالوصول"
@@ -94,7 +94,7 @@
     "message": "لم تستجب الإضافة. أعد تحميلها وحاول مرة أخرى."
   },
   "diagSessionNone": {
-    "message": "سجّل الدخول إلى twitch.tv ثم افحص من جديد."
+    "message": "لا توجد جلسة Twitch: ملف ارتباط auth-token مفقود. سجّل الدخول إلى twitch.tv."
   },
   "diagSessionInvalid": {
     "message": "انتهت جلستك. سجّل الدخول إلى twitch.tv من جديد."

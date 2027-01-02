@@ -6,6 +6,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
+// Le site prévoit des contrôles dans 2 min quand ni le relais ni le Worker ne
+// répondent : ils ne retiennent pas le programme une fois les essais finis.
+const realSetTimeout = globalThis.setTimeout
+globalThis.setTimeout = (fn, ms, ...rest) => {
+  const timer = realSetTimeout(fn, ms, ...rest)
+  if (ms >= 30_000) timer.unref?.()
+  return timer
+}
+
 // player.js lit quelques objets du navigateur à son chargement.
 const store = { getItem: () => null, setItem() {}, removeItem() {} }
 globalThis.window ??= globalThis

@@ -38,6 +38,9 @@ const CONTEXT_SECONDS = 30
 /** Attente maximale des badges et des emotes avant le premier chargement
  *  (ms), comme le chat du direct. */
 const START_WAIT = 3500
+/** Une page sans réponse au bout de ce délai (ms) est redemandée : le chat
+ *  restait bloqué tant que le navigateur attendait. */
+const FETCH_TIMEOUT = 10_000
 
 export class VodChat {
   /**
@@ -149,7 +152,7 @@ export class VodChat {
     this.fetching = true
     let comments
     try {
-      const res = await gqlRaw(QUERY, { id: this.o.videoId, o: offset })
+      const res = await gqlRaw(QUERY, { id: this.o.videoId, o: offset }, { signal: AbortSignal.timeout?.(FETCH_TIMEOUT) })
       // Vidéo inconnue de Twitch (supprimée), sans erreur signalée : pas de
       // chat. Mais une erreur de Twitch (réponse 200 avec `errors`, champs
       // nuls) n'est pas la fin du chat : elle passait pour une page vide, et

@@ -15,7 +15,7 @@
 
 ## Features
 
-- **Channel points:** earn them while you watch, claim chests and redeem rewards.
+- **Channel points:** earn them while you watch, claim chests and redeem rewards (Highlight My Message and messages in sub-only mode included).
 - **Drops:** see your progress and claim them.
 - **Predictions, polls and raids:** take part from the site.
 - **Follows and clips:** follow channels and clip lives with your account.

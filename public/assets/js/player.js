@@ -270,6 +270,20 @@ const MIN_LIVE_DELAY = 4
 const LIVE_RELAXED_EXTRA = 6
 const LIVE_PROXY_EXTRA = 2
 const LIVE_SEGMENT_PROXY_EXTRA = 2
+// Direct lu par la VOD en cours d'enregistrement (main.js, archiveLiveLinks :
+// chaîne en 1440p sans autre qualité, ou 1440p demandé sans compte) : ses
+// segments durent 10 s et n'arrivent qu'une fois finis, 2 s environ après
+// (mesuré le 23/12/2026). À 4 s du bord, le tampon se vidait avant le suivant :
+// la cible recule de 14 s, soit ~20 à 30 s de retard sur le direct en tout.
+const LIVE_ARCHIVE_EXTRA = 14
+// Direct rechargé (Player.carryLive) : ce qui serait rejoué en dessous de
+// LIVE_CARRY_MIN passe inaperçu ; au-delà de LIVE_CARRY_MAX, les heures des
+// deux sources ne concordent sans doute pas : rien n'est sauté.
+const LIVE_CARRY_MIN = 0.25
+const LIVE_CARRY_MAX = 4
+/** Adresse d'un direct lu par la VOD en cours : une playlist de VOD
+ *  (`isVod=true` du proxy), que les liens d'un vrai direct n'ont jamais. */
+export const isArchiveLiveUrl = (u) => typeof u === 'string' && /[?&]isVod=true(&|$)/.test(u)
 // Minuteur de veille (menu du lecteur), en minutes ; 0 : coupé.
 const SLEEP_CHOICES = [0, 15, 30, 60, 90]
 
@@ -1227,6 +1241,7 @@ export class Player {
             <div class="p-volume">
               <button class="p-btn p-mute" type="button">${icon('volume', 21)}</button>
               <input class="p-vol" type="range" min="0" max="1" step="0.05" aria-label="volume">
+              <span class="p-vol-val" aria-hidden="true"></span>
             </div>
             <span class="p-time vod-only"></span>
             <button class="p-live live-only" type="button"><span class="dot"></span><span class="p-live-text"></span></button>
@@ -1250,7 +1265,7 @@ export class Player {
       spinner: q('.p-spinner'), flash: q('.p-flash'), unmute: q('.p-unmute'),
       ui: q('.p-ui'), big: q('.p-big'), progress: q('.p-progress'), buffer: q('.p-buffer'),
       played: q('.p-played'), knob: q('.p-knob'), tip: q('.p-tip'), thumb: q('.p-thumb'),
-      play: q('.p-play'), back: q('.p-back'), fwd: q('.p-fwd'), mute: q('.p-mute'), vol: q('.p-vol'),
+      play: q('.p-play'), back: q('.p-back'), fwd: q('.p-fwd'), mute: q('.p-mute'), vol: q('.p-vol'), volVal: q('.p-vol-val'),
       time: q('.p-time'), live: q('.p-live'), liveText: q('.p-live-text'), latency: q('.p-latency'),
       backLive: q('.p-back-live'),
       quality: q('.p-quality'), qLabel: q('.p-q-label'), qSpeed: q('.p-q-speed'), chat: q('.p-chat'), pip: q('.p-pip'), fs: q('.p-fs'), theatre: q('.p-theatre'), chapBtn: q('.p-chapters'), chapLabel: q('.p-chap-label'),
@@ -1375,6 +1390,7 @@ export class Player {
       e.stopPropagation()
       v.volume = Number(this.el.vol.value)
       v.muted = v.volume === 0
+      this.showVolumeValue()
     })
     this.el.vol.addEventListener('click', (e) => e.stopPropagation())
     this.el.menu.addEventListener('click', (e) => this.onMenuClick(e))
@@ -1531,6 +1547,8 @@ export class Player {
     this.autoStalls = []
     if (this.autoOriginal) this.quality = 'Source'
     this.updateQualityLabel()
+    // Autre direct ou autre vidéo : rien à reprendre de la précédente (carryLive).
+    this.freshLoad = true
     this.attach(links[this.quality], startAt)
     this.applyCompressor()
     this.showUI()
@@ -1580,6 +1598,11 @@ export class Player {
     // démarrage de la nouvelle n'est pas un décrochage.
     this.health?.newSource(v)
     this.playedSinceAttach = false
+    // Même direct rechargé (qualité, source, pause pub, Worker, relance) :
+    // l'heure de la dernière image montrée, avant que l'ancienne instance
+    // parte (carryLive). Pas pour un nouveau direct (load), ni en pause.
+    this.shownUntil = this.kind === 'live' && !this.freshLoad && !v.paused ? this.hls?.playingDate?.getTime?.() || null : null
+    this.freshLoad = false
     this.destroyHls()
     this.el.spinner.hidden = false
     // Bascule d'un relais à l'autre sans nouvelle instance (moveRelay) :
@@ -1630,7 +1653,9 @@ export class Player {
     // (twitchcdn.net) non : en cas d'échec, le clip passe par le relais
     // (/api/proxy, en-tête CORS).
     if (/\.mp4(\?|$)/i.test(url)) {
-      const compress = canCompress && Boolean(this.o.prefs.audioCompressor)
+      // Compresseur coupé après avoir servi : la vidéo reste branchée sur Web
+      // Audio jusqu'au rechargement de la page, le clip suivant était muet.
+      const compress = canCompress && Boolean(this.o.prefs.audioCompressor || this.audioGraph)
       // Adresse du relais faite au moment de s'en servir : le jeton du proxy,
       // demandé en fond s'il manquait, a pu arriver entre-temps.
       const relay = () => proxyLink(playbackBase(), url, true)
@@ -1733,6 +1758,7 @@ export class Player {
       hls.loadSource(url)
       hls.attachMedia(v)
       if (this.kind === 'vod' && !hqSource) this.watchVod(token)
+      if (this.kind === 'live') this.carryLive(token)
       if (isDetailed()) this.traceHls(Hls, hls, token)
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         // « Auto » démarrait toujours en 480p30 ou en dessous (hls.js écarte
@@ -2142,6 +2168,7 @@ export class Player {
     // Sonde de silence annulée (requêtes et ligne de journal après fermeture).
     this.loadToken = (this.loadToken ?? 0) + 1
     clearTimeout(this.silenceTimer)
+    clearTimeout(this.volValTimer)
     this.destroyHls()
     this.health = null
     this.endAdBreak()
@@ -2770,8 +2797,9 @@ export class Player {
 
   /** Marge en plus de la cible : voir LIVE_RELAXED_EXTRA. */
   extraBehind() {
-    if (this.o.prefs?.lowLatency === false) return LIVE_RELAXED_EXTRA
-    return (this.proxyName() ? LIVE_PROXY_EXTRA : 0) + (segmentProxyOn() ? LIVE_SEGMENT_PROXY_EXTRA : 0)
+    const archive = this.kind === 'live' && isArchiveLiveUrl(this.links?.[this.quality]) ? LIVE_ARCHIVE_EXTRA : 0
+    if (this.o.prefs?.lowLatency === false) return Math.max(LIVE_RELAXED_EXTRA, archive)
+    return archive + (this.proxyName() ? LIVE_PROXY_EXTRA : 0) + (segmentProxyOn() ? LIVE_SEGMENT_PROXY_EXTRA : 0)
   }
 
   /** Retard sur la position visée par hls.js (cible relevée comprise), en
@@ -2779,6 +2807,37 @@ export class Player {
   liveLag() {
     const sync = this.hls?.liveSyncPosition
     return Number.isFinite(sync) ? sync - this.video.currentTime : NaN
+  }
+
+  /** Direct rechargé (autre qualité, autre source, retour après une pause
+   *  pub, relance) : la nouvelle instance part à sa propre distance du bord,
+   *  souvent plus loin que l'ancienne (4,2 s → 6 s mesurés au passage de
+   *  720p60 à 1080p60, le 23/12/2026). Quand la bascule est plus courte que
+   *  l'écart, la fin de ce qu'on venait de voir repassait : « la vidéo
+   *  recharge et rejoue la dernière seconde » (fb_mxxwoio7). À la première
+   *  image, un saut en avant dans ce qui est déjà chargé reprend juste après
+   *  la dernière image montrée (heure de Twitch, EXT-X-PROGRAM-DATE-TIME).
+   *  Rien au-delà de LIVE_CARRY_MAX (heures qui ne concordent pas d'une
+   *  source à l'autre) ni hors du tampon. */
+  carryLive(token) {
+    const want = this.shownUntil
+    if (!want) return
+    const v = this.video
+    v.addEventListener('playing', () => {
+      if (token !== this.attachToken || this.kind !== 'live') return
+      const pd = this.hls?.playingDate?.getTime?.()
+      if (!Number.isFinite(pd)) return
+      const gap = (want - pd) / 1000
+      if (!(gap > LIVE_CARRY_MIN) || gap > LIVE_CARRY_MAX) return
+      const to = v.currentTime + gap
+      const b = v.buffered
+      let ok = false
+      for (let i = 0; i < b.length; i++) if (b.start(i) - 0.1 <= v.currentTime && to < b.end(i) - 0.5) ok = true
+      if (!ok) return
+      console.info(`[TwitchUnblock] Direct rechargé : ${gap.toFixed(1)} s déjà vues sautées.`)
+      v.currentTime = to
+      this.lastRealign = Date.now()
+    }, { once: true })
   }
 
   /** Recalage unique au démarrage d'un direct : s'il a été lent, un saut vers
@@ -2864,6 +2923,21 @@ export class Player {
     this.el.unmute.hidden = true
   }
 
+  // Valeur du volume (0 à 100) au-dessus du curseur pendant qu'on le bouge,
+  // partie 1 s après le dernier mouvement.
+  showVolumeValue() {
+    const vol = this.el.vol, out = this.el.volVal
+    if (!out) return
+    const f = Number(vol.value)
+    out.textContent = String(Math.round(f * 100))
+    // Centre du bouton du curseur (environ 14 px de large).
+    const thumb = 14
+    out.style.left = `${vol.offsetLeft + thumb / 2 + f * Math.max(0, vol.offsetWidth - thumb)}px`
+    out.classList.add('show')
+    clearTimeout(this.volValTimer)
+    this.volValTimer = setTimeout(() => out.classList.remove('show'), 1000)
+  }
+
   flash(text) {
     const f = this.el.flash
     f.textContent = text
@@ -2889,6 +2963,8 @@ export class Player {
     this.el.mute.title = t(muted ? 'unmute' : 'mute')
     if (document.activeElement !== this.el.vol) this.el.vol.value = String(muted ? 0 : v.volume)
     this.el.vol.style.setProperty('--fill', `${(muted ? 0 : v.volume) * 100}%`)
+    // Lecteurs d'écran : « 50 % » plutôt que « 0,5 ».
+    this.el.vol.setAttribute('aria-valuetext', `${Math.round((muted ? 0 : v.volume) * 100)} %`)
     // Son remis pendant une pause pub : choix respecté jusqu'à sa fin.
     if (this.adMuted && !v.muted) { this.adMuted = false; this.adKeepSound = true }
     // Son remis, d'où que ce soit (pastille, curseur, flèche Haut, M) : le
@@ -3593,7 +3669,13 @@ export class Player {
     // qu'on ne le prenne pas pour un retard de TwitchUnblock (hippxrr, 19/11).
     const chDelay = this.kind === 'live' ? this.channelDelay() : 0
     if (chDelay) html += `<div class="p-q-why">${icon('info', 15)}<div><p>${esc(t('channel_delay_note', { s: chDelay }))}</p></div></div>`
-    const note = this.kind === 'live' ? this.qualityNote : null
+    const raw = this.kind === 'live' ? this.qualityNote : null
+    // Direct par la VOD en cours (main.js, playArchiveLive) : sa phrase tant
+    // qu'elle joue ; revenu au temps réel, la raison d'avant, sans le bouton
+    // ni la ligne grisée (la qualité est dans la liste).
+    const onArchive = isArchiveLiveUrl(this.links?.[this.quality])
+    const hasArchive = Object.values(this.links || {}).some(isArchiveLiveUrl)
+    const note = raw && onArchive && raw.archiveText ? { text: raw.archiveText } : raw
     if (note) {
       // Relais : retenter les serveurs de Twitch ; sinon la page des réglages.
       const act = note.action === 'relay'
@@ -3601,8 +3683,11 @@ export class Player {
         : note.action
           ? `<button type="button" data-settings="${esc(note.action)}">${esc(t(note.action === 'player' ? 'hq_why_open_setting' : 'hq_why_open_connect'))}</button>`
           : ''
-      html += `<div class="p-q-why">${icon('info', 15)}<div><p>${esc(note.text)}</p>${act}</div></div>`
-      if (note.label) html += `<button type="button" class="p-q-off" disabled><span>${esc(note.label)}</span></button>`
+      // Deuxième choix : le 1440p par la VOD en cours, avec du retard
+      // (main.js, playArchiveLive), là où le flux du compte manque.
+      const alt = note.alt && !hasArchive ? `<button type="button" data-archive-live="1">${esc(note.alt)}</button>` : ''
+      html += `<div class="p-q-why">${icon('info', 15)}<div><p>${esc(note.text)}</p>${act}${alt}</div></div>`
+      if (note.label && !hasArchive) html += `<button type="button" class="p-q-off" disabled><span>${esc(note.label)}</span></button>`
     }
     // Source habituelle pendant une pause pub du flux du compte (hq.js,
     // offerBack) : sa qualité supérieure, que le menu n'a plus.
@@ -3751,6 +3836,7 @@ export class Player {
     if (b.dataset.report) { this.closeMenu(); this.o.onReport?.(); return }
     if (b.dataset.settings) { this.closeMenu(); this.o.onSettings?.(b.dataset.settings); return }
     if (b.dataset.relayOff) { this.closeMenu(); clearSegmentProxy(); this.o.onReload?.(); return }
+    if (b.dataset.archiveLive) { this.closeMenu(); this.o.onArchiveLive?.(); return }
     if (b.dataset.goto) {
       // Hors de la VOD : le menu reste ouvert, avec l'avis.
       if (!this.gotoClock(this.el.menu.querySelector('.p-goto-time')?.value)) return

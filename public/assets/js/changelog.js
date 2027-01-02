@@ -6,6 +6,53 @@
 
 export const CHANGELOG = [
   {
+    version: '2026.12.26',
+    items: {
+      it: [
+        'Chat: tieni premuto Alt per metterla in pausa, rilascialo per riprendere.',
+        'Se una diretta si interrompe e poi riprende, il lettore riparte da solo.',
+        'Corretti: elenco dei canali seguiti in diretta limitato a 40, un raid annullato che bloccava i successivi, l’audio di una clip dopo aver spento il compressore, i download di alcuni VOD, la chat di un VOD che poteva restare bloccata e la sincronizzazione tra due dispositivi.',
+        'Notifiche: niente più doppioni dopo una breve interruzione, e nuovo tentativo se il servizio del browser non risponde.',
+      ],
+      fr: [
+        'Chat : maintiens Alt pour le mettre en pause, relâche pour reprendre.',
+        'Si un direct se coupe puis revient, le lecteur repart tout seul.',
+        'Corrigés : la liste des chaînes suivies en direct limitée à 40, un raid annulé qui bloquait les suivants, le son d’un clip après avoir coupé le compresseur, le téléchargement de certaines VODs, le chat d’une VOD qui pouvait rester bloqué, et la synchro entre deux appareils.',
+        'Notifications : plus de doublon après une courte coupure du direct, et nouvel essai quand le service du navigateur ne répond pas.',
+      ],
+      en: [
+        'Chat: hold Alt to pause it, release to resume.',
+        'If a stream drops and comes back, the player starts again on its own.',
+        'Fixed: the list of followed live channels stopping at 40, a cancelled raid blocking the next ones, a clip’s sound after turning the compressor off, downloads of some VODs, a VOD’s chat that could get stuck, and sync between two devices.',
+        'Notifications: no more duplicates after a short drop, and a new try when the browser’s service doesn’t answer.',
+      ],
+      es: [
+        'Chat: mantén pulsado Alt para pausarlo y suéltalo para seguir.',
+        'Si un directo se corta y vuelve, el reproductor arranca solo.',
+        'Corregido: la lista de canales seguidos en directo limitada a 40, una raid cancelada que bloqueaba las siguientes, el sonido de un clip tras apagar el compresor, la descarga de algunos VOD, el chat de un VOD que podía quedarse bloqueado y la sincronización entre dos dispositivos.',
+        'Notificaciones: sin duplicados tras un corte breve, y un nuevo intento si el servicio del navegador no responde.',
+      ],
+      ru: [
+        'Чат: удерживайте Alt, чтобы поставить его на паузу, отпустите, чтобы продолжить.',
+        'Если трансляция прервалась и вернулась, плеер запускается сам.',
+        'Исправлено: список отслеживаемых каналов в эфире обрывался на 40, отменённый рейд блокировал следующие, пропадал звук клипа после выключения компрессора, ошибки при скачивании некоторых VOD, чат VOD мог зависнуть, синхронизация между двумя устройствами.',
+        'Уведомления: без повторов после короткого обрыва и с новой попыткой, если служба браузера не отвечает.',
+      ],
+      'zh-Hant': [
+        '聊天室：按住 Alt 可暫停，放開即繼續。',
+        '直播中斷後恢復時，播放器會自動重新播放。',
+        '已修正：追隨的直播頻道清單只顯示 40 個、取消一次揪團後之後的揪團也不再跟隨、關閉壓縮器後剪輯沒有聲音、部分 VOD 下載異常、VOD 聊天室可能卡住，以及兩部裝置之間的同步。',
+        '通知：直播短暫中斷後不再重複通知；瀏覽器服務沒有回應時會再試一次。',
+      ],
+      ar: [
+        'الدردشة: اضغط مع الاستمرار على Alt لإيقافها مؤقتًا، وارفع إصبعك للمتابعة.',
+        'إذا انقطع البث ثم عاد، يبدأ المشغّل من جديد تلقائيًا.',
+        'تم إصلاح: قائمة القنوات المتابَعة المباشرة التي كانت تتوقف عند 40، وغارة ملغاة كانت تمنع الغارات التالية، وصوت المقطع بعد إيقاف الضاغط، وتنزيل بعض تسجيلات VOD، ودردشة VOD التي كانت قد تتوقف، والمزامنة بين جهازين.',
+        'الإشعارات: لا تكرار بعد انقطاع قصير، ومحاولة جديدة إذا لم تستجب خدمة المتصفح.',
+      ],
+    },
+  },
+  {
     version: '2026.12.24',
     items: {
       it: ['Nuova interfaccia su computer, telefono e TV.', 'Kick: esplora, segui e guarda i canali di Kick accanto a quelli di Twitch.', 'Mini player: il video continua in un angolo mentre esplori il sito.', 'Segui le tue categorie preferite, su Twitch e Kick.', 'Punti canale: vedi le ricompense di ogni canale in chat. Ottieni e riscatta punti con TwitchUnblock Connect.', 'Multi-live: fino a 9 video insieme (4 sul telefono).', 'Dirette: se un server non risponde, il lettore passa a un altro.', 'Home: righe di canali e categorie che potrebbero piacerti.', 'Informazioni sul canale: classifiche, emoticon e orari di alcune estensioni si vedono qui.'],
@@ -15,6 +62,54 @@ export const CHANGELOG = [
       ru: ['Новый интерфейс на компьютере, телефоне и ТВ.', 'Kick: просматривайте каталог, отслеживайте и смотрите каналы Kick рядом с каналами Twitch.', 'Мини-плеер: видео продолжается в углу, пока вы просматриваете сайт.', 'Отслеживайте любимые категории на Twitch и Kick.', 'Баллы канала: награды каждого канала видны в чате. Получайте и тратьте баллы с TwitchUnblock Connect.', 'Мульти-просмотр: до 9 видео одновременно (4 на телефоне).', 'Трансляции: если сервер не отвечает, плеер переключается на другой.', 'Главная: каналы и категории, которые вам понравятся.', 'О канале: рейтинги, смайлики и расписание некоторых расширений видны прямо здесь.'],
       'zh-Hant': ['電腦、手機和電視都有全新介面。', 'Kick：瀏覽、追隨並觀看 Kick 頻道，與 Twitch 頻道放在一起。', '迷你播放器：瀏覽網站時，影片會在角落繼續播放。', '追隨喜愛的分類，Twitch 和 Kick 都適用。', '頻道點數：在聊天室查看每個頻道的獎勵。用 TwitchUnblock Connect 賺取並兌換點數。', '多直播：最多同時觀看 9 部影片（手機為 4 部）。', '直播：伺服器沒有回應時，播放器會改用另一個。', '首頁：你可能會喜歡的頻道和分類。', '關於頻道：部分擴充功能的排行榜、表情符號和時段可直接在這裡查看。'],
       ar: ['واجهة جديدة على الكمبيوتر والهاتف والتلفاز.', 'Kick: تصفّح قنوات Kick وتابعها وشاهدها بجانب قنوات Twitch.', 'المشغّل المصغّر: يستمر الفيديو في زاوية الشاشة أثناء تصفّحك للموقع.', 'تابع فئاتك المفضّلة على Twitch وKick.', 'نقاط القناة: شاهد مكافآت كل قناة في الدردشة. اكسب النقاط واستبدلها باستخدام TwitchUnblock Connect.', 'بث مباشر متعدد: حتى 9 فيديوهات في وقت واحد (4 على الهاتف).', 'البث المباشر: إذا تعطّل خادم، ينتقل المشغّل إلى آخر.', 'الرئيسية: قنوات وفئات قد تعجبك.', 'حول القناة: تظهر هنا تصنيفات بعض الإضافات وإيموتاتها ومواعيدها.'],
+    },
+  },
+  {
+    version: '2026.12.23f',
+    items: {
+      it: ['Arabo: traduzione corretta in tutto il sito (termini e formulazioni).'],
+      fr: ['Arabe : traduction corrigée sur tout le site (termes et tournures).'],
+      en: ['Arabic: corrected translation across the website (terms and wording).'],
+      es: ['Árabe: traducción corregida en todo el sitio (términos y redacción).'],
+      ru: ['Арабский: исправлен перевод на всём сайте (термины и формулировки).'],
+      'zh-Hant': ['阿拉伯文：修正了全站的翻譯（用語與措辭）。'],
+      ar: ['العربية: تم تصحيح الترجمة في الموقع بأكمله (المصطلحات والصياغة).'],
+    },
+  },
+  {
+    version: '2026.12.23e',
+    items: {
+      it: ['Lettore: mentre sposti il cursore del volume, sopra appare il suo valore (da 0 a 100).'],
+      fr: ['Lecteur : pendant que tu bouges le curseur du volume, sa valeur (de 0 à 100) s’affiche au-dessus.'],
+      en: ['Player: while you move the volume slider, its value (0 to 100) shows above it.'],
+      es: ['Reproductor: mientras mueves el control del volumen, su valor (de 0 a 100) aparece encima.'],
+      ru: ['Плеер: пока вы двигаете ползунок громкости, над ним видно её значение (от 0 до 100).'],
+      'zh-Hant': ['播放器：拖動音量滑桿時，上方會顯示目前的數值（0 到 100）。'],
+      ar: ['المشغّل: أثناء تحريك شريط مستوى الصوت، تظهر قيمته (من 0 إلى 100) فوقه.'],
+    },
+  },
+  {
+    version: '2026.12.23d',
+    items: {
+      it: ['Punti canale: “Evidenzia il mio messaggio” e “Invia un messaggio in modalità solo abbonati”, le ricompense di Twitch, ora sono tra le ricompense del canale, al prezzo scelto dal canale (la seconda solo quando la chat è riservata agli abbonati e tu non lo sei). Serve TwitchUnblock Connect 0.7.4.'],
+      fr: ['Points de chaîne : « Mettre mon message en évidence » et « Envoyer un message en mode abonnés », les récompenses de Twitch, sont maintenant dans les récompenses de la chaîne, au prix choisi par la chaîne (la seconde seulement quand le chat est réservé aux abonnés et que tu ne l’es pas). Il faut TwitchUnblock Connect 0.7.4.'],
+      en: ['Channel Points: Twitch’s “Highlight My Message” and “Send a Message in Sub-Only Mode” are now in the channel rewards, at the channel’s price (the second one only when the chat is subscriber-only and you aren’t a subscriber). It needs TwitchUnblock Connect 0.7.4.'],
+      es: ['Puntos de canal: “Destacar mi mensaje” y “Enviar un mensaje en el modo solo para suscriptores”, las recompensas de Twitch, ya están en las recompensas del canal, al precio elegido por el canal (la segunda solo cuando el chat es solo para suscriptores y tú no lo eres). Hace falta TwitchUnblock Connect 0.7.4.'],
+      ru: ['Баллы канала: награды Twitch «Выделить моё сообщение» и «Отправить сообщение в режиме только для подписчиков» теперь есть среди наград канала, по цене, выбранной каналом (вторая — только когда чат только для подписчиков, а вы не подписаны). Нужно TwitchUnblock Connect 0.7.4.'],
+      'zh-Hant': ['忠誠點數：Twitch 的「醒目提示我的訊息」和「在僅限訂閱者模式中傳送訊息」現在會出現在頻道的獎勵中，價格由頻道決定（第二項只在聊天室僅限訂閱者、而你不是訂閱者時出現）。需要 TwitchUnblock Connect 0.7.4。'],
+      ar: ['نقاط القناة: مكافأتا Twitch «إبراز رسالتي» و«إرسال رسالة في وضع المشتركين فقط» أصبحتا ضمن مكافآت القناة، بالسعر الذي اختارته القناة (الثانية فقط عندما تكون الدردشة للمشتركين فقط ولست مشتركًا). يلزم TwitchUnblock Connect 0.7.4.'],
+    },
+  },
+  {
+    version: '2026.12.23c',
+    items: {
+      it: ['Canali che trasmettono in 1440p senza altre qualità: senza account Twitch dà solo l’audio, e l’immagine restava nera. L’immagine ora arriva dal VOD in registrazione, con 20-30 s di ritardo sul live.', 'Canali in 1440p senza l’estensione: il menu delle qualità propone di guardare il 1440p dal VOD in registrazione, con 20-30 s di ritardo. Su Safari, iPhone e iPad, dove l’estensione non esiste, il menu ora lo dice invece di rimandare all’estensione.', 'Cambiare qualità o sorgente durante un live non fa più rivedere l’ultimo istante appena visto.'],
+      fr: ['Chaînes qui diffusent en 1440p sans autre qualité : sans compte, Twitch ne donne que le son, et l’image restait noire. L’image vient maintenant de la VOD en cours d’enregistrement, avec 20 à 30 s de retard sur le direct.', 'Chaînes en 1440p sans l’extension : le menu des qualités propose de lire le 1440p par la VOD en cours d’enregistrement, avec 20 à 30 s de retard. Sur Safari, iPhone et iPad, où l’extension n’existe pas, le menu le dit maintenant au lieu de renvoyer vers elle.', 'Changer de qualité ou de source pendant un direct ne fait plus revoir le dernier instant qu’on vient de voir.'],
+      en: ['Channels streaming in 1440p with no other quality: without an account, Twitch only gives the sound, and the picture stayed black. The picture now comes from the VOD being recorded, 20 to 30 s behind the live.', 'Channels in 1440p without the extension: the quality menu offers to play the 1440p from the VOD being recorded, 20 to 30 s behind. On Safari, iPhone and iPad, where the extension doesn’t exist, the menu now says so instead of pointing to it.', 'Changing the quality or the source during a live no longer replays the moment you just saw.'],
+      es: ['Canales que emiten en 1440p sin otra calidad: sin cuenta, Twitch solo da el sonido, y la imagen se quedaba en negro. La imagen viene ahora del VOD en grabación, con 20 a 30 s de retraso respecto al directo.', 'Canales en 1440p sin la extensión: el menú de calidades ofrece ver el 1440p desde el VOD en grabación, con 20 a 30 s de retraso. En Safari, iPhone y iPad, donde la extensión no existe, el menú ahora lo dice en lugar de remitir a ella.', 'Cambiar de calidad o de fuente durante un directo ya no vuelve a mostrar el último momento que acabas de ver.'],
+      ru: ['Каналы, которые вещают в 1440p без других качеств: без аккаунта Twitch отдаёт только звук, и изображение оставалось чёрным. Теперь изображение берётся из записываемой VOD, с отставанием от трансляции на 20–30 с.', 'Каналы в 1440p без расширения: меню качества предлагает смотреть 1440p из записываемой VOD, с отставанием на 20–30 с. В Safari, на iPhone и iPad, где расширения нет, меню теперь говорит об этом, а не отправляет к расширению.', 'Смена качества или источника во время трансляции больше не показывает повторно только что увиденный момент.'],
+      'zh-Hant': ['以 1440p 播出且沒有其他畫質的頻道：沒有帳號時，Twitch 只提供聲音，畫面一直是黑的。現在畫面改從錄製中的 VOD 取得，比直播慢 20 到 30 秒。', '沒有擴充功能時的 1440p 頻道：畫質選單會提供從錄製中的 VOD 觀看 1440p，延遲 20 到 30 秒。在沒有這個擴充功能的 Safari、iPhone 和 iPad 上，選單現在會直接說明，而不是叫你去裝擴充功能。', '直播時切換畫質或來源，不會再重播剛剛看過的片段。'],
+      ar: ['القنوات التي تبث بجودة 1440p دون مستويات جودة أخرى: بدون حساب، لا يوفر Twitch إلا الصوت، وكانت الصورة تبقى سوداء. الآن تأتي الصورة من الفيديو الجاري تسجيله، متأخرة عن البث المباشر بـ 20 إلى 30 ثانية.', 'القنوات بجودة 1440p بدون الإضافة: تقترح قائمة الجودة مشاهدة 1440p من الفيديو الجاري تسجيله، بتأخير 20 إلى 30 ثانية. على Safari وiPhone وiPad، حيث لا توجد الإضافة، تقول القائمة ذلك الآن بدل الإحالة إليها.', 'تغيير الجودة أو المصدر أثناء البث المباشر لم يعد يعيد عرض اللحظة التي شاهدتها للتو.'],
     },
   },
   {

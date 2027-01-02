@@ -300,6 +300,11 @@ async function tokenIdentity(request) {
  *  ping du site le met dans son corps : sans en-tête Authorization, la
  *  requête reste « simple » et le navigateur n'envoie pas de préflight
  *  OPTIONS, qui compte aussi dans le quota du jour. */
+class TwitchDownError extends Error {
+    constructor() { super('id.twitch.tv ne répond pas'); this.name = 'TwitchDownError'; }
+}
+const twitchDown = () => jsonError('Twitch ne répond pas, réessaie dans un instant', 503);
+
 async function tokenIdentityOf(auth) {
     const token = String(auth || '').replace(/^(Bearer|OAuth)\s+/i, '').trim();
     if (!token || token.length > 200) return null;
@@ -307,7 +312,10 @@ async function tokenIdentityOf(auth) {
     const key = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
     const hit = tokenCache.get(key);
     if (hit && hit.until > Date.now()) return hit;
-    const res = await fetch('https://id.twitch.tv/oauth2/validate', { headers: { Authorization: `OAuth ${token}` } });
+    const res = await fetch('https://id.twitch.tv/oauth2/validate', { headers: { Authorization: `OAuth ${token}` }, signal: AbortSignal.timeout(10000) })
+        .catch(() => null);
+    // Panne de Twitch : elle ne dit rien du jeton (il passait pour expiré).
+    if (!res || res.status >= 500 || res.status === 429) throw new TwitchDownError();
     if (!res.ok) { tokenCache.delete(key); return null; }
     const v = await res.json();
     const userId = v && v.user_id ? String(v.user_id) : null;
@@ -322,7 +330,8 @@ async function tokenIdentityOf(auth) {
 
 async function authorizeSync(request, userId) {
     if (!/^\d{1,20}$/.test(userId)) return jsonError("User ID invalide", 400);
-    const owner = await tokenUserId(request);
+    let owner;
+    try { owner = await tokenUserId(request); } catch (e) { return twitchDown(); }
     if (!owner) return jsonError("Jeton Twitch manquant ou expiré", 401);
     if (owner !== userId) return jsonError("Ce jeton n'appartient pas à cet utilisateur", 403);
     return null;
@@ -374,67 +383,76 @@ async function handleSyncPost(request, env) {
     //   • champ absent de l'envoi : on garde celui du serveur.
     const key = `user_${userId}`;
     const incoming = body.data || {};
-    const current = (await store(env).get(key, { type: 'json' })) || {};
-    const progress = { ...(current.progress || {}) };
-    // Effacements demandés par un geste explicite (« Retirer de la liste »
-    // des apps, × de « Reprendre » sur le site) : la position de la VOD est
-    // oubliée et sa génération monte. Avant, la plus avancée revenait
-    // toujours (WEB-2) : un autre appareil la renvoyait au premier échange.
-    // `from` : la position effacée (la plus haute), pour les anciennes
-    // versions des apps, qui ne connaissent pas les générations.
-    const resets = { ...(current.resets || {}) };
-    const resetNow = new Set();
-    const asked = Array.isArray(incoming.reset) ? incoming.reset.slice(0, SYNC_MAX_RESETS_PER_POST) : [];
-    for (const raw of asked) {
-        const id = String(raw);
-        if (!/^\d{1,12}$/.test(id) || resetNow.has(id)) continue;
-        resetNow.add(id);
-        const prev = resets[id];
-        resets[id] = { g: (Number(prev?.g) || 0) + 1, from: Math.max(Number(progress[id]) || 0, Number(prev?.from) || 0) };
-        delete progress[id];
-    }
-    // Client qui connaît les générations (`gens`, même vide) : une position
-    // d'une génération dépassée date d'avant l'effacement, elle est ignorée.
-    // Ancienne version (sans `gens`) : seule passe une position plus loin
-    // que celle effacée. La VOD effacée par cet envoi même repart de zéro.
-    const known = incoming.gens && typeof incoming.gens === 'object' && !Array.isArray(incoming.gens) ? incoming.gens : null;
-    for (const [id, t] of Object.entries(incoming.progress || {})) {
-        const v = Number(t);
-        // Identifiant de VOD de Twitch (une dizaine de chiffres) : un id
-        // fantaisiste restait pour toujours (« le plus récent » par BigInt).
-        if (!/^\d{1,12}$/.test(id) || !Number.isFinite(v)) continue;
-        const r = resets[id];
-        if (r && !resetNow.has(id) && (known ? (Number(known[id]) || 0) < r.g : v <= r.from)) continue;
-        if (v > (Number(progress[id]) || 0)) progress[id] = Math.round(v);
-    }
-    // Progression bornée aux VODs les plus récentes (les identifiants Twitch
-    // croissent avec le temps) : la fusion « garder le plus avancé » ne
-    // retirait jamais rien, l'objet grossissait sans fin.
-    const newest = (map) => {
-        const list = Object.keys(map);
-        if (list.length <= SYNC_MAX_PROGRESS) return;
-        list.sort((a, b) => (BigInt(b) > BigInt(a) ? 1 : -1));
-        for (const id of list.slice(SYNC_MAX_PROGRESS)) delete map[id];
-    };
-    newest(progress);
-    // Les effacements de même : ceux des VODs les plus récentes.
-    newest(resets);
-    const next = {
-        history: Array.isArray(incoming.history) ? incoming.history.slice(0, 50).map(cleanHistoryItem).filter(Boolean) : (current.history || []),
-        progress
-    };
-    if (Object.keys(resets).length) next.resets = resets;
+    // Deux appareils envoient en même temps : écrite seulement si rien n'a
+    // changé depuis la lecture, sinon relue et refusionnée (comme les réglages).
+    for (let attempt = 0; attempt < 5; attempt++) {
+        const read = await store(env).getWithMetadata(key);
+        let current = {};
+        try { current = JSON.parse(read.value || 'null') || {}; } catch (e) { /* illisible : refaite */ }
+        const progress = { ...(current.progress || {}) };
+        // Effacements demandés par un geste explicite (« Retirer de la liste »
+        // des apps, × de « Reprendre » sur le site) : la position de la VOD est
+        // oubliée et sa génération monte. Avant, la plus avancée revenait
+        // toujours (WEB-2) : un autre appareil la renvoyait au premier échange.
+        // `from` : la position effacée (la plus haute), pour les anciennes
+        // versions des apps, qui ne connaissent pas les générations.
+        const resets = { ...(current.resets || {}) };
+        const resetNow = new Set();
+        const asked = Array.isArray(incoming.reset) ? incoming.reset.slice(0, SYNC_MAX_RESETS_PER_POST) : [];
+        for (const raw of asked) {
+            const id = String(raw);
+            if (!/^\d{1,12}$/.test(id) || resetNow.has(id)) continue;
+            resetNow.add(id);
+            const prev = resets[id];
+            resets[id] = { g: (Number(prev?.g) || 0) + 1, from: Math.max(Number(progress[id]) || 0, Number(prev?.from) || 0) };
+            delete progress[id];
+        }
+        // Client qui connaît les générations (`gens`, même vide) : une position
+        // d'une génération dépassée date d'avant l'effacement, elle est ignorée.
+        // Ancienne version (sans `gens`) : seule passe une position plus loin
+        // que celle effacée. La VOD effacée par cet envoi même repart de zéro.
+        const known = incoming.gens && typeof incoming.gens === 'object' && !Array.isArray(incoming.gens) ? incoming.gens : null;
+        for (const [id, t] of Object.entries(incoming.progress || {})) {
+            const v = Number(t);
+            // Identifiant de VOD de Twitch (une dizaine de chiffres) : un id
+            // fantaisiste restait pour toujours (« le plus récent » par BigInt).
+            if (!/^\d{1,12}$/.test(id) || !Number.isFinite(v)) continue;
+            const r = resets[id];
+            if (r && !resetNow.has(id) && (known ? (Number(known[id]) || 0) < r.g : v <= r.from)) continue;
+            if (v > (Number(progress[id]) || 0)) progress[id] = Math.round(v);
+        }
+        // Progression bornée aux VODs les plus récentes (les identifiants Twitch
+        // croissent avec le temps) : la fusion « garder le plus avancé » ne
+        // retirait jamais rien, l'objet grossissait sans fin.
+        const newest = (map) => {
+            const list = Object.keys(map);
+            if (list.length <= SYNC_MAX_PROGRESS) return;
+            list.sort((a, b) => (BigInt(b) > BigInt(a) ? 1 : -1));
+            for (const id of list.slice(SYNC_MAX_PROGRESS)) delete map[id];
+        };
+        newest(progress);
+        // Les effacements de même : ceux des VODs les plus récentes.
+        newest(resets);
+        const next = {
+            history: Array.isArray(incoming.history) ? incoming.history.slice(0, 50).map(cleanHistoryItem).filter(Boolean) : (current.history || []),
+            progress
+        };
+        if (Object.keys(resets).length) next.resets = resets;
 
-    // Rien de neuf : pas d'écriture (quota D1 gratuit : 100 000 lignes par jour).
-    // Les générations repartent toujours : le client y lit celle de la VOD
-    // qu'il vient d'effacer.
-    const was = { history: current.history || [], progress: current.progress || {} };
-    if (current.resets && Object.keys(current.resets).length) was.resets = current.resets;
-    const after = JSON.stringify(next);
-    if (JSON.stringify(was) === after) return jsonResponse({ success: true, unchanged: true, gens: syncGens(resets) });
+        // Rien de neuf : pas d'écriture (quota D1 gratuit : 100 000 lignes par jour).
+        // Les générations repartent toujours : le client y lit celle de la VOD
+        // qu'il vient d'effacer.
+        const was = { history: current.history || [], progress: current.progress || {} };
+        if (current.resets && Object.keys(current.resets).length) was.resets = current.resets;
+        const after = JSON.stringify(next);
+        if (JSON.stringify(was) === after) return jsonResponse({ success: true, unchanged: true, gens: syncGens(resets) });
 
-    await store(env).put(key, after);
-    return jsonResponse({ success: true, gens: syncGens(resets) });
+        const done = () => jsonResponse({ success: true, gens: syncGens(resets) });
+        // Premier envoi du compte : rien à comparer.
+        if (read.value == null) { await store(env).put(key, after); return done(); }
+        if (await store(env).putIf(key, after, {}, read)) return done();
+    }
+    return jsonError("Sauvegarde changée pendant l'envoi, réessaie", 409);
 }
 
 const SYNC_MAX_BYTES = 256 * 1024;
@@ -1365,7 +1383,10 @@ function proxyResponseHeaders(res, type, sameBody) {
 //   off      rien n'est délivré ni vérifié ;
 //   count    délivré, vérifié et compté ; tout est servi comme avant (défaut) ;
 //   enforce  /api/proxy sans jeton valable : 403 « Token required », en-tête
-//            X-TU-Token: none | bad | expired.
+//            X-TU-Token: none | bad | expired ; ou, pour une playlist demandée
+//            par un client qui n'est pas le site ni une app à jour, une vidéo
+//            qui explique le refus (blockedShowsVideo, « Message à un
+//            programme extérieur »).
 // Sans clé (Worker de secours sans base ni PROXY_TOKEN_KEY, relais pas encore
 // relevé, auto-hébergé sans Worker) : coupé, rien ne change.
 // Clé et mode gardés 60 s en mémoire de l'instance : ni lecture D1 par
@@ -1464,6 +1485,45 @@ async function checkProxyToken(st, value, now = Date.now()) {
     return exp + PROXY_TOKEN_SKEW < now ? 'expired' : 'ok';
 }
 
+/** Qui demande à /api/proxy : 'site' (une page du site, par son origine, ou
+ *  l'app des TV LG), 'app' (nos apps et les lecteurs natifs, sans Origin) ou
+ *  '' (autre chose). Sur un relais, c'est lui qui le dit (en-tête interne
+ *  x-tu-ours, docker/relay.mjs : il voit l'origine et l'agent du spectateur,
+ *  et la liste des agents connus). Ici, sans cette liste, une requête sans
+ *  Origin compte comme une app : un jeton faux ou expiré y reste un refus. */
+const SITE_PREVIEW_ORIGIN = /^https:\/\/[a-z0-9-]+\.twitchunblock-web\.pages\.dev$/;
+function proxyClientKind(request, url, env) {
+    if (env?.PROXY_TOKEN) {
+        const v = request.headers.get('x-tu-ours');
+        return v === 'site' || v === 'app' ? v : '';
+    }
+    const o = request.headers.get('origin');
+    if (!o) return 'app';
+    if (o === url.origin || USAGE_ORIGINS.includes(o) || SITE_PREVIEW_ORIGIN.test(o) || o === 'file://com.mxfia19.twitchunblock-webos') return 'site';
+    return (o === 'null' || o === 'file://') && /\bWeb0S\b/i.test(request.headers.get('user-agent') || '') ? 'site' : '';
+}
+
+/** Adresse d'une playlist (liste maîtresse d'usher ou fichier .m3u8) ? */
+function isPlaylistTarget(target) {
+    try {
+        const u = new URL(target);
+        return u.hostname.startsWith('usher.') || /\.m3u8$/i.test(u.pathname);
+    } catch (e) { return false; }
+}
+
+/** Mode « enforce », sans jeton valable : la vidéo qui explique le refus
+ *  (public/assets/msg/blocked.ts) au lieu du 403, pour une playlist
+ *  seulement (un lecteur la demande toujours avant les segments) :
+ *  - jamais au site : il reprend un jeton ou passe à une autre source ;
+ *  - sans jeton du tout : une vieille version d'app ou un programme
+ *    extérieur (le site et les apps à jour en envoient toujours un) ;
+ *  - jeton faux ou expiré : pas à nos apps, qui en reprennent un neuf sur le
+ *    refus (X-TU-Token), mais aux autres. */
+function blockedShowsVideo(token, kind, target) {
+    if (kind === 'site' || !isPlaylistTarget(target)) return false;
+    return token === 'none' || kind !== 'app';
+}
+
 /** /api/proxy en mode « enforce », sans jeton valable. */
 function proxyTokenRefusal(status) {
     return new Response('Token required', {
@@ -1523,7 +1583,10 @@ async function handleProxyTokenGet(request, env) {
 // (public/assets/msg/talk.ts ; liste maîtresse à une seule qualité quand il
 // demande celle d'usher). Toute adresse sous public/assets/msg/ passée au
 // proxy reçoit aussi le message, quel que soit l'agent : un lecteur à qui le
-// programme confie la playlist n'a pas forcément le même. Les relais reçoivent la liste avec les
+// programme confie la playlist n'a pas forcément le même. La même boucle sert
+// aussi la vidéo du mode « enforce » (msg/blocked.ts : « ça ne marche qu'avec
+// le site et les apps ; mets-la à jour, ou viens sur Discord si c'est une
+// erreur ») ; les adresses msg/blocked.* mènent à celle-là. Les relais reçoivent la liste avec les
 // compteurs (collectMinutes, `ta`) et décident eux-mêmes, avec en plus
 // l'adresse retenue 24 h (docker/relay.mjs) : leur requête arrive ici sans
 // l'agent du spectateur, avec l'en-tête interne x-tu-talk.
@@ -1531,8 +1594,11 @@ const TALK_AGENTS_KEY = 'talk_agents';
 const TALK_AGENTS_MAX = 8;
 const TALK_AGENT_RE = /^[\x20-\x7e]{3,60}$/;
 const TALK_BASE = 'https://twitchunblock.tech/assets/msg/';
-const TALK_SEGMENT = `${TALK_BASE}talk.ts`;
-const TALK_PLAYLIST = `${TALK_BASE}talk.m3u8`;   // adresse repère, jamais lue
+// Vidéos des messages : msg/<nom>.ts ; msg/<nom>.m3u8 n'est qu'une adresse
+// repère (la variante de la liste maîtresse), jamais lue.
+const MSG_TALK = 'talk';
+const MSG_BLOCKED = 'blocked';
+const msgOf = (target) => (String(target).startsWith(`${TALK_BASE}${MSG_BLOCKED}.`) ? MSG_BLOCKED : MSG_TALK);
 const TALK_SEGMENT_SECS = 10;
 const TALK_MEM_MS = 60 * 1000;
 let talkMem = null;   // { until, list }
@@ -1559,28 +1625,31 @@ const talkMatch = (list, ua) => {
  *  avance toutes les 10 s, une discontinuité avant chaque segment) ; liste
  *  maîtresse qui y mène quand c'est celle d'usher qui est demandée ; ou la
  *  vidéo elle-même quand le programme fait passer ses segments par le proxy. */
-async function talkResponse(url, now = Date.now()) {
+async function talkResponse(url, now = Date.now(), name = null) {
     const target = String(url.searchParams.get('url') || '');
+    const msg = name || msgOf(target);
+    const segment = `${TALK_BASE}${msg}.ts`;
     const m3u8 = { ...RESPONSE_HEADERS, 'Content-Type': 'application/vnd.apple.mpegurl', 'Cache-Control': 'no-store' };
-    if (target.split('?')[0] === TALK_SEGMENT) {
-        const r = await fetch(TALK_SEGMENT);
+    if (target.split('?')[0] === segment) {
+        const r = await fetch(segment);
         return new Response(r.body, { status: r.status, headers: { ...RESPONSE_HEADERS, 'Content-Type': 'video/mp2t', 'Cache-Control': 'public, max-age=3600' } });
     }
     let host = '';
     try { host = new URL(target).hostname; } catch (e) {}
     if (host.startsWith('usher.')) {
-        const variant = `${url.origin}/api/proxy?url=${encodeURIComponent(TALK_PLAYLIST)}`;
+        const variant = `${url.origin}/api/proxy?url=${encodeURIComponent(`${TALK_BASE}${msg}.m3u8`)}`;
         return new Response(['#EXTM3U', '#EXT-X-MEDIA:TYPE=VIDEO,GROUP-ID="chunked",NAME="720p",AUTOSELECT=YES,DEFAULT=YES',
             '#EXT-X-STREAM-INF:BANDWIDTH=300000,RESOLUTION=1280x720,CODECS="avc1.4d401f,mp4a.40.2",VIDEO="chunked",FRAME-RATE=25.000', variant, ''].join('\n'), { headers: m3u8 });
     }
     const n = Math.floor(now / (TALK_SEGMENT_SECS * 1000));
     const lines = ['#EXTM3U', '#EXT-X-VERSION:3', `#EXT-X-TARGETDURATION:${TALK_SEGMENT_SECS}`, `#EXT-X-MEDIA-SEQUENCE:${n}`, `#EXT-X-DISCONTINUITY-SEQUENCE:${n}`];
-    for (let i = 0; i < 3; i++) lines.push('#EXT-X-DISCONTINUITY', `#EXTINF:${TALK_SEGMENT_SECS}.000,`, `${TALK_SEGMENT}?n=${n + i}`);
+    for (let i = 0; i < 3; i++) lines.push('#EXT-X-DISCONTINUITY', `#EXTINF:${TALK_SEGMENT_SECS}.000,`, `${segment}?n=${n + i}`);
     return new Response(`${lines.join('\n')}\n`, { headers: m3u8 });
 }
 
-/** /api/proxy : jeton vérifié d'abord (refus en « enforce »), puis le relais
- *  de l'adresse ; un jeton valable est recopié dans la playlist réécrite.
+/** /api/proxy : jeton vérifié d'abord (refus en « enforce », ou la vidéo qui
+ *  l'explique : blockedShowsVideo), puis le relais de l'adresse ; un jeton
+ *  valable est recopié dans la playlist réécrite.
  *  Avant tout : un programme de la liste `talk_agents` reçoit le message. */
 async function handleProxy(url, request, env) {
     if (String(url.searchParams.get('url') || '').startsWith(TALK_BASE) || request.headers.get('x-tu-talk') === '1'
@@ -1588,9 +1657,12 @@ async function handleProxy(url, request, env) {
     const st = await proxyTokenState(env);
     const given = url.searchParams.get('tu');
     const token = await checkProxyToken(st, given);
-    const res = token && token !== 'ok' && st.mode === 'enforce'
-        ? proxyTokenRefusal(token)
-        : await proxyRelayed(url, request, env, token === 'ok' ? given : null);
+    let res;
+    if (token && token !== 'ok' && st.mode === 'enforce') {
+        res = blockedShowsVideo(token, proxyClientKind(request, url, env), url.searchParams.get('url'))
+            ? await talkResponse(url, Date.now(), MSG_BLOCKED)
+            : proxyTokenRefusal(token);
+    } else res = await proxyRelayed(url, request, env, token === 'ok' ? given : null);
     // Relais du VPS seulement : le statut pour ses compteurs (clients
     // extérieurs), par un en-tête interne que relay.mjs retire de la réponse.
     if (token && env?.PROXY_TOKEN) res.headers.set('x-tu-token', token);
@@ -2331,8 +2403,15 @@ async function handlePing(request, env) {
     // Le site met le jeton dans le corps (`auth`, voir tokenIdentityOf) ; les
     // apps, dans l'en-tête.
     const bodyAuth = typeof body.auth === 'string' ? body.auth.slice(0, 220) : '';
-    const who = request.headers.get('Authorization') ? await tokenIdentity(request)
-        : bodyAuth ? await tokenIdentityOf(bodyAuth) : null;
+    let who = null;
+    try {
+        who = request.headers.get('Authorization') ? await tokenIdentity(request)
+            : bodyAuth ? await tokenIdentityOf(bodyAuth) : null;
+    } catch (e) {
+        // Compte inconnu pour l'instant : ni compté comme un anonyme de plus,
+        // ni annoncé oublié alors que sa ligne resterait.
+        return twitchDown();
+    }
     const anonKey = USAGE_PREFIX + id;
     const key = who ? USAGE_ACCOUNT_PREFIX + who.userId : anonKey;
 
@@ -2754,7 +2833,7 @@ async function handleStats(env) {
         const snap = parseMeta(snapRow[0]?.meta) || {};
         // Avant le premier passage de la tâche planifiée : comptés ici.
         const channels = Number.isFinite(snap.n) ? [{ n: snap.n, live: snap.live }]
-            : await rows(`SELECT COUNT(*) AS n, SUM(stream IS NOT NULL AND stream != '?') AS live FROM push_live`);
+            : await rows(`SELECT COUNT(*) AS n, SUM(stream IS NOT NULL AND stream != '?' AND stream NOT LIKE '-%') AS live FROM push_live`);
         const follows = Number.isFinite(snap.f) ? [{ n: snap.f }] : await rows(`SELECT COUNT(*) AS n FROM push_follow`);
         const side = (r) => (r.kind === 'ntfy' ? 'ntfy' : 'web');
         const kinds = Object.fromEntries(subs.map((r) => [side(r), r]));
@@ -2957,7 +3036,8 @@ let ADMIN_CLIENT_IDS = ['uyvqdqrz614y5wx5l4kev6c4ln7u9a', '1e68ku2ehgzy5cy0di3xv
 const adminToken = (who) => Boolean(who && ADMIN_IDS.includes(who.userId) && ADMIN_CLIENT_IDS.includes(who.clientId));
 
 async function requireAdmin(request) {
-    const who = await tokenIdentity(request);
+    let who;
+    try { who = await tokenIdentity(request); } catch (e) { return { denied: twitchDown() }; }
     if (!who) return { denied: jsonError('Jeton Twitch manquant ou expiré', 401) };
     if (!adminToken(who)) return { denied: jsonError('Réservé au propriétaire', 403) };
     return { who };
@@ -2966,7 +3046,8 @@ async function requireAdmin(request) {
 // GET /api/admin/me — suis-je administrateur ? (adminConfigured : faux sur
 // une instance sans ADMIN_TWITCH_IDS, /stats le signale.)
 async function handleAdminMe(request) {
-    const who = await tokenIdentity(request);
+    let who;
+    try { who = await tokenIdentity(request); } catch (e) { return twitchDown(); }
     return jsonResponse({ login: who?.login ?? null, admin: adminToken(who), adminConfigured: ADMIN_IDS.length > 0 });
 }
 
@@ -4169,7 +4250,8 @@ async function handleFeedbackMine(request, env) {
     // Lu à la connexion et à l'ouverture de « Mes signalements » (pas plus
     // d'une fois par 10 min sans geste) : 30 par heure et par adresse.
     if (overLimit(mineHits, clientKey(request), 30)) return jsonError('Trop de requêtes', 429);
-    const who = await tokenIdentity(request).catch(() => null);
+    let who;
+    try { who = await tokenIdentity(request); } catch (e) { return twitchDown(); }
     if (!who) return jsonError('Jeton Twitch manquant ou expiré', 401);
     const since = await feedbackLinkStart(env);
     // Deux requêtes, chacune par son index (FEEDBACK_ACCOUNT_INDEXES) : un OR
@@ -7512,6 +7594,8 @@ const PUSH_CHECK_WINDOW = PUSH_GQL_PER_RUN * 100;
 // Curseur de la lecture de push_live (dernière chaîne lue), et ce que les
 // vérifications en tirent pour /stats (chaînes, en live, abonnements).
 const PUSH_CURSOR_KEY = 'push_live_cursor';
+// Notification web refusée par une panne : retentée pendant ce temps.
+const PUSH_RETRY_MS = 5 * 60 * 1000;
 // Ménage des notifications toutes les 180 vérifications (6 heures).
 const PUSH_TIDY_EVERY = 180;
 
@@ -7546,20 +7630,27 @@ async function pushCheckLives(env, now, counts = {}) {
     const started = [];
     for (let k = 0; k < logins.length; k += 100) {
         const slice = logins.slice(k, k + 100);
-        let users = [];
+        let users = [], partial = false;
         try {
             const data = await twitchGQL(`query($logins: [String!]) { users(logins: $logins) {
                 login displayName profileImageURL(width: 70) stream { id title game { displayName } } } }`, { logins: slice });
             users = data?.data?.users || [];
+            partial = Boolean(data?.errors?.length);
         } catch (e) { continue; }
         for (const u of users) {
             if (!u?.login) continue;
             const login = u.login.toLowerCase();
-            const stream = u.stream?.id ? String(u.stream.id) : null;
             const before = known.get(login);
-            if (stream === before) continue;
+            // Réponse partielle (`errors`) : un direct absent n'est pas une fin.
+            if (partial && !u.stream?.id) continue;
+            // Fin de direct : son identifiant reste noté (« -<id> »). Revenu
+            // tel quel (raté de Twitch, courte coupure), il n'est pas annoncé
+            // une deuxième fois.
+            const last = before && before !== '?' ? String(before).replace(/^-/, '') : null;
+            const stream = u.stream?.id ? String(u.stream.id) : last ? `-${last}` : null;
+            if (stream === (before ?? null)) continue;
             changes.push([login, stream]);
-            if (stream && before !== '?') {
+            if (u.stream?.id && before !== '?' && stream !== last) {
                 // stream : le live (un même live n'est mis en file qu'une fois).
                 started.push({ login, name: u.displayName || login, title: u.stream.title || '',
                                game: u.stream.game?.displayName || '', icon: u.profileImageURL || '', stream });
@@ -7571,7 +7662,7 @@ async function pushCheckLives(env, now, counts = {}) {
     // tout lu (au plus W chaînes), ou somme des fenêtres d'un tour entier.
     const after = new Map(known);
     for (const [login, stream] of changes) after.set(login, stream);
-    const liveIn = (list) => list.reduce((n, r) => n + (after.get(r.login) && after.get(r.login) !== '?' ? 1 : 0), 0);
+    const liveIn = (list) => list.reduce((n, r) => n + (/^\d/.test(after.get(r.login) || '') ? 1 : 0), 0);
     const snap = { ...state };
     let next = rows.length ? rows[rows.length - 1].login : '';
     if (rows.length < W) {
@@ -7650,7 +7741,7 @@ async function pushSend(env, room, counts = {}) {
     // filtrant sur la voie de l'abonné, chaque lecture parcourait la file
     // jusqu'à trouver ses lignes (toute la file quand l'autre voie s'y
     // entassait). Même ordre qu'avant : la plus ancienne d'abord.
-    const pick = (kind, n) => db.prepare(`SELECT q.id, q.body, s.id AS sid, s.kind, s.endpoint, s.p256dh, s.auth, s.lang, s.created
+    const pick = (kind, n) => db.prepare(`SELECT q.id, q.body, s.id AS sid, s.kind, s.endpoint, s.p256dh, s.auth, s.lang, s.created, q.at
         FROM push_queue q JOIN push_subs s ON s.id = q.sub WHERE q.kind = ?2
         ORDER BY q.at, q.id LIMIT ?1`).bind(n, kind);
     const lanes = await db.batch([pick('web', room), ...(ntfyOn ? [pick('ntfy', PUSH_NTFY_PER_RUN)] : [])]);
@@ -7728,7 +7819,11 @@ async function pushSend(env, room, counts = {}) {
         pushCount(counts, 'web', { status });
         // Abonnement expiré ou retiré par le navigateur : oublié.
         if (status === 404 || status === 410) gone.push(q.sid);
-        if (status !== 429) done.push(q.id);
+        // Service du navigateur en panne (5xx, pas de réponse) : retenté aux
+        // passages suivants, 5 min au plus — au-delà, il prendrait la place
+        // des autres dans chaque passage.
+        const down = (status === 0 || status >= 500) && Date.now() - (Number(q.at) || 0) < PUSH_RETRY_MS;
+        if (status !== 429 && !down) done.push(q.id);
     })]);
     const cleanup = [db.prepare('DELETE FROM push_queue WHERE id IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(done))];
     if (gone.length) {

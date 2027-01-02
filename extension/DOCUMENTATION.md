@@ -42,7 +42,7 @@ It is plain JavaScript, with no packages and no build.
 
 - Only a closed list of operations. There is no free Twitch request and no generic relay.
 - The content script runs on the site only, in the top frame. It and the background both check the origin and the shape of every request.
-- Spending points needs its setting on, a real click and the site's confirmation. Before redeeming a reward, the background reads it again: price, title, stock and balance.
+- Spending points needs its setting on, a real click and the site's confirmation. Before redeeming a reward, the background reads it again: price, title, stock and balance. Since 0.7.4, the same for Twitch's “Highlight My Message” and “Send a Message in Sub-Only Mode” (the message: one line of 1 to 500 characters; the second one refused to a subscriber of the channel).
 - Following, clipping and changing the badge need a real click too.
 - The background takes 60 requests a minute, and 240 a minute for the playlists of higher qualities. The rest of the limits are in [Protocol](PROTOCOL.md#rate-limits-background).
 
@@ -143,10 +143,13 @@ They come from the iPhone app, with the same queries and headers, except where t
 | current drop | `dropCurrentSession(channelID:)` | iOS `refreshSession` |
 | claim a drop | `DropsPage_ClaimDropRewards` | iOS `claim` |
 | pulse | `streamPlaybackAccessToken` on behalf of the account, usher, last variant, HEAD of the new segments | iOS `accountPlaybackToken`, `lowestVariant`, `poll` |
-| rewards | `communityPointsSettings { isEnabled customRewards … automaticRewards … }` | iOS `fetchRewards`; `automaticRewards` (“Highlight My Message” only): raw request, **not in the iOS app** |
+| rewards | `communityPointsSettings { isEnabled customRewards … automaticRewards … }` | iOS `fetchRewards`; `automaticRewards` (0.7.4: “Highlight My Message” and “Send a Message in Sub-Only Mode”): iOS too |
 | end of cooldown | `customRewards { id cooldownExpiresAt }` | raw request, **not in the iOS app** |
 | redemption | `redeemCommunityPointsCustomReward` (mutation written out in plain text) | iOS `redeem` |
-| highlighted message | `sendHighlightedChatMessage` (mutation written out in plain text) | raw request, **not in the iOS app** |
+| automatic rewards (0.7.4) | `automaticRewards { id type cost defaultCost … }` in the rewards request | iOS too |
+| highlighted message (0.7.4) | `sendHighlightedChatMessage` (in plain text) | iOS too |
+| message in sub-only mode (0.7.4) | `sendChatMessageThroughSubscriberMode` (in plain text) | iOS too |
+| subscribed to the channel (0.7.4) | `user(login) { self { subscriptionBenefit { id } } }` | raw request |
 | higher qualities | `streamPlaybackAccessToken` on behalf of the account, usher with `supported_codecs`, then each variant's playlist | iOS `accountPlaybackToken`, `HigherQualities`, `usherLiveLinks` |
 | follow | `user(login) { id self { follower { followedAt } } }`, `FollowButton_FollowUser`, `FollowButton_UnfollowUser` | iOS `FollowButton` |
 | clip | `user(login) { id stream { id createdAt } }`, then `CreateClip` (plain text; without `broadcastID` and `error` if Twitch's schema refuses them) | iOS `ClipCreator` |

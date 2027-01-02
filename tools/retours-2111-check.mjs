@@ -221,7 +221,7 @@ test('TV : passer à un compte rangé, puis en retirer un', () => {
 // ── Branchements ──────────────────────────────────────────────────────────
 test('site : Source seule, relais bloqués', () => {
   const player = read('public/assets/js/player.js')
-  assert.match(player, /if \(note\.label\) html \+=/)
+  assert.match(player, /if \(note\.label( && !hasArchive)?\) html \+=/)
   assert.match(player, /if \(relaysBlocked\(\)\) html \+=/)
 })
 

@@ -69,7 +69,10 @@ export function homeScreen() {
   const block = (id) => page.querySelector(`#${id}`)
   for (const id of EXTRA_ROWS) block(id).hidden = true
   let followedNow = []
+  const hasCards = (id) => Boolean(track(id).querySelector('.card'))
   let loadedAt = 0
+  // Langue du top changée : la rangée d'avant n'a plus lieu d'être.
+  let stale = false
   let top = null
   let cats = null
   let more = false
@@ -107,7 +110,7 @@ export function homeScreen() {
   // Génération de la relecture (comme search.js) : la réponse la plus lente
   // gagnait — après une déconnexion, les suivis de l'ancien compte revenaient.
   let followedGen = 0
-  async function loadFollowed() {
+  async function loadFollowed({ keep = false } = {}) {
     const gen = ++followedGen
     const local = store.prefs.localFollows ?? []
     const lists = await Promise.all([
@@ -123,6 +126,8 @@ export function homeScreen() {
       if (s?.login && !seen.has(s.login)) { seen.add(s.login); streams.push(s) }
     }
     const failed = lists.some((l) => l === null)
+    // Relecture ratée au retour sur l'accueil : les directs déjà là restent.
+    if (failed && keep && !streams.length && hasCards('row-followed')) return
     block('row-followed').hidden = !streams.length && !failed
     streams.sort((a, b) => b.viewers - a.viewers)
     followedNow = streams
@@ -144,24 +149,24 @@ export function homeScreen() {
     })
   }
 
-  async function loadTop() {
+  async function loadTop({ keep = false } = {}) {
     try {
       const lang = topLangCode()
       const pg = await mixed(hasTwitch() && (() => api.getTopStreams(lang)), hasKick() && (() => getKickTop(lang)), zip)
       top = { twitch: pg.twitch, kick: pg.kick, seen: new Set(pg.items.map((s) => s.login)) }
       keepFocus(() => { track('row-top').innerHTML = pg.items.length ? pg.items.map(streamCard).join('') : emptyHtml(t('no_live')) })
     } catch {
-      track('row-top').innerHTML = errorHtml()
+      if (!keep || !hasCards('row-top')) track('row-top').innerHTML = errorHtml()
     }
   }
 
-  async function loadCats() {
+  async function loadCats({ keep = false } = {}) {
     try {
       const pg = await mixed(hasTwitch() && (() => api.getTopCategories()), hasKick() && (() => getKickCategories()))
       cats = { twitch: pg.twitch, kick: pg.kick }
       keepFocus(() => { track('row-cats').innerHTML = pg.items.map(categoryCard).join('') })
     } catch {
-      track('row-cats').innerHTML = errorHtml()
+      if (!keep || !hasCards('row-cats')) track('row-cats').innerHTML = errorHtml()
     }
   }
 
@@ -220,10 +225,13 @@ export function homeScreen() {
     })
   }
 
-  function loadAll() {
+  /** `keep` : relecture (retour sur l'accueil) ; une panne garde l'affiché. */
+  function loadAll({ keep = false } = {}) {
     loadedAt = Date.now()
     loadResume()
-    return Promise.all([loadFollowed().then(loadExtras), loadTop(), loadCats()])
+    const keepTop = keep && !stale
+    stale = false
+    return Promise.all([loadFollowed({ keep }).then(loadExtras), loadTop({ keep: keepTop }), loadCats({ keep })])
   }
 
   /** Un site en panne garde sa page : elle sera redemandée. */
@@ -270,7 +278,7 @@ export function homeScreen() {
     el: root,
     initial: () => page.querySelector('.card') ?? null,
     onShow() {
-      if (Date.now() - loadedAt > STALE_MS) loadAll()
+      if (Date.now() - loadedAt > STALE_MS) loadAll({ keep: true })
       else loadResume()
     },
     /** Retour sur l'accueil : tout en haut. */
@@ -281,6 +289,6 @@ export function homeScreen() {
     /** Compte connecté ou déconnecté, suivis changés : la rangée relue. */
     refreshFollowed: () => loadFollowed(),
     /** Langue du top changée : tout est relu au prochain affichage. */
-    markStale() { loadedAt = 0 },
+    markStale() { loadedAt = 0; stale = true },
   }
 }
