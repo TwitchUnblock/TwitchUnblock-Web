@@ -4,7 +4,7 @@
 
 # Unblock Connect
 
-**Use your Twitch account on [Unblock](https://twitchunblock-web.pages.dev).<br>Your session never leaves the extension.**
+**Get more from Twitch and Kick on [Unblock](https://twitchunblock-web.pages.dev).<br>Your session never leaves the extension.**
 
 <a href="https://addons.mozilla.org/firefox/addon/twitchunblock-connect/"><img src="https://img.shields.io/badge/Firefox-Add--ons-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Get it on Firefox Add-ons"></a>
 <a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/releases/latest"><img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Brave-zip-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Download for Chrome, Edge and Brave"></a>
@@ -26,7 +26,10 @@
 - **No ads with your sub or Turbo:** the live plays through your account.
 - **My proxies:** start lives through up to 5 proxies of your own.
 - **Twitch links:** open twitch.tv pages in Unblock, if you turn it on.
-- **Kick:** use the site's controls on Kick lives.
+- **Kick:** use the site's controls on Kick lives, with the quality up to 720p, and see what you watch in the window.
+- **Kick links:** open kick.com pages in Unblock, if you turn it on.
+
+The button and its window wear the colors of the site on screen, Twitch or Kick.
 
 ## Privacy and security
 

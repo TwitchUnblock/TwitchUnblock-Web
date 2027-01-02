@@ -9,7 +9,7 @@ For people who work on the extension or want to know what it does inside. To ins
 | `background.js` | Talks to Twitch: session, integrity token, limits and cache |
 | `content.js` | Passes messages between the site and the background |
 | `kick.js` | Runs in Kick's official player: play, sound, volume and quality from the site |
-| `redirect.js` | Opens twitch.tv pages in Unblock, only while that setting is on |
+| `redirect.js` | Opens twitch.tv or kick.com pages in Unblock, only while each setting is on |
 | `popup.html`, `popup.js` | The extension's window |
 | `_locales/` | Its texts, in English, Spanish, French, Italian, Russian, Japanese and Arabic |
 | `manifest.json` | The Chrome version. `dev/build-firefox.mjs` makes the Firefox one from it |
@@ -19,17 +19,28 @@ It is plain JavaScript, with no packages and no build.
 
 ## The window
 
+It opens on the tab of the site on screen, Twitch or Kick, and wears its colors, like the toolbar button. The site says which one it shows ([message](PROTOCOL.md#transport)). Over any other page, it opens on the last tab you picked.
+
 | Section | What it does |
 |---|---|
-| **Status** | Shows the Twitch account, and until when Twitch trusts the browser |
-| **Connect to Unblock** | On by default. When it's off, the site only learns that the extension is there |
+| **Connect to Unblock** | On by default. When it's off, the site only learns that the extension is there, and the next Kick live keeps Kick's controls |
+| Twitch: account | Shows the Twitch account, and until when Twitch trusts the browser |
 | **Claim automatically** | On by default. Claims chests and drops while you watch on the site |
 | **Predictions, votes and rewards** | On by default. Each one needs a real click and the site's confirmation |
 | **Open Twitch links in Unblock** | Off by default. Channels, videos, clips and categories open on the site. Add `?tu=0` to an address to stay on Twitch |
+| Kick: live | Shows the channel you watch and its quality |
+| **Open Kick links in Unblock** | Off by default. The browser asks for access to kick.com when you turn it on. The home page, channels and categories open on the site |
 | **Language** | Changes the window's language |
 | **My proxies** | Up to 5 HTTP proxies, each with a **Test** button |
 | **Connection** | **Check** reads the session again and asks for a new integrity token |
 | **Security** | Says what the site can and can't get |
+
+To add a site:
+
+1. `popup.js`: its name and hosts in `SITE_HOSTS`.
+2. `popup.html`: its tab, its `data-panel`, its colors in `:root[data-site='…']`, and `--count`.
+3. `content.js`: its name in `SITES`.
+4. `background.js`: its icon in `SITE_ICONS`.
 
 ## Security
 
@@ -64,6 +75,7 @@ Only to Twitch, or to Twitch through your proxy. We have no server for the exten
 | `usher.ttvnw.net`, `*.playlist.ttvnw.net` | A live's qualities and playlists |
 | `*.hls.ttvnw.net` | Video segments, to count drops |
 | The site's addresses | The content script |
+| `kick.com` | Optional. Asked for when you turn on **Open Kick links in Unblock**, and given back when you turn it off |
 | `player.kick.com` | `kick.js`, inside Kick's player. It only listens to the site that embeds it, stays at 720p or below, reads no account and sends nothing |
 
 ## How each part works

@@ -1,6 +1,6 @@
 # Unblock Connect — Privacy policy
 
-_Last updated: 2026-12-26_
+_Last updated: 2027-01-01_
 
 Unblock Connect is a browser extension that lets the Unblock website
 (<https://twitchunblock.tech>, also at <https://twitchunblock-web.pages.dev>) use the Twitch session of this browser for a closed list
@@ -84,7 +84,8 @@ on the website's statistics page (<https://twitchunblock-web.pages.dev/stats>).
 - Collect analytics, show advertising, track you or sell data.
 - Run remote code.
 - Access websites other than Twitch, the Unblock website and Kick's video player
-  when that website embeds it (play, sound, volume and quality only; nothing is collected).
+  when that website embeds it (play, sound, volume and quality only; nothing is collected). If you turn on
+  **Open Kick links in Unblock**, it also reads the address of kick.com pages, only to open them here.
 
 ## Your choices
 

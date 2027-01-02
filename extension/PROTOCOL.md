@@ -108,6 +108,9 @@ message where `event.source !== window`, `event.origin !== location.origin`, or
   site's tabs (`tabs.sendMessage`, top frame only); the content script only relays one
   coming from its own background (no `sender.tab`), field by field, after checking it
   against the closed list below; the site checks it again.
+- Site on screen (page → extension), when the page loads and when it changes:
+  `{ tuConnect: 1, dir: "site", site: "twitch" | "kick" }`. It only changes the colors of
+  the button and the window, and has no answer. An older extension ignores it.
 
 Detection on the site's side: listen for announcements, and send `hello` at 0 s, 0.5 s,
 1.5 s and 3 s as long as no answer has arrived. Timeout per request: 15 s (45 s for an
@@ -438,6 +441,8 @@ oldest, which could be the ones the player is reading). On `expired`, the site a
 - “Predictions, votes and rewards” (on by default, always subject to the real
   click; key `allowSpend`)
 - “Open Twitch links in Unblock” (off by default; key `openOnSite`)
+- “Open Kick links in Unblock” (off by default; key `openKick`; asks for the optional
+  access to kick.com)
 - “My proxies” (0.6.0): up to 5 HTTP proxies (key `proxies`: number → `{ address, user,
   password }`). The one secret in local storage: the proxy's password, which only goes to
   that proxy. Under Firefox, adding the first one asks for the optional `proxy` permission.
