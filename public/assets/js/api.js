@@ -2320,6 +2320,33 @@ export function clipSlugFrom(url) {
   return m ? m[1] : null
 }
 
+/** Depuis quand le Worker note les titres des lives (/api/vod-titles) :
+ *  rien à demander pour une VOD plus ancienne. */
+export const VOD_TITLES_SINCE = Date.UTC(2027, 0, 2)
+
+/** Titres notés par le Worker pendant un live, de `from` à `to` (ms) —
+ *  seulement les chaînes que quelqu'un suit avec les notifications :
+ *  [{ at, title }] dans l'ordre, vide si rien. */
+export async function getVodTitles(login, from, to) {
+  const data = await workerJson(`/api/vod-titles?login=${encodeURIComponent(login)}&from=${Math.floor(from)}&to=${Math.ceil(to)}`, { timeout: 8000 })
+  return (Array.isArray(data?.titles) ? data.titles : [])
+    .filter((x) => Number.isFinite(x?.at) && typeof x.title === 'string' && x.title)
+}
+
+/** Titre du live à l'instant `t` (s) de sa VOD, commencée à `start` (ms) :
+ *  le dernier noté avant, ou le premier s'il l'a été dans les 10 premières
+ *  minutes (le Worker regarde toutes les 2 à 4 minutes) ; null sinon. */
+export function vodTitleAt(titles, start, t) {
+  const at = start + Math.max(0, t) * 1000
+  let cur = null
+  for (const x of titles) {
+    if (x.at > at) break
+    cur = x.title
+  }
+  if (cur == null && titles.length && titles[0].at - start <= 10 * 60 * 1000) cur = titles[0].title
+  return cur
+}
+
 /**
  * Repères d'une VOD : chapitres (changements de jeu) et passages dont Twitch a
  * coupé le son (musique protégée) — publiés par blocs de 3 min, fusionnés ici.

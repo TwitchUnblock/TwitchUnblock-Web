@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { mountChat, type EngineChat } from '../chat/engine-chat'
 import { openDownload, type DownloadSource } from '../download'
 import {
-  followMainRelay, formatClock, formatDuration, getCollection, getVideoInfo, getVideoLinks, getVideoMarkers, getVideoStoryboard, hasOtherWorker, isUnlisted, linksAvoiding,
-  progressKey, rememberVideo, resumePoint, saveProgress, type Channel, type LiveLinks, type VideoInfo, type VideoMarkers,
+  followMainRelay, formatClock, formatDuration, getCollection, getVideoInfo, getVideoLinks, getVideoMarkers, getVideoStoryboard, getVideoTitles, hasOtherWorker, isUnlisted,
+  linksAvoiding, progressKey, rememberVideo, resumePoint, saveProgress, videoTitleAt, type Channel, type LiveLinks, type VideoInfo, type VideoMarkers,
 } from '../engine'
 import { t, ui } from '../i18n'
 import { logError, logPlaybackStop } from '../journal'
@@ -31,6 +31,8 @@ type Props = { id: string; login: string; at: number | null; collection: string;
 export function WatchVideo({ id, login, at, collection, followed }: Props) {
   const [status, setStatus] = useState<Status>('loading')
   const [info, setInfo] = useState<VideoInfo | null>(null)
+  // the live's title at this point of the video, when it changed
+  const [momentTitle, setMomentTitle] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const playback = useRef<Playback>({ links: {}, seconds: 0, chapters: Promise.resolve([]) })
   const queue = useAsync(useMemo(() => (collection ? () => getCollection(collection) : null), [collection]))
@@ -43,7 +45,7 @@ export function WatchVideo({ id, login, at, collection, followed }: Props) {
   }, [queue, id, collection])
   // a new attempt mounts it all again
   const mount = useCallback(
-    (hosts: Hosts, controls: FrameControls) => mountVideo(hosts, { id, login, at }, { ...controls, setStatus, setInfo, playback: playback.current, onEnded: () => { if (next.current) playNext(next.current) } }),
+    (hosts: Hosts, controls: FrameControls) => mountVideo(hosts, { id, login, at }, { ...controls, setStatus, setInfo, setMomentTitle, playback: playback.current, onEnded: () => { if (next.current) playNext(next.current) } }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [id, login, at, attempt],
   )
@@ -60,7 +62,7 @@ export function WatchVideo({ id, login, at, collection, followed }: Props) {
     openDownload(downloadSource(info, playback.current))
   }, [info, status])
   const channel = info?.channel
-  const title = info?.title || channel?.name
+  const title = momentTitle || info?.title || channel?.name
   const isMini = useMini() !== null
   useEffect(() => {
     if (!title || isMini) return
@@ -72,21 +74,27 @@ export function WatchVideo({ id, login, at, collection, followed }: Props) {
       mount={mount}
       overlay={<Overlay status={status} id={id} login={channel?.login ?? login} onRetry={retry} />}
       isLoading={status === 'loading'}
-      header={info && <VideoHeader info={info} followed={followed} playback={playback} canDownload={status === 'playing'} />}
+      header={info && <VideoHeader info={info} title={momentTitle || info.title} followed={followed} playback={playback} canDownload={status === 'playing'} />}
       about={(
         <>
           {collection && <CollectionQueue collection={queue} videoId={id} />}
           {(channel || status === 'loading') && <ChannelAbout login={channel?.login ?? null} name={channel?.name ?? ''} />}
         </>
       )}
-      mini={channel && { ...channel, title: info.title }}
+      mini={channel && { ...channel, title: momentTitle || info.title }}
     />
   )
 }
 
 type Source = { id: string; login: string; at: number | null }
 type Playback = LiveLinks & { seconds: number; chapters: Promise<VideoMarkers['chapters']> }
-type Callbacks = FrameControls & { setStatus: (s: Status) => void; setInfo: (i: VideoInfo | null) => void; playback: Playback; onEnded: () => void }
+type Callbacks = FrameControls & {
+  setStatus: (s: Status) => void
+  setInfo: (i: VideoInfo | null) => void
+  setMomentTitle: (title: string | null) => void
+  playback: Playback
+  onEnded: () => void
+}
 
 const SAVE_EVERY_S = 5
 const SWITCH_EVERY_MS = 60_000
@@ -100,6 +108,7 @@ function mountVideo(hosts: Hosts, source: Source, cb: Callbacks): () => void {
   // in a collection, the previous video was here
   Object.assign(current, { links: {}, variants: undefined, seconds: 0, chapters: Promise.resolve([]) })
   cb.setStatus('loading')
+  cb.setMomentTitle(null)
 
   // links through another worker, or the same ones again so the player retries
   const switchWorker = (base: string) => {
@@ -246,8 +255,29 @@ async function startVideo({ id, login, at }: Source, { player, chat, current, cb
     player.setChapters(m.chapters)
     player.setMuted(m.muted)
     player.setBroadcastStart(m.broadcastStart)
+    if (info && m.broadcastStart && info.length) followTitles(player, info, m.broadcastStart, cb, isCurrent)
   }, () => {})
   getVideoStoryboard(id).then((sb) => { if (isCurrent()) player.setStoryboard(sb) }, () => {})
+}
+
+// Twitch keeps only the last title: the worker notes each change of the
+// lives it watches, and the one of the moment follows the playback
+function followTitles(player: EnginePlayer, info: VideoInfo, start: number, cb: Callbacks, isCurrent: () => boolean) {
+  void getVideoTitles(info.channel.login, start, info.length).then((titles) => {
+    if (!isCurrent() || titles.every((x) => x.title === info.title)) return
+    const { video } = player
+    let shown = info.title
+    const update = () => {
+      if (!isCurrent()) return video.removeEventListener('timeupdate', update)
+      const title = videoTitleAt(titles, start, video.currentTime) ?? info.title
+      if (title === shown) return
+      shown = title
+      player.setHeading({ name: info.channel.name, title, game: info.game, avatar: info.channel.avatar })
+      cb.setMomentTitle(title === info.title ? null : title)
+    }
+    video.addEventListener('timeupdate', update)
+    update()
+  }, () => {})
 }
 
 function Overlay({ status, id, login, onRetry }: { status: Status; id: string; login: string; onRetry: () => void }) {
@@ -262,14 +292,14 @@ function Overlay({ status, id, login, onRetry }: { status: Status; id: string; l
 const downloadSource = (info: VideoInfo, { links, variants, seconds, chapters }: Playback): DownloadSource =>
   ({ title: info.title, streamer: info.channel.name, links, variants, length: info.length, position: seconds, chapters })
 
-type HeaderProps = { info: VideoInfo; followed: Async<Channel[]>; playback: RefObject<Playback>; canDownload: boolean }
+type HeaderProps = { info: VideoInfo; title: string; followed: Async<Channel[]>; playback: RefObject<Playback>; canDownload: boolean }
 
-function VideoHeader({ info, followed, playback, canDownload }: HeaderProps) {
+function VideoHeader({ info, title, followed, playback, canDownload }: HeaderProps) {
   const { login } = info.channel
   return (
     <WatchHeader
       channel={info.channel}
-      title={info.title}
+      title={title}
       meta={(
         <>
           {info.game && <span className="text-accent-hi">{info.game}</span>}

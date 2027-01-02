@@ -385,6 +385,11 @@ export const hasOtherWorker = (base: string) => Boolean(api.hasOtherWorker(base)
 
 export type VideoMarkers = { chapters: { title: string; start: number }[]; muted: unknown[]; broadcastStart: number | null }
 export const getVideoMarkers = (id: string) => api.getVodMarkers(id) as Promise<VideoMarkers>
+export type VideoTitle = { at: number; title: string }
+// the live's titles while it ran, noted by the worker (none before it started)
+export const getVideoTitles = (login: string, start: number, seconds: number): Promise<VideoTitle[]> =>
+  start >= api.VOD_TITLES_SINCE ? api.getVodTitles(login, start, start + seconds * 1000) : Promise.resolve([])
+export const videoTitleAt = (titles: VideoTitle[], start: number, seconds: number) => api.vodTitleAt(titles, start, seconds) as string | null
 export type Storyboard = { sheets: string[]; count: number; interval: number }
 export const getVideoStoryboard = (id: string) => api.getVodStoryboard(id) as Promise<Storyboard | null>
 type EngineStoryboard = Parameters<typeof api.paintStoryboard>[1]
