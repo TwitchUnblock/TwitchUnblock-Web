@@ -5,6 +5,7 @@ import { hasAny, seeRecap, type Recap } from '../recap'
 import { PATHS } from '../router'
 import { Avatar } from './Avatar'
 import { ConnectAnswer, LongList } from './ConnectAnswer'
+import { Icon } from './Icon'
 import { RadioChips } from './RadioChips'
 
 const amount = (n: number) => n.toLocaleString(lang(), { maximumFractionDigits: n < 10 ? 1 : 0 })
@@ -51,7 +52,7 @@ export function ConnectRecap() {
                     {viewer.emotes.map((e) => (
                       <li key={e.id} title={e.text} className="grid justify-items-center gap-1 text-xs tabular-nums text-muted">
                         <img src={`https://static-cdn.jtvnw.net/emoticons/v2/${e.id}/default/dark/2.0`} alt={e.text} loading="lazy" decoding="async" className="size-10 object-contain" />
-                        {e.count > 0 && amount(e.count)}
+                        {e.count > 0 && t('rc_times', { n: amount(e.count) })}
                       </li>
                     ))}
                   </ul>
@@ -61,15 +62,36 @@ export function ConnectRecap() {
           )}
           {creator && (
             <Section title={t('rc_creator')}>
+              {(creator.newAffiliate || creator.newPartner) && (
+                <ul className="mb-4 flex flex-wrap gap-2">
+                  {creator.newAffiliate && <Badge text={t('rc_new_affiliate')} />}
+                  {creator.newPartner && <Badge text={t('rc_new_partner')} />}
+                </ul>
+              )}
               <Numbers rows={[['rc_hours_streamed', creator.hoursStreamed], ['rc_streams', creator.streams], ['rc_peak', creator.peakViewers], ['rc_hours_viewers', creator.hoursWatchedByViewers], ['rc_new_followers', creator.newFollowers], ['rc_new_subs', creator.newSubs], ['rc_chat_messages', creator.chatMessages], ['rc_channel_clips', creator.clips], ['rc_hype_trains', creator.hypeTrains]]} />
             </Section>
           )}
           {creator && <Categories title={t('rc_top_streamed')} rows={creator.categories} />}
+          {data && (
+            <p className="text-center text-sm">
+              <a href={FULL_RECAP} target="_blank" rel="noopener" className="relative font-medium underline decoration-line-strong underline-offset-4 before:absolute before:-inset-x-1 before:-inset-y-2 hover:decoration-fg">{t('rc_full')}</a>
+            </p>
+          )}
         </div>
       </LongList>
     </ConnectAnswer>
   )
 }
+
+// Twitch's own page: more than it gives the extension
+const FULL_RECAP = 'https://www.twitch.tv/annual-recap'
+
+const Badge = ({ text }: { text: string }) => (
+  <li className="flex h-8 items-center gap-1.5 rounded-full bg-accent/20 px-3 text-sm font-medium">
+    <Icon name="star" className="size-4 text-accent-hi" />
+    {text}
+  </li>
+)
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section>

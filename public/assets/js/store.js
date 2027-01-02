@@ -103,6 +103,10 @@ export const DEFAULT_PREFS = {
   sidebarTime: true,
   // La vidéo continue en petit dans un coin quand on quitte sa page.
   miniPlayer: true,
+  // Fenêtre de soutien à l'ouverture (contributeurs lus sur GitHub une fois
+  // par jour). Coupée : ni la fenêtre ni l'appel à GitHub. Propre à cet
+  // appareil, gardée dans la sauvegarde.
+  supportWindow: true,
   // « Reprendre les VODs » : position retenue dans chaque VOD, rangée
   // « Reprendre » de l'accueil, barre violette des vignettes. Coupé : rien
   // n'est lu ni écrit (ce qui était gardé reste, pour le jour où il revient).

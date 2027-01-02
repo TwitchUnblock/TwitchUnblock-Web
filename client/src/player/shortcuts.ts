@@ -1,8 +1,9 @@
 // keys the engine's player lacks, after Emil Kowalski's list
+import { useSyncExternalStore } from 'react'
 import { icon } from '../../../public/assets/js/util.js'
 import type { EnginePlayer } from './engine-player'
 
-const SKIP_S = 5
+export const SKIP_S = 5
 const CHAIN_MS = 800
 const LEVEL_MS = 900
 // a Kick live can't go back, and without the extension its player takes none of the rest
@@ -41,6 +42,18 @@ export function addShortcuts(root: HTMLElement, player: EnginePlayer, isActive: 
     if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && isOurs(e) && (!isInKick() || isBridged())) showLevel()
   })
 }
+
+// "?" lists them, as in the old interface
+let isHelpOpen = false
+const helpListeners = new Set<() => void>()
+function setHelp(next: boolean) {
+  isHelpOpen = next
+  for (const fn of helpListeners) fn()
+}
+const subscribeHelp = (fn: () => void) => { helpListeners.add(fn); return () => { helpListeners.delete(fn) } }
+export const useShortcutsOpen = () => useSyncExternalStore(subscribeHelp, () => isHelpOpen)
+export const openShortcuts = () => setHelp(true)
+export const closeShortcuts = () => setHelp(false)
 
 function chainedSkip(player: EnginePlayer) {
   let total = 0

@@ -13,8 +13,8 @@ export const MAX_CHANNELS = 500
 export const MAX_CATEGORIES = 200
 export const MAX_KICK = 100
 
-// all but the tags only hide in the chat
-type Words = 'hiddenTags' | 'blockedUsers' | 'hiddenEmotes' | 'mutedWords'
+// all but the tags only hide in the chat. highlighted words stand out there instead
+type Words = 'hiddenTags' | 'blockedUsers' | 'hiddenEmotes' | 'mutedWords' | 'highlightWords'
 type Lists = { pinned: string[]; kickPinned: string[]; kickFollows: KickSaved[]; followedCategories: SavedCategory[]; kickCategories: SavedCategory[]; hiddenChannels: HiddenChannel[]; hiddenCategories: HiddenCategory[] } & Record<Words, string[]>
 
 const NONE: never[] = []
@@ -82,6 +82,7 @@ export const hideCategory = ({ id, name, box }: Category) =>
   save('hiddenCategories', [{ id, name, box, at: Date.now() }, ...read('hiddenCategories').filter((c) => c.id !== id)].slice(0, MAX_CATEGORIES))
 export const showCategory = (id: string) => save('hiddenCategories', read('hiddenCategories').filter((c) => c.id !== id))
 export const showWord = (key: Words, word: string) => save(key, read(key).filter((w) => w !== word))
+export const setWords = (key: Words, words: string[]) => save(key, words)
 
 export const hasTag = (s: Stream, tags: string[]) => tags.length > 0 && s.tags.some((tag) => tags.includes(tag.toLowerCase()))
 

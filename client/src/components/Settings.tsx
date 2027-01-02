@@ -6,7 +6,7 @@ import { playerPrefs, subscribePrefs } from '../engine'
 import { canInstall, openConnect, useConnect } from '../connect'
 import { openFeedback, useUnread } from '../feedback'
 import { t, ui } from '../i18n'
-import { openHidden, useHasHidden } from '../lists'
+import { openHidden } from '../lists'
 import { openNotifications } from '../push'
 import { useSession } from '../session'
 import { syncSettings } from '../settings-sync'
@@ -18,15 +18,18 @@ import type { IconName } from '../icons'
 import { Icon } from './Icon'
 import { pickSites, type Site } from '../site'
 import { openSources } from '../sources'
+import { socialIcon } from '../socialIcons'
+import { Fold } from './Fold'
 import { HeaderMenu } from './HeaderMenu'
 import { LanguageMenu } from './LanguageMenu'
 import { MentionMenu } from './MentionMenu'
+import { QualityMenu } from './QualityMenu'
 import { SharedLayoutBg } from './SharedLayoutBg'
 import { SiteIcon } from './SiteMark'
 import { ThemeMenu } from './ThemeMenu'
 import { Toggle } from './Toggle'
 
-type PrefKey = 'hideAccount' | 'lowLatency' | 'clickPause' | 'bgDataSaver' | 'adBackup' | 'vodProgress' | 'autoRaid' | 'hideCommands' | 'chatSync' | 'timestamps' | 'hideBots' | 'hideGiftSubs' | 'hideWatchStreaks' | 'plainHighlights' | 'showRecommendations' | 'syncSettings' | 'shareUsage' | 'higherQualities' | 'subAdFree' | 'mentionSound' | 'sidebarTime' | 'miniPlayer' | 'groupMessages' | 'chatImages' | 'followingHome' | 'showTwitch' | 'showKick' | 'showTags'
+type PrefKey = 'hideAccount' | 'lowLatency' | 'clickPause' | 'bgDataSaver' | 'bgAudioOnly' | 'supportWindow' | 'adBackup' | 'vodProgress' | 'autoRaid' | 'hideCommands' | 'chatSync' | 'timestamps' | 'hideBots' | 'hideGiftSubs' | 'hideWatchStreaks' | 'plainHighlights' | 'showRecommendations' | 'syncSettings' | 'shareUsage' | 'higherQualities' | 'subAdFree' | 'mentionSound' | 'sidebarTime' | 'miniPlayer' | 'groupMessages' | 'chatImages' | 'followingHome' | 'showTwitch' | 'showKick' | 'showTags'
 
 type Row = { key: PrefKey; label: string; icon: IconName }
 
@@ -57,6 +60,10 @@ const SWITCHES: Row[] = [
 const SYNC: Row = { key: 'syncSettings', label: 'sync_settings', icon: 'cloud-check' }
 const NO_ACCOUNT: Row = { key: 'hideAccount', label: 'no_account', icon: 'user' }
 const USAGE: Row = { key: 'shareUsage', label: 'share_usage', icon: 'chart-column' }
+// only with bgDataSaver, as in the old interface
+const BG_AUDIO: Row = { key: 'bgAudioOnly', label: 'bg_audio', icon: 'audio-lines' }
+const SUPPORT: Row = { key: 'supportWindow', label: 'supportWindow', icon: 'heart' }
+const APP_SOURCE = 'https://github.com/TwitchUnblock/TwitchUnblock'
 
 const MENTION: Row = { key: 'mentionSound', label: 'mentionSound', icon: 'at' }
 
@@ -66,17 +73,22 @@ const line = (key: string) => <div key={`line-${key}`} className="pointer-events
 export function Settings() {
   const isSignedIn = useSession().status === 'in'
   const unread = useUnread()
-  const hasHidden = useHasHidden()
   const { availability, update } = useConnect()
   const hasConnect = canInstall || availability === 'on' || availability === 'off'
+  const isSaving = useSyncExternalStore(subscribePrefs, () => Boolean(playerPrefs().prefs.bgDataSaver))
   return (
     <SharedLayoutBg data-tip-side="left">
       {/* phones have no sidebar */}
-      {SWITCHES.map((r) => <div key={r.key} className={r.key === 'sidebarTime' ? 'max-md:hidden' : r.key === 'miniPlayer' && isTv ? 'hidden' : undefined}><PrefSwitch row={r} /></div>)}
+      {SWITCHES.flatMap((r) => [
+        r.key === 'lowLatency' && <div key="quality"><QualityMenu /></div>,
+        <div key={r.key} className={r.key === 'sidebarTime' ? 'max-md:hidden' : r.key === 'miniPlayer' && isTv ? 'hidden' : undefined}><PrefSwitch row={r} /></div>,
+        r.key === 'bgDataSaver' && <div key={BG_AUDIO.key}><Fold isOpen={isSaving}><PrefSwitch row={BG_AUDIO} /></Fold></div>,
+      ])}
       {isSignedIn && <div key="sync"><PrefSwitch row={SYNC} onChange={(isOn) => { if (isOn) syncSettings({ isPull: true }) }} /></div>}
       {/* no effect while signed in: it says so instead */}
       <div key="no-account"><PrefSwitch row={NO_ACCOUNT} isDisabled={isSignedIn} note={isSignedIn ? t('no_account_logged') : undefined} /></div>
       <div key="usage"><PrefSwitch row={USAGE} onChange={onShareUsage} /></div>
+      {!isTv && <div key="support"><PrefSwitch row={SUPPORT} /></div>}
       {line('menus')}
       <div key="theme"><ThemeMenu /></div>
       {isSignedIn && <div key="mention">{isTv ? <MentionSwitch /> : <MentionMenu><MentionSwitch /></MentionMenu>}</div>}
@@ -85,13 +97,15 @@ export function Settings() {
       {line('windows')}
       <div key="sources"><WindowRow icon="radio" label={t('live_source')} onOpen={openSources} /></div>
       {!isTv && <div key="notifications"><WindowRow icon="bell" label={t('push_title')} onOpen={openNotifications} /></div>}
-      {hasHidden && <div key="hidden"><WindowRow icon="eye-off" label={t('hidden_title')} onOpen={openHidden} /></div>}
+      {/* always there: muted and highlighted words are added in it */}
+      <div key="hidden"><WindowRow icon="eye-off" label={t('hidden_title')} onOpen={openHidden} /></div>
       {hasConnect && <div key="connect"><WindowRow icon="puzzle" label={ui('connectTitle')} isNew={Boolean(update)} onOpen={() => openConnect()} /></div>}
       {!isTv && <div key="backup"><WindowRow icon="archive" label={t('backup')} onOpen={openBackup} /></div>}
       <div key="feedback"><WindowRow icon="bug" label={t('feedback_short')} count={unread} onOpen={() => openFeedback()} /></div>
       <div key="changelog"><WindowRow icon="sparkles" label={t('changelog')} onOpen={openChangelog} /></div>
       <div key="tour"><WindowRow icon="route" label={t('replay_tutorial')} onOpen={openTour} /></div>
       {!isTv && <div key="apps"><LinkRow icon="download" label={t('apps_page')} href="/apps" /></div>}
+      {!isTv && <div key="app-source"><LinkRow icon="github" label={t('source_app')} href={APP_SOURCE} /></div>}
       {line('old')}
       <div key="old"><OldInterfaceRow /></div>
     </SharedLayoutBg>
@@ -109,9 +123,11 @@ const OldInterfaceRow = () => (
 )
 
 // a page of its own (the apps and how to install them), in a new tab
-const LinkRow = ({ icon, label, href }: { icon: IconName; label: string; href: string }) => (
+const LinkRow = ({ icon, label, href }: { icon: IconName | 'github'; label: string; href: string }) => (
   <a href={href} target="_blank" rel="noopener" className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium">
-    <Icon name={icon} className="size-[18px] text-muted" />
+    {icon === 'github'
+      ? <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px] text-muted" dangerouslySetInnerHTML={{ __html: socialIcon(href)! }} />
+      : <Icon name={icon} className="size-[18px] text-muted" />}
     <span className="flex-1">{label}</span>
     <Icon name="link" className="size-4 text-muted" />
   </a>
@@ -119,9 +135,9 @@ const LinkRow = ({ icon, label, href }: { icon: IconName; label: string; href: s
 
 const MentionSwitch = () => <PrefSwitch row={MENTION} onChange={(isOn) => { if (isOn) previewMention() }} />
 
-const HINTS = { lowLatency: 'lowLatencySub', bgDataSaver: 'bgSaverSub', adBackup: 'adBackupSub', chatSync: 'chatSyncSub', syncSettings: 'syncSettingsSub', shareUsage: 'shareUsageSub', higherQualities: 'higherQualitiesSub', subAdFree: 'subAdFreeSub', groupMessages: 'groupMessagesSub', chatImages: 'chatImagesSub' } as const
+const HINTS = { lowLatency: 'lowLatencySub', bgDataSaver: 'bgSaverSub', adBackup: 'adBackupSub', chatSync: 'chatSyncSub', syncSettings: 'syncSettingsSub', shareUsage: 'shareUsageSub', higherQualities: 'higherQualitiesSub', subAdFree: 'subAdFreeSub', groupMessages: 'groupMessagesSub', chatImages: 'chatImagesSub', supportWindow: 'supportWindowSub' } as const
 // what leaves the device has to be readable without a mouse too
-const LEAVES_DEVICE: PrefKey[] = ['syncSettings', 'shareUsage']
+const LEAVES_DEVICE: PrefKey[] = ['syncSettings', 'shareUsage', 'supportWindow']
 
 const SITE_OF: Partial<Record<PrefKey, Site>> = { showTwitch: 'twitch', showKick: 'kick' }
 
@@ -131,7 +147,7 @@ export function PrefSwitch({ row, onChange, isDisabled, note }: { row: Row; onCh
 
   const site = SITE_OF[row.key]
   // its sentence is shared with the old page
-  const hint = row.key === 'hideAccount' ? t('no_account_sub') : row.key === 'showTags' ? t('show_tags_sub') : row.key in HINTS ? ui(HINTS[row.key as keyof typeof HINTS]) : undefined
+  const hint = row.key === 'hideAccount' ? t('no_account_sub') : row.key === 'showTags' ? t('show_tags_sub') : row.key === 'bgAudioOnly' ? t('bg_audio_sub') : row.key in HINTS ? ui(HINTS[row.key as keyof typeof HINTS]) : undefined
 
   const toggle = () => {
     prefs[row.key] = !isOn
@@ -154,7 +170,7 @@ export function PrefSwitch({ row, onChange, isDisabled, note }: { row: Row; onCh
     >
       {site ? <SiteIcon site={site} className="size-[18px] text-muted" /> : <Icon name={row.icon} className="size-[18px] text-muted" />}
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium">{row.key === 'adBackup' || row.key === 'mentionSound' || row.key === 'sidebarTime' || row.key === 'miniPlayer' || row.key === 'groupMessages' || row.key === 'chatImages' || row.key === 'followingHome' || row.key === 'showTwitch' || row.key === 'showKick' ? ui(row.key) : t(row.label)}</span>
+        <span className="block text-sm font-medium">{row.key === 'adBackup' || row.key === 'mentionSound' || row.key === 'sidebarTime' || row.key === 'miniPlayer' || row.key === 'groupMessages' || row.key === 'chatImages' || row.key === 'followingHome' || row.key === 'showTwitch' || row.key === 'showKick' || row.key === 'supportWindow' ? ui(row.key) : t(row.label)}</span>
         {LEAVES_DEVICE.includes(row.key) && <span className="mt-0.5 hidden text-pretty text-xs text-muted pointer-coarse:block">{hint}</span>}
         {note && <span className="mt-0.5 block text-pretty text-xs text-muted">{note}</span>}
       </span>

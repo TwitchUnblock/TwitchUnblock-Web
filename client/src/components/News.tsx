@@ -6,7 +6,7 @@ import { openFeedback, type Kind } from '../feedback'
 import type { IconName } from '../icons'
 import { lang, t, ui } from '../i18n'
 import { cn } from '../lib/cn'
-import { changeVote, closeNews, isOver, pick, reportKinds, useNews, vote, type Announcement, type Poll } from '../news'
+import { changeVote, closeNews, isOver, pick, react, REACTIONS, reportKinds, useNews, vote, type Announcement, type Poll } from '../news'
 import { seeRecap, useRecapYear } from '../recap'
 import { Icon } from './Icon'
 import { RollingText } from './RollingText'
@@ -81,7 +81,30 @@ function AnnouncementCard({ announcement: a }: { announcement: Announcement }) {
           {a.link && <a href={a.link} target="_blank" rel="noopener" className={cn(BUTTON, kinds.length ? OTHER : MAIN)}>{t('announcement_open')}</a>}
         </div>
       )}
+      <Reactions id={a.id} />
     </Card>
+  )
+}
+
+function Reactions({ id }: { id: string }) {
+  const mine = useNews().reacted[id] ?? null
+  return (
+    <div role="group" aria-label={t('react')} className="mt-3 flex flex-wrap gap-1.5">
+      {REACTIONS.map((emoji) => (
+        <button
+          key={emoji}
+          type="button"
+          aria-pressed={emoji === mine}
+          onClick={() => react(id, emoji)}
+          className={cn(
+            'press grid h-9 min-w-11 place-items-center rounded-full px-3 text-base transition-colors duration-150',
+            emoji === mine ? 'bg-accent/25 shadow-field ring-1 ring-accent-hi/60' : 'bg-surface shadow-field hover:bg-raised',
+          )}
+        >
+          {emoji}
+        </button>
+      ))}
+    </div>
   )
 }
 

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { SITES } from '../../public/assets/js/move.js'
 import { SITE_VERSION } from '../../public/assets/js/usage.js'
+import { playerPrefs } from './engine'
 import { isBackFromKick } from './kick-session'
 import { navigate, PATHS } from './router'
 import { siteDefaults } from './site-defaults'
@@ -61,13 +62,15 @@ function showTour() {
 }
 
 export async function startWelcome() {
+  // turned off: no window, and nothing asked of GitHub
+  const isSupported = isGreeted && playerPrefs().prefs.supportWindow !== false
   const [contributors] = await Promise.all([
-    isGreeted ? loadContributors() : [],
+    isSupported ? loadContributors() : [],
     new Promise((done) => { setTimeout(done, START_MS) }),
   ])
   const isNew = isNewcomer()
   if (isNew === null) return
   const next = isNew ? showTour : showUnseen
-  if (isGreeted && !isBusy()) openSupport(contributors, next)
+  if (isSupported && !isBusy()) openSupport(contributors, next)
   else void next()
 }

@@ -20,6 +20,7 @@ import { CategoryPage } from './pages/CategoryPage'
 import { ChannelPage } from './pages/ChannelPage'
 import { ConnectDialog } from './components/ConnectDialog'
 import { SourcesDialog } from './components/SourcesDialog'
+import { ShortcutsDialog } from './components/ShortcutsDialog'
 import { Explore } from './pages/Explore'
 import { Following } from './pages/Following'
 import { MultiLive } from './pages/MultiLive'
@@ -158,6 +159,7 @@ export default function App() {
       <WhatsNewDialog />
       <ConnectDialog />
       <SourcesDialog />
+      <ShortcutsDialog />
     </div>
   )
 }

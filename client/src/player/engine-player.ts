@@ -19,7 +19,7 @@ import { isPhone, playKick } from './kick-video'
 import { clearMedia, showMedia, type Heading } from './media-keys'
 import type { QualityNote } from './quality-note'
 import { settingsMenu } from './settings-menu'
-import { addShortcuts } from './shortcuts'
+import { addShortcuts, openShortcuts } from './shortcuts'
 
 export type EnginePlayer = {
   video: HTMLVideoElement
@@ -117,6 +117,7 @@ function createShared() {
     isChatOpen: () => active?.isChatOpen() ?? false,
     onToggleChat: () => { if (!document.fullscreenElement) active?.onToggleChat() },
     onTheatre: () => active?.onTheatre(),
+    onHelp: openShortcuts,
     hqText: (url: string) => active?.accountText?.(url) ?? Promise.reject(new Error('hq: none')),
     onFatal: () => active?.onAccountFatal?.() ?? false,
     onHalted: () => active?.onHalted?.() ?? false,

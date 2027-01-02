@@ -20,6 +20,8 @@ type ConnectState = {
   /** undefined until known, null without a Twitch session in this browser */
   session: { login: string } | null | undefined
   settings: { autoClaim: boolean; allowSpend: boolean } | null
+  /** account events arrive live. false: reread every minute */
+  events: boolean
 }
 
 export type AccountEvent =

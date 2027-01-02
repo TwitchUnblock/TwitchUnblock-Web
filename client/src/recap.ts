@@ -17,6 +17,7 @@ export type Recap = {
     creator: {
       hoursStreamed: number; streams: number; peakViewers: number; hoursWatchedByViewers: number; newFollowers: number
       newSubs: number; chatMessages: number; clips: number; hypeTrains: number; categories: Category[]
+      newAffiliate: boolean; newPartner: boolean
     } | null
   } | null
 }

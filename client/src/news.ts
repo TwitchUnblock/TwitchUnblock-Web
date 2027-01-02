@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import * as api from '../../public/assets/js/api.js'
 import { installId } from '../../public/assets/js/usage.js'
+import { toast } from './engine'
 import { t } from './i18n'
 import type { Kind } from './feedback'
 import { read, write } from './lib/storage'
@@ -28,11 +29,18 @@ type News = PollState & {
   isEditing: boolean
   isSending: boolean
   pollNote: string
+  /** this device's reaction to each announcement */
+  reacted: Record<string, string>
 }
+
+// the old interface's key: the reactions made there stay
+const REACTED_KEY = 'tu_ann_reacted'
+const MAX_REACTED = 10
 
 let current: News = {
   announcement: null, poll: null, mine: null, results: null, picks: null, isEditing: false, isSending: false, pollNote: '',
   closed: [...read<string[]>(CLOSED_KEYS.announcement, []), ...read<string[]>(CLOSED_KEYS.poll, [])],
+  reacted: read<Record<string, string>>(REACTED_KEY, {}),
 }
 const listeners = new Set<() => void>()
 function set(next: Partial<News>) {
@@ -155,6 +163,40 @@ async function refresh(isForced = false) {
     show(answer)
     keep()
   } catch { set({}) } finally { isAsking = false }
+}
+
+/** the worker takes only these */
+export const REACTIONS = ['👍', '❤️', '🔥', '😂', '👎']
+
+function keepReaction(id: string, emoji: string | null) {
+  const all = { ...read<Record<string, string>>(REACTED_KEY, {}) }
+  if (emoji) all[id] = emoji
+  else delete all[id]
+  const reacted = Object.fromEntries(Object.entries(all).slice(-MAX_REACTED))
+  write(REACTED_KEY, reacted)
+  set({ reacted })
+}
+
+let reactions = Promise.resolve()
+let lastReaction = 0
+
+/** one per device: the same one again takes it back. shown at once, undone if refused */
+export function react(id: string, emoji: string) {
+  const before = current.reacted[id] ?? null
+  const next = before === emoji ? null : emoji
+  keepReaction(id, next)
+  const n = ++lastReaction
+  const send = async () => {
+    try {
+      await ask('/api/announcement/react', { announcementId: id, id: installId(), emoji: next })
+    } catch {
+      // another press came after: that one counts
+      if (n !== lastReaction) return
+      keepReaction(id, before)
+      toast(t('react_failed'))
+    }
+  }
+  reactions = reactions.then(send, send)
 }
 
 export function startNews() {

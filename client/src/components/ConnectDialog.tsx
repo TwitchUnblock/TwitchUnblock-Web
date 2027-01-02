@@ -3,6 +3,7 @@ import { SITES } from '../../../public/assets/js/move.js'
 import { closeConnect, showConnect, useConnect, useConnectDrawer, type ConnectView } from '../connect'
 import type { IconName } from '../icons'
 import { t, ui } from '../i18n'
+import { cn } from '../lib/cn'
 import { hoverBackground } from '../lib/hoverBackground'
 import { ConnectBadge } from './ConnectBadge'
 import { ConnectDrops } from './ConnectDrops'
@@ -51,10 +52,18 @@ function Home() {
         <p className="text-pretty text-sm text-muted">{ui('connectPitch')}</p>
         <a href={installUrl} target="_blank" rel="noopener noreferrer" className={MAIN_LINK}>{t('connect_install')}</a>
         <p className="text-pretty text-center text-xs text-muted">{ui(OWN_URL ? 'connectLoad' : 'connectSafe')}</p>
+        <Links />
       </div>
     )
   }
-  if (availability === 'off') return <p className="text-pretty text-sm text-muted">{ui('connectOff')}</p>
+  if (availability === 'off') {
+    return (
+      <div className="grid gap-4">
+        <p className="text-pretty text-sm text-muted">{ui('connectOff')}</p>
+        <Links pageUrl={installUrl} />
+      </div>
+    )
+  }
   return (
     <div className="grid gap-4">
       {mismatch && <p role="alert" className="text-pretty rounded-lg bg-live/15 px-3 py-2 text-sm">{ui('connectMismatch', { e: mismatch.ext, s: mismatch.site })}</p>}
@@ -83,7 +92,44 @@ function Home() {
           <a href={installUrl} target="_blank" rel="noopener noreferrer" className="relative font-medium text-fg underline decoration-line-strong underline-offset-4 before:absolute before:-inset-3 hover:decoration-fg">{t('connect_update_get')}</a>
         </p>
       )}
+      <Status />
+      <p className="text-pretty text-xs text-muted">{t('connect_privacy')}</p>
+      <Links pageUrl={installUrl} />
     </div>
+  )
+}
+
+// as in the old interface. only shown: they change in the extension's window
+function Status() {
+  const { session, settings, events, hasDrops } = useConnect()
+  if (!session || !settings) return null
+  const rows: [isOn: boolean, text: string][] = [
+    [settings.autoClaim, t(settings.autoClaim ? 'connect_autoclaim_on' : 'connect_autoclaim_off')],
+    [settings.allowSpend, t(settings.allowSpend ? 'connect_spend_on' : 'connect_spend_off')],
+  ]
+  if (hasDrops) rows.push([events, t(events ? 'cx_events_on' : 'cx_events_off')])
+  return (
+    <ul className="grid gap-1.5 text-sm">
+      {rows.map(([isOn, text]) => (
+        <li key={text} className="flex items-start gap-2.5">
+          <span aria-hidden="true" className={cn('mt-1.5 size-2 shrink-0 rounded-full', isOn ? 'bg-accent-hi' : 'bg-line-strong')} />
+          <span className="text-pretty">{text}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// the policy of the extension, on main: the branch the store pages point to
+const PRIVACY_URL = 'https://github.com/TwitchUnblock/TwitchUnblock-Web/blob/main/extension/PRIVACY.md'
+const LINK = 'relative font-medium text-fg underline decoration-line-strong underline-offset-4 before:absolute before:-inset-x-1 before:-inset-y-2 hover:decoration-fg'
+
+function Links({ pageUrl }: { pageUrl?: string }) {
+  return (
+    <p className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs">
+      {pageUrl && <a href={pageUrl} target="_blank" rel="noopener noreferrer" className={LINK}>{t('connect_page')}</a>}
+      <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className={LINK}>{ui('privacyPolicy')}</a>
+    </p>
   )
 }
 
