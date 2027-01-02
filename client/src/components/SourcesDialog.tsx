@@ -1,5 +1,7 @@
 import { useId, useState, type FormEvent, type MouseEvent } from 'react'
 import { sourceName } from '../../../public/assets/js/i18n.js'
+import { canInstall, connect, connectError, openConnect, useConnect } from '../connect'
+import { toast } from '../engine'
 import { t, ui } from '../i18n'
 import { cn } from '../lib/cn'
 import { hideCard } from '../lib/hideCard'
@@ -31,8 +33,32 @@ export function SourcesDialog() {
         ))}
       </ol>
       {hasRoom() && <AddSource />}
+      <MyProxy />
       {ownWorker && <OwnWorker address={ownWorker} />}
     </Dialog>
+  )
+}
+
+/** the proxies live in the extension, which alone sees their addresses: here, what it says and the button that opens it */
+function MyProxy() {
+  const { availability, hasProxies, proxyCount } = useConnect()
+  const isOn = availability === 'on'
+  // phones and TVs have no extension: nothing to set up there
+  if (!canInstall && !isOn) return null
+  const status = hasProxies ? (proxyCount ? t('src_proxy_count', { n: proxyCount }) : t('src_proxy_none')) : isOn ? t('src_proxy_old') : t('src_proxy_need_ext')
+  // has to start inside the click: the extension opens its window only then
+  const setUp = () => { connect.request('proxy.settings', {}).catch((e: unknown) => toast(connectError(e), 'error')) }
+  return (
+    <section aria-label={t('src_proxy')} className="mt-5">
+      <h3 className="text-sm font-medium">{t('src_proxy')}</h3>
+      <p className="mt-1 text-pretty text-xs text-muted">{t('src_proxy_sub')}</p>
+      <div className="mt-2 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-surface py-1.5 pl-4 pr-1.5 text-sm shadow-field">
+        <span role="status" className="min-w-0 flex-1 basis-40 text-pretty">{status}</span>
+        {hasProxies
+          ? <button type="button" onClick={setUp} className="press h-8 shrink-0 rounded-full px-3 text-muted hover:bg-raised hover:text-fg">{t('src_proxy_setup')}</button>
+          : <button type="button" onClick={() => { closeSources(); openConnect() }} className="press h-8 shrink-0 rounded-full px-3 text-muted hover:bg-raised hover:text-fg">{t('hq_why_open_connect')}</button>}
+      </div>
+    </section>
   )
 }
 

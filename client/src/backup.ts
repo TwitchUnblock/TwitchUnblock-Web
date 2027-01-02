@@ -46,6 +46,7 @@ export const SETTINGS: typeof SHARED = {
   showTwitch: bool,
   showKick: bool,
   followingHome: bool,
+  hideAccount: bool,
   followSort: (v) => FOLLOW_SORTS.find((s) => s === v),
   offlineSort: (v) => OFFLINE_SORTS.find((s) => s === v),
   catLang: (v) => (v === null || (typeof v === 'string' && /^[a-z]{2}(_[a-z]{2})?$/.test(v)) ? v : undefined),

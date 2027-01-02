@@ -2,7 +2,7 @@ import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { useState } from 'react'
 import { useUnread } from '../feedback'
 import { t, ui } from '../i18n'
-import { disconnectKick, useKickSession } from '../kick-session'
+import { canConnectKick, disconnectKick, useKickSession } from '../kick-session'
 import { popoverDropdown } from '../lib/surface'
 import { retrySession, signOut, useSession } from '../session'
 import { usePickedSites } from '../site'
@@ -16,7 +16,7 @@ import { MenuScroll } from './MenuScroll'
 import { OtherAccounts } from './OtherAccounts'
 import { ProjectLinks } from './ProjectLinks'
 import { Settings } from './Settings'
-import { SignInButton } from './SignInButton'
+import { SignInButton, useNoAccount } from './SignInButton'
 import { SiteBadge } from './SiteMark'
 
 const MENU_ID = 'account-menu'
@@ -28,6 +28,10 @@ export function AccountButton() {
   const kick = useKickSession()
   // the other account connects from the menu
   const isInKick = kick !== null && !isTv
+  // without Kick to offer, « No Twitch account » leaves only the menu
+  const isNoAccount = useNoAccount()
+  const picked = usePickedSites()
+  const noAccount = isNoAccount && (!canConnectKick || isTv || picked === 'twitch')
 
   if (session.status === 'checking') {
     return <span className="size-9 animate-pulse rounded-full bg-surface" aria-label={t('loading')} />
@@ -40,7 +44,7 @@ export function AccountButton() {
       )}
       <MotionConfig reducedMotion="user" transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
         <AnimatePresence initial={false}>
-          {session.status !== 'offline' && !login && !isInKick && <SlidingButton key="sign-in" />}
+          {session.status !== 'offline' && !login && !isInKick && !noAccount && <SlidingButton key="sign-in" />}
         </AnimatePresence>
       </MotionConfig>
       <button

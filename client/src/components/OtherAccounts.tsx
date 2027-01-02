@@ -7,14 +7,16 @@ import { Avatar } from './Avatar'
 import { Fold } from './Fold'
 import { SharedLayoutBg } from './SharedLayoutBg'
 import { SiteBadge, SiteIcon } from './SiteMark'
+import { useNoAccount } from './SignInButton'
 
 /** what is connected on Kick, and a button for each account left to connect */
 export function OtherAccounts({ menuId }: { menuId: string }) {
   const isOut = useSession().status === 'out'
   const kick = useKickSession()
   const shown = usePickedSites()
+  const noAccount = useNoAccount()
   if (!canConnectKick) return null
-  const canTwitch = isOut && shown !== 'kick'
+  const canTwitch = isOut && shown !== 'kick' && !noAccount
   const canKick = !kick && shown !== 'twitch'
   return (
     <>

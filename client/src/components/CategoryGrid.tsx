@@ -2,10 +2,12 @@ import { useState } from 'react'
 import type { Category } from '../engine'
 import { t, ui } from '../i18n'
 import { isKick } from '../kick'
+import { cn } from '../lib/cn'
 import { viewersLabel, viewersShort } from '../lib/format'
 import type { Pages } from '../lib/usePages'
 import { useVisibleCategories } from '../lists'
 import { PATHS } from '../router'
+import { HideCategoryButton } from './CardButtons'
 import { LoadMore } from './LoadMore'
 import { Picture } from './Picture'
 import { SiteBadge } from './SiteMark'
@@ -63,9 +65,10 @@ function CategoryContent({ categories }: Props) {
   )
 }
 
-export function CategoryCard({ category: c, className }: { category: Category; className?: string }) {
+/** `canHide`: false for the followed ones, which always show */
+export function CategoryCard({ category: c, className, canHide = true }: { category: Category; className?: string; canHide?: boolean }) {
   return (
-    <li className={className}>
+    <li className={cn('group/item relative', className)}>
       <a href={PATHS.category(c.slug, isKick(c.id) ? 'kick' : 'twitch')} className="group block">
         <span data-accent={isKick(c.id) ? 'kick' : undefined} className="relative block overflow-hidden rounded-xl bg-surface ring-2 ring-transparent transition-[box-shadow] duration-150 group-hover:ring-accent">
           <Cover src={c.box} />
@@ -80,6 +83,7 @@ export function CategoryCard({ category: c, className }: { category: Category; c
           </span>
         )}
       </a>
+      {canHide && <HideCategoryButton category={c} className="-bottom-2 -right-1.5" />}
     </li>
   )
 }

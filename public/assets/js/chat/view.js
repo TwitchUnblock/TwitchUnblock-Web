@@ -11,12 +11,13 @@ import { fetchPinned } from './pinned.js'
 import { fetchHypeTrain, hypeFromGQL, hypeFromHermes, hypeView, mergeHype } from './hype.js'
 import { copyBotCommand, showBotCommands } from './botcmds.js'
 import { VodChat } from './vod.js'
-import { ConnectLive } from './connect-live.js'
+import { ConnectLive, errorText } from './connect-live.js'
+import { canAccount } from '../connect.js'
 import { badgeInfo, parseBadgeTag } from './badges.js'
 import { emoteCatalog, findEmote, ownEmoteGroups, suggestEmotes } from './emotes.js'
 import { plainText, resolveWords, systemMessage } from './message.js'
 import {
-  banUser, clipSlugFrom, deleteChatMessage, getChannelVips, getChatters, getUserId, gql, hasModScopes, unbanUser,
+  banUser, clipSlugFrom, deleteChatMessage, getChannelVips, getChatters, getFollowedAt, getUserId, gql, hasModScopes, unbanUser,
 } from '../api.js'
 import { lang, t } from '../i18n.js'
 import { $, debounce, esc, formatClock, icon, isIOS, toast } from '../util.js'
@@ -182,6 +183,25 @@ const CHATTERS_MAX = 5000
 const USERS_SHOWN = 300
 /** Exclusions proposées dans la fiche d'une personne (secondes). */
 const TIMEOUTS = [60, 600, 3600, 86400]
+// Durée au choix (retour du 02/01/2027) : Twitch accepte 1 s à 14 jours.
+const TIMEOUT_MAX = 1209600
+const TIMEOUT_UNITS = [['second', 1], ['minute', 60], ['hour', 3600], ['day', 86400]]
+/** « min », « h »… dans la langue du site, pour le menu des unités. */
+function unitShort(unit) {
+  try {
+    return new Intl.NumberFormat(lang(), { style: 'unit', unit, unitDisplay: 'short' }).formatToParts(1).find((p) => p.type === 'unit')?.value || unit
+  } catch { return unit }
+}
+/** Durée d'une commande tapée (« 600 », « 10m », « 2h », « 1d », « 1w ») en
+ *  secondes, comme Twitch les lisait ; null si elle n'en est pas une. */
+function commandSeconds(word) {
+  const m = /^(\d+)([smhdw]?)$/i.exec(String(word ?? ''))
+  if (!m) return null
+  return Number(m[1]) * { '': 1, s: 1, m: 60, h: 3600, d: 86400, w: 604800 }[m[2].toLowerCase()]
+}
+/** « /timeout x 10m raison », « /ban x raison », « /unban x » (aussi avec un
+ *  point, comme COMMAND de live.js). */
+const MOD_COMMAND = /^[/.](timeout|ban|unban|untimeout)\s+@?(\w{1,25})(?:\s+(.*))?$/i
 const MOD_BADGE = /(^|,)(broadcaster|lead_moderator|moderator)\//
 
 // Chat synchronisé avec la vidéo : les messages d'un direct attendent le
@@ -430,6 +450,7 @@ export class ChatView {
         </div>
         <div class="chat-replying" hidden><span></span><button class="icon-btn xs" type="button">${icon('x', 14)}</button></div>
         <div class="chat-rules" hidden role="dialog"></div>
+        <div class="chat-gate" role="status" hidden></div>
         <div class="chat-modes" hidden></div>
         <div class="chat-input-row">
           <input class="chat-input" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" spellcheck="true">
@@ -461,6 +482,7 @@ export class ChatView {
       card: $('.user-card', this.root),
       inputRow: $('.chat-input-row', this.root),
       modes: $('.chat-modes', this.root),
+      gate: $('.chat-gate', this.root),
       rules: $('.chat-rules', this.root),
       pinned: $('.chat-pinned', this.root),
       pinBtn: $('.pin-chip', this.root),
@@ -622,6 +644,18 @@ export class ChatView {
     // Banni de ce chat : retente avec le compte (Twitch ne signale aucun déban).
     $('button', this.el.banned).addEventListener('click', () => this.client?.retryWithAccount?.())
     this.el.card.addEventListener('click', (e) => this.onCardClick(e))
+    this.el.gate.addEventListener('click', (e) => {
+      const b = e.target.closest?.('[data-gate="follow"]')
+      if (b) this.gateFollowNow(b)
+    })
+    // Suivie entre-temps (bouton du lecteur, autre onglet) : relue au focus.
+    this.el.input.addEventListener('focus', () => { if (this.modes?.followers != null) void this.checkFollow() })
+    // Entrée dans la durée au choix : comme son bouton.
+    this.el.card.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || !e.target.closest?.('.mod-custom-n')) return
+      e.preventDefault()
+      this.el.card.querySelector('[data-custom]')?.click()
+    })
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return
       // Feuille du site ouverte par-dessus (réglages, signalement…) : c'est
@@ -846,8 +880,89 @@ export class ChatView {
     if (m.verified) chips.push(['check', t('chat_mode_verified')])
     this.el.modes.innerHTML = chips.map(([ic, label]) => `<span class="chat-mode">${icon(ic, 12)}<span>${esc(label)}</span></span>`).join('')
     this.el.modes.hidden = !chips.length
+    this.updateGate()
     // Récompenses ouvertes : « Envoyer un message en mode abonnés » suit.
     this.cx?.modesChanged()
+  }
+
+  // ── Avis au-dessus du champ : followers, abonnés, mode lent ────────────
+  /** La chaîne, ses modérateurs et ses VIP passent outre ces modes. */
+  gateExempt() {
+    return this.isModerator() || /(^|,)vip\//.test(this.client?.me?.badges ?? '')
+  }
+
+  /** Date du follow du compte connecté pour cette chaîne (Helix), relue au
+   *  plus toutes les 5 s : au focus du champ et après un refus. */
+  async checkFollow(force = false) {
+    const channel = this.channel
+    const s = this.o.session()
+    const g = this.gateFollow
+    if (!channel || !s.userId || !s.token) return
+    if (g?.channel === channel && Date.now() - g.checked < (force ? 1000 : 5000)) return
+    this.gateFollow = { channel, following: g?.channel === channel ? g.following : undefined, at: g?.channel === channel ? g.at : null, checked: Date.now() }
+    const ids = await this.modIds()
+    const r = ids ? await getFollowedAt(ids.moderator, ids.broadcaster) : null
+    if (this.channel !== channel) return
+    // Réponse absente (droit manquant, réseau) : pas d'avis, la puce suffit.
+    this.gateFollow = { channel, following: r ? r.following : null, at: r?.at ?? null, checked: Date.now() }
+    this.updateGate()
+  }
+
+  /** Ce qui empêche d'écrire, dit avant d'écrire : pas encore follower (avec
+   *  le bouton Suivre de l'extension), temps de follow qui reste, chat des
+   *  abonnés, attente du mode lent après un message. */
+  updateGate() {
+    clearTimeout(this.gateTimer)
+    const box = this.el.gate
+    if (!box) return
+    const m = this.modes ?? {}
+    const s = this.o.session()
+    const now = Date.now()
+    let html = ''
+    let tick = false
+    const line = (ic, text, action = '') => `${icon(ic, 14)}<span>${esc(text)}</span>${action}`
+    if (this.mode === 'live' && s.canChat && this.client?.canSend && !this.client.readOnly && !this.gateExempt()) {
+      const badges = this.client.me?.badges ?? ''
+      const f = this.gateFollow?.channel === this.channel ? this.gateFollow : null
+      if (m.followers != null) {
+        if (!f) void this.checkFollow()
+        else if (f.following === false) {
+          const cx = this.o.connect
+          const canFollow = typeof cx?.state === 'function' && canAccount(cx.state()) && !cx.mismatch?.()
+          html = line('users', t('chat_gate_follow'), canFollow ? `<button class="btn sm" type="button" data-gate="follow">${esc(t('follow'))}</button>` : '')
+        } else if (f.following && f.at && m.followers > 0) {
+          const left = f.at + m.followers * 60000 - now
+          if (left > 0) { html = line('clock', t('chat_gate_wait', { d: secondsLabel(Math.ceil(left / 1000)) })); tick = true }
+        }
+      }
+      if (!html && m.subs && !/(^|,)(subscriber|founder)\//.test(badges)) {
+        html = line('sparkles', t('chat_gate_subs'), `<a class="btn sm" href="https://www.twitch.tv/subs/${encodeURIComponent(this.channel)}" target="_blank" rel="noopener noreferrer">${esc(t('chat_gate_sub_btn'))}</a>`)
+      }
+      const slow = this.slowWait?.channel === this.channel ? this.slowWait.until - now : 0
+      if (!html && m.slow > 0 && slow > 0) { html = line('clock', t('chat_gate_slow', { s: Math.ceil(slow / 1000) })); tick = true }
+    }
+    if (box.innerHTML !== html) box.innerHTML = html
+    box.hidden = !html
+    if (tick) this.gateTimer = setTimeout(() => this.updateGate(), 1000 - (now % 1000) + 20)
+  }
+
+  /** « Suivre » de l'avis : par l'extension, dans le clic (elle veut un vrai
+   *  clic récent) ; suivie à l'instant, le temps de follow demandé commence. */
+  gateFollowNow(btn) {
+    const channel = this.channel
+    const cx = this.o.connect
+    if (!channel || !cx || btn.disabled) return
+    btn.disabled = true
+    cx.request('follow.set', { channel, follow: true }).then((r) => {
+      if (r?.following) toast(t('follow_done', { c: this.chatters.get(channel)?.name || channel }), 'success')
+      this.o.onFollowChange?.(channel)
+      if (this.channel !== channel) return
+      this.gateFollow = { channel, following: Boolean(r?.following), at: r?.following ? Date.now() : null, checked: Date.now() }
+      this.updateGate()
+    }, (e) => {
+      if (btn.isConnected) btn.disabled = false
+      toast(errorText(e), 'error')
+    })
   }
 
   /** Règles de la chaîne, à accepter avant d'écrire (comme sur Twitch) :
@@ -1630,6 +1745,10 @@ export class ChatView {
         this.dropOwn(payload.id)
         const f = this.modes.followers
         this.enqueue(systemMessage(t(payload.key, { d: f > 0 ? durationLabel(f) : '', t: payload.text })))
+        // Refusé pour le follow : l'avis se remet à jour ; pas envoyé, pas
+        // d'attente du mode lent.
+        if (String(payload.key).startsWith('chat_rej_followers')) void this.checkFollow(true)
+        if (this.slowWait?.channel === this.channel) { this.slowWait = null; this.updateGate() }
         break
       }
       case 'readonly':
@@ -2074,7 +2193,15 @@ export class ChatView {
       this.showRules()
       return
     }
+    // Commande de modération tapée : Twitch ne les lit plus par le chat (IRC),
+    // elles passent par Helix comme les boutons de la fiche.
+    if (this.modCommand(text)) return
     if (this.client.send(text, this.replyTo)) {
+      // Mode lent : l'attente avant le message suivant, dite au-dessus.
+      if (this.modes?.slow > 0 && !this.gateExempt()) {
+        this.slowWait = { channel: this.channel, until: Date.now() + this.modes.slow * 1000 }
+        this.updateGate()
+      }
       this.el.input.value = ''
       this.setReply(null)
       this.hideSuggestions()
@@ -2398,6 +2525,7 @@ export class ChatView {
       <div class="user-card-mod">
         ${canDelete ? `<button class="btn sm" type="button" data-act="mod-delete">${icon('trash', 14)} ${esc(t('mod_delete'))}</button>` : ''}
         ${TIMEOUTS.map((s) => `<button class="btn sm" type="button" data-act="mod-timeout" data-secs="${s}" title="${esc(t('mod_timeout_for', { d: secondsLabel(s) }))}">${icon('clock', 14)} ${esc(secondsLabel(s))}</button>`).join('')}
+        <span class="mod-custom"><input type="number" class="text-input mod-custom-n" min="1" step="1" inputmode="numeric" placeholder="${esc(t('mod_custom'))}" aria-label="${esc(t('mod_custom'))}"><select class="text-input mod-custom-unit" aria-label="${esc(t('mod_custom_unit'))}">${TIMEOUT_UNITS.map(([u, n]) => `<option value="${n}"${n === 60 ? ' selected' : ''}>${esc(unitShort(u))}</option>`).join('')}</select><button class="btn sm" type="button" data-act="mod-timeout" data-custom="1">${icon('clock', 14)} ${esc(t('mod_timeout_btn'))}</button></span>
         <button class="btn sm danger" type="button" data-act="mod-ban">${esc(t('mod_ban'))}</button>
         <button class="btn sm ghost" type="button" data-act="mod-unban">${esc(t('mod_unban'))}</button>
       </div>`
@@ -2418,6 +2546,17 @@ export class ChatView {
       setTimeout(() => { if (btn.isConnected) { btn.classList.remove('armed'); btn.textContent = t('mod_ban') } }, 4000)
       return
     }
+    // Durée au choix : nombre × unité, entre 1 s et 14 jours.
+    let secs = Number(btn.dataset.secs)
+    if (act === 'mod-timeout' && btn.dataset.custom) {
+      const field = card.querySelector('.mod-custom-n')
+      secs = Math.round(Number(field?.value) * Number(card.querySelector('.mod-custom-unit')?.value || 60))
+      if (!(secs >= 1 && secs <= TIMEOUT_MAX)) {
+        toast(t('mod_custom_range', { d: secondsLabel(TIMEOUT_MAX) }), 'error')
+        field?.focus()
+        return
+      }
+    }
     btn.disabled = true
     const msgId = card.dataset.msg
     const name = this.chatters.get(login)?.name || login
@@ -2432,9 +2571,8 @@ export class ChatView {
       r = await deleteChatMessage(ids.broadcaster, ids.moderator, msgId)
       done = t('mod_done_delete')
     } else if (ids && uid && act === 'mod-timeout') {
-      const s = Number(btn.dataset.secs)
-      r = await banUser(ids.broadcaster, ids.moderator, uid, s)
-      done = t('mod_done_timeout', { u: name, d: secondsLabel(s) })
+      r = await banUser(ids.broadcaster, ids.moderator, uid, secs)
+      done = t('mod_done_timeout', { u: name, d: secondsLabel(secs) })
     } else if (ids && uid && act === 'mod-ban') {
       r = await banUser(ids.broadcaster, ids.moderator, uid)
       done = t('mod_done_ban', { u: name })
@@ -2449,6 +2587,42 @@ export class ChatView {
     // elle se ferme ; débanni : elle reste.
     if (act === 'mod-delete') btn.remove()
     else if (act !== 'mod-unban' && card.dataset.login === login) this.hideCard()
+  }
+
+  /** « /timeout x 10m », « /ban x », « /unban x » tapés par un modérateur
+   *  dont le jeton a les droits : envoyés par Helix, avec la raison qui suit.
+   *  Vrai si la commande est prise ici (le champ est alors vidé) ; faux
+   *  sinon, et elle part dans le chat comme avant. */
+  modCommand(text) {
+    const m = MOD_COMMAND.exec(text)
+    if (!m || !this.isModerator() || !this.modReady()) return false
+    const act = m[1].toLowerCase()
+    const login = m[2].toLowerCase()
+    let rest = (m[3] ?? '').trim()
+    let secs = 0
+    if (act === 'timeout') {
+      const [first = '', ...more] = rest.split(/\s+/)
+      const read = commandSeconds(first)
+      // Sans durée, 10 min, comme Twitch.
+      secs = read ?? 600
+      if (read !== null) rest = more.join(' ')
+      if (!(secs >= 1 && secs <= TIMEOUT_MAX)) { toast(t('mod_custom_range', { d: secondsLabel(TIMEOUT_MAX) }), 'error'); return true }
+    }
+    this.el.input.value = ''
+    this.hideSuggestions()
+    void this.runModCommand(act === 'untimeout' ? 'unban' : act, login, secs, rest)
+    return true
+  }
+
+  async runModCommand(act, login, secs, reason) {
+    const name = this.chatters.get(login)?.name || login
+    const ids = await this.modIds()
+    const uid = ids ? await getUserId(login) : null
+    if (!ids) { toast(t('mod_err_scope'), 'error'); return }
+    if (!uid) { toast(t('not_found'), 'error'); return }
+    const r = act === 'unban' ? await unbanUser(ids.broadcaster, ids.moderator, uid) : await banUser(ids.broadcaster, ids.moderator, uid, secs, reason)
+    if (!r.ok) { toast(this.modError(r), 'error'); return }
+    toast(act === 'unban' ? t('mod_done_unban', { u: name }) : act === 'ban' ? t('mod_done_ban', { u: name }) : t('mod_done_timeout', { u: name, d: secondsLabel(secs) }))
   }
 
   /** Refus de Twitch, dans la langue du site. */

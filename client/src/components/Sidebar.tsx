@@ -16,7 +16,7 @@ import { useKickForYou, useRecs, useRecsOn } from '../recs'
 import { useSession } from '../session'
 import { useShownSites } from '../site'
 import { Avatar } from './Avatar'
-import { PinButton } from './CardButtons'
+import { HideChannelButton, PinButton } from './CardButtons'
 import { ChannelsArt } from './ChannelsArt'
 import { EmptyState } from './EmptyState'
 import { LiveTime } from './LiveTime'
@@ -239,7 +239,7 @@ function Section({ id, title, isTitled, streams }: { id?: string; title: string;
       <motion.ul key={id} data-moves aria-label={title} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
         {!isTitled && <Label>{title}</Label>}
         {streams.map((s) => (
-          <ChannelRow key={s.login} channel={{ login: s.login, name: s.name, avatar: s.avatar, lastEnd: null, stream: s }} />
+          <ChannelRow key={s.login} channel={{ login: s.login, name: s.name, avatar: s.avatar, lastEnd: null, stream: s }} button={<HideChannelButton stream={s} className={ROW_BUTTON} />} />
         ))}
       </motion.ul>
     </motion.li>

@@ -74,7 +74,12 @@ export function pinnedFirst(channels: Channel[], pins: string[]) {
   return pins.length ? channels.toSorted((a, b) => rank(a) - rank(b)) : channels
 }
 
+export const hideChannel = ({ login, name }: Pick<Stream, 'login' | 'name'>) =>
+  save('hiddenChannels', [{ login, name, at: Date.now() }, ...read('hiddenChannels').filter((c) => c.login !== login)].slice(0, MAX_CHANNELS))
 export const showChannel = (login: string) => save('hiddenChannels', read('hiddenChannels').filter((c) => c.login !== login))
+
+export const hideCategory = ({ id, name, box }: Category) =>
+  save('hiddenCategories', [{ id, name, box, at: Date.now() }, ...read('hiddenCategories').filter((c) => c.id !== id)].slice(0, MAX_CATEGORIES))
 export const showCategory = (id: string) => save('hiddenCategories', read('hiddenCategories').filter((c) => c.id !== id))
 export const showWord = (key: Words, word: string) => save(key, read(key).filter((w) => w !== word))
 

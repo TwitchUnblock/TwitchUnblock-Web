@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
-import { connect, connectError, followsChanged, useAnswer, useFollowingLogin } from '../connect'
+import { connect, connectError, followsChanged, useAnswer, useConnectDrawer, useFollowingLogin } from '../connect'
 import { followedLogins, subscribeFollows, toast, toggleFollow, type Category, type Channel } from '../engine'
 import { t, ui } from '../i18n'
 import { cn } from '../lib/cn'
@@ -101,7 +101,9 @@ function DeviceFollow({ login, followed, isPlain }: Props) {
 
 function TwitchFollow({ login, followed, isPlain }: Props) {
   const isLocal = useIsLocal(login)
-  const { data } = useAnswer<{ following: boolean }>('follow.get', JSON.stringify({ channel: login }))
+  // asked again when a follow changes elsewhere (the chat's notice)
+  const { follows } = useConnectDrawer()
+  const { data } = useAnswer<{ following: boolean }>('follow.get', JSON.stringify({ channel: login }), follows)
   const [wanted, setWanted] = useState<boolean | null>(null)
   const [isBusy, setIsBusy] = useState(false)
   const [isAsking, setIsAsking] = useState(false)

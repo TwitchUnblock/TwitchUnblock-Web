@@ -62,7 +62,7 @@ export function FollowedCategories({ site }: { site: AnySite }) {
   return (
     <section aria-labelledby="following-categories" className="-mx-4 transition-opacity duration-(--reveal-dur) ease-(--reveal-ease) starting:opacity-0 md:-mx-14">
       <Rail id="following-categories" title={ui('followedCategories')} isMoving>
-        {categories.map((c) => <CategoryCard key={c.id} category={c} className={CARD} />)}
+        {categories.map((c) => <CategoryCard key={c.id} category={c} className={CARD} canHide={false} />)}
       </Rail>
     </section>
   )

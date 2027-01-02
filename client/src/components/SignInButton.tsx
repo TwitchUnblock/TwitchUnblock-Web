@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { playerPrefs, subscribePrefs } from '../engine'
 import { ui } from '../i18n'
 import { canConnectKick, connectKick } from '../kick-session'
 import { cn } from '../lib/cn'
@@ -16,9 +17,14 @@ const SITES = [
 
 const BUTTON = 'press flex h-9 items-center gap-2 whitespace-nowrap rounded-full pl-3 pr-4 text-sm font-medium text-fg max-sm:size-9 max-sm:justify-center max-sm:px-0'
 
+/** « No Twitch account » in the settings: nothing asks to sign in to Twitch */
+export const useNoAccount = () => useSyncExternalStore(subscribePrefs, () => Boolean(playerPrefs().prefs.hideAccount))
+
 export function SignInButton() {
   const shown = useShownSites()
+  const noAccount = useNoAccount()
   const canKick = canConnectKick && shown !== 'twitch' && !isTv
+  if (noAccount) return canKick && <button type="button" onClick={() => void connectKick()} title={ui('signIn')} className={cn(BUTTON, 'bg-surface shadow-field hover:bg-raised')}><Label /></button>
   if (canKick && shown === 'all') return <SiteChoice />
   return <button type="button" onClick={() => (canKick && shown === 'kick' ? void connectKick() : signIn())} title={ui('signIn')} className={cn(BUTTON, 'bg-surface shadow-field hover:bg-raised')}><Label /></button>
 }

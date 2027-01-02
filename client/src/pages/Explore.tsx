@@ -14,7 +14,7 @@ import type { Async } from '../lib/useAsync'
 import { LIVES, livesKey } from '../lib/lives'
 import { usePages } from '../lib/usePages'
 import { useTopCategories } from '../lib/useTopCategories'
-import { useHiddenCategories, useVisibleCategories, useVisibleStreams } from '../lists'
+import { useHiddenCategories, useVisibleStreams } from '../lists'
 import { PATHS, replaceUrl, sortsOf, type ExploreRoute, type Sort } from '../router'
 import { pickSiteOn, useShownSites, useSiteOn, type AnySite } from '../site'
 
@@ -71,14 +71,14 @@ const Categories = ({ isByName, site }: { isByName: boolean; site: AnySite }) =>
 
 /** the same list as the row on the Following page, in a grid */
 function Followed({ isByName, site }: { isByName: boolean; site: AnySite }) {
+  // followed ones always show, hidden or not (like the row on the Following page)
   const { categories, isLoading } = useFollowedCategories(site)
-  const visible = useVisibleCategories(categories)
   const { compare } = new Intl.Collator(lang(), { numeric: true })
-  const sorted = visible.toSorted(isByName ? (a, b) => compare(a.name, b.name) : (a, b) => (b.viewers ?? -1) - (a.viewers ?? -1))
+  const sorted = categories.toSorted(isByName ? (a, b) => compare(a.name, b.name) : (a, b) => (b.viewers ?? -1) - (a.viewers ?? -1))
   if (!sorted.length) {
     return isLoading ? null : <EmptyState icon="heart" title={ui('followedCategories')} text={ui('noFollowedCategories')} link={{ href: PATHS.categories(), label: ui('exploreCategories') }} />
   }
-  return <ul data-moves className={GRID}>{sorted.map((c) => <CategoryCard key={c.id} category={c} />)}</ul>
+  return <ul data-moves className={GRID}>{sorted.map((c) => <CategoryCard key={c.id} category={c} canHide={false} />)}</ul>
 }
 
 const streamId = (s: Stream) => s.login

@@ -1,18 +1,19 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { HideChannelButton } from '../components/CardButtons'
 import { EmptyState } from '../components/EmptyState'
 import { CategoryFollow } from '../components/FollowButton'
 import { Icon } from '../components/Icon'
 import { commonTags, LiveFilters, useLiveLang } from '../components/LiveFilters'
 import { LoadMore } from '../components/LoadMore'
 import { Picture } from '../components/Picture'
-import { StreamGrid } from '../components/StreamGrid'
+import { ON_TITLE, StreamGrid } from '../components/StreamGrid'
 import { getCategoryBySlug, getCategoryStreams, type Category, type Channel, type Stream } from '../engine'
 import { t, ui } from '../i18n'
 import { getKickCategory, getKickLives } from '../kick'
 import { viewersLabel } from '../lib/format'
 import { useAsync, type Async } from '../lib/useAsync'
 import { usePages } from '../lib/usePages'
-import { useVisibleStreams } from '../lists'
+import { isFollowed, useVisibleStreams } from '../lists'
 import { PATHS } from '../router'
 import type { Site } from '../site'
 
@@ -47,6 +48,7 @@ export function CategoryPage({ slug, site, followed }: { slug: string; site: Sit
       <StreamGrid
         isLoading={isLoading}
         streams={visible}
+        button={(s) => !isFollowed(followed, s.login) && <HideChannelButton stream={s} className={ON_TITLE} />}
         empty={hasFailed ? <p className="text-pretty text-sm text-muted">{ui('loadFailed')}</p> : streams.hasMore ? <LoadMore pages={streams} /> : <EmptyState icon={tags.length ? 'tag' : 'radio'} title={streams.items.length ? ui('allHidden') : tags.length ? t('cat_tag_none') : t('no_live')} link={{ href: PATHS.explore, label: ui('exploreCategories') }} />}
         footer={<LoadMore pages={streams} />}
       />

@@ -5,7 +5,7 @@ import { connect } from '../../../public/assets/js/connect.js'
 import { playerPrefs, subscribePrefs } from '../engine'
 import { sideScroll } from '../lib/sideScroll'
 import { followHidden } from '../lib/surface'
-import { canInstall, openConnect } from '../connect'
+import { canInstall, followsChanged, openConnect } from '../connect'
 import { navigate, PATHS } from '../router'
 import { subscribeLang, ui } from '../i18n'
 import { getSession, signIn, subscribeSession } from '../session'
@@ -59,6 +59,8 @@ function createShared() {
     connect,
     channelPoints: getChannelPoints,
     onConnect: canInstall ? () => openConnect() : undefined,
+    // followed from the chat's notice: the Follow buttons ask again
+    onFollowChange: followsChanged,
     onLogin: signIn,
     onOpenClip: (slug: string) => { navigate(PATHS.clip(slug)) },
     getDelay: () => active?.getDelay() ?? 0,

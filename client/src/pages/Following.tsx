@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { Avatar } from '../components/Avatar'
-import { PinButton } from '../components/CardButtons'
+import { HideChannelButton, PinButton } from '../components/CardButtons'
 import { ChannelsArt } from '../components/ChannelsArt'
 import { EmptyState } from '../components/EmptyState'
 import { FilterField } from '../components/FilterField'
@@ -102,7 +102,7 @@ export function Following({ channels, twitch, kick }: Props) {
         {!q && site !== 'kick' && forYou.length > 0 && (
           <motion.section key="for-you" aria-labelledby="following-for-you" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}>
             <h2 id="following-for-you" className="mb-4 text-balance text-lg font-medium">{t('recs_for_you')}</h2>
-            <ul data-moves className={GRID}>{forYou.map((s) => <StreamCard key={s.login} stream={s} />)}</ul>
+            <ul data-moves className={GRID}>{forYou.map((s) => <StreamCard key={s.login} stream={s} button={<HideChannelButton stream={s} className={ON_TITLE} />} />)}</ul>
           </motion.section>
         )}
       </AnimatePresence>
