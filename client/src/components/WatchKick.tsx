@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import { mountChat } from '../chat/engine-chat'
 import { openKickChat } from '../chat/kick-chat'
+import { canInstall, openConnect, useConnect } from '../connect'
 import { t, ui } from '../i18n'
 import { getKickChannel, kickLogin, type KickChannel } from '../kick'
 import { useViewers } from '../lib/viewers'
@@ -10,6 +11,7 @@ import { countWatching } from '../watch-time'
 import { PlainAbout } from './ChannelAbout'
 import { KickFollow } from './FollowButton'
 import { LiveStats } from './LiveStats'
+import { BarButton } from './MultiBar'
 import { OfflineArt } from './OfflineArt'
 import { ShareButton } from './ShareButton'
 import { WatchFrame, type FrameControls, type Hosts } from './WatchFrame'
@@ -120,6 +122,7 @@ function Overlay({ phase, slug, onRetry }: { phase: Phase; slug: string; onRetry
 function KickHeader({ channel: c, switches }: { channel: KickChannel; switches: ReactNode }) {
   const s = c.stream
   const viewers = useViewers(c.login, s?.viewers ?? 0)
+  const hasNoConnect = useConnect().availability === 'absent'
   return (
     <WatchHeader
       channel={c}
@@ -129,6 +132,7 @@ function KickHeader({ channel: c, switches }: { channel: KickChannel; switches: 
       meta={s?.game && <a href={PATHS.category(c.gameSlug, 'kick')} title={s.game} className="truncate text-accent-hi transition-colors duration-150 hover:text-fg max-sm:max-w-3/5 max-sm:shrink-0">{s.game}</a>}
       actions={(
         <>
+          {s && canInstall && hasNoConnect && <BarButton icon="settings" label={ui('kickQuality')} onClick={() => openConnect()} />}
           {switches}
           <KickFollow channel={c} />
           <ShareButton path={PATHS.channel(c.login)} outside={{ url: pageOf(c.slug), label: ui('kickLink') }} />
