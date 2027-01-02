@@ -444,7 +444,7 @@ export const ZH_HANT = {
   show_recent_sub: '在「實況主」分頁中顯示你最近開啟過的頻道捷徑。關閉後，這個瀏覽器不會保留任何頻道。',
   vod_progress: '繼續觀看',
   vod_progress_sub: '記住你在每部 VOD 停下的位置：首頁的「繼續觀看」與縮圖上的紫色進度條。關閉後，這個瀏覽器不會保留任何紀錄，VOD 會從頭開始播放。',
-  followers: '位追隨者',
+  followers: '位追隨者', watch_time: '觀看時間', watch_time_note: '僅計算此瀏覽器', ext_sample: '範例圖片', ext_open_panel: '開啟面板', ext_rankings: '排行榜', ext_rank_points: '點數', ext_rank_alltime: '歷來', ext_rank_chatters: '聊天室', ext_rank_emotes: '表情', ext_rank_gifters: '贈送訂閱', ext_period_DAY: '今天', ext_period_WEEK: '本週', ext_period_MONTH: '本月', ext_usual_hours: '平常的直播時段', ext_emotes_tier: '第 {n} 級', ext_emotes_follower: '追隨者',
   about_channel: '關於 {u}',
   about_empty: '尚無說明。',
   more_needs_login: 'Twitch 目前不讓未登入者載入更多。請以 Twitch 登入以查看更多。',

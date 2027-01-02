@@ -15,6 +15,7 @@ import { copyBotCommand, showBotCommands } from './chat/botcmds.js'
 import { Hermes } from './chat/hermes.js'
 import * as usage from './usage.js'
 import * as multi from './multi.js'
+import { extensionCard, fillExtensions, getExtensionPanels, mergePanels } from './panels.js'
 import * as dl from './download.js'
 import { initTv } from './tv.js'
 import { CHANGELOG } from './changelog.js'
@@ -535,6 +536,7 @@ async function adoptToken(token, { silent = false } = {}) {
     api.getAvatars([session.login]).then((a) => { session.avatar = a[session.login] ?? null; renderAccount() })
   }
   if (session.userId) {
+    adoptGuestWatched()
     // Relus il y a moins de 10 min dans ce navigateur (page rechargée,
     // rouverte) : ce qui est ici est à jour, pas de relecture à l'ouverture
     // (voir recentlyPulled). Un envoi relit toujours d'abord (flushSync).
@@ -3002,6 +3004,58 @@ setInterval(() => {
   store.addWatchTime(w.login, 60)
 }, 60_000)
 
+// Temps de visionnage de chaque chaîne, montré sur sa page (« 12 h 05 min
+// de visionnage ») : total par compte dans ce navigateur, comme la nouvelle
+// interface (même format). [login, secondes][] dans tu_watched (sans compte)
+// ou tu_watched_<id> ; la dernière regardée à la fin, 2 000 au plus. Toutes
+// les 10 s : le lecteur (direct ou VOD, réduit compris) et les tuiles du
+// multi-live en lecture ; un onglet endormi compte 65 s au plus.
+const WATCHED_KEY = 'tu_watched'
+const WATCHED_MAX = 2000
+const watchedKey = () => (session.userId ? `${WATCHED_KEY}_${session.userId}` : session.token ? null : WATCHED_KEY)
+function readWatched(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || '[]')
+    return Array.isArray(v) ? v.filter((x) => Array.isArray(x) && typeof x[0] === 'string' && Number.isFinite(x[1])) : []
+  } catch { return [] }
+}
+function addWatched(key, more) {
+  const times = new Map(readWatched(key))
+  for (const [login, secs] of more) {
+    const before = times.get(login) ?? 0
+    times.delete(login)
+    times.set(login, before + secs)
+  }
+  try { localStorage.setItem(key, JSON.stringify([...times].slice(-WATCHED_MAX))) } catch {}
+}
+/** Comme l'historique : ce qui a été regardé sans compte passe au compte. */
+function adoptGuestWatched() {
+  const key = watchedKey()
+  const guest = readWatched(WATCHED_KEY)
+  if (!key || key === WATCHED_KEY || !guest.length) return
+  addWatched(key, guest)
+  try { localStorage.removeItem(WATCHED_KEY) } catch {}
+}
+/** Minutes de visionnage d'une chaîne pour le compte d'ici. */
+function watchedMinutes(login) {
+  const key = watchedKey()
+  const hit = key && readWatched(key).find(([name]) => name === String(login).toLowerCase())
+  return hit ? Math.floor(hit[1] / 60) : 0
+}
+let watchedLast = Date.now()
+setInterval(() => {
+  const now = Date.now()
+  const secs = Math.round(Math.min(Math.max(now - watchedLast, 0), 65_000) / 1000)
+  watchedLast = now
+  const key = watchedKey()
+  if (!key || !secs) return
+  const logins = new Set()
+  const w = state.watch
+  if (w?.login && (w.kind === 'live' || w.kind === 'vod') && !$('#watch').hidden && player?.video && !player.video.paused) logins.add(w.login.toLowerCase())
+  for (const l of multi.playingLogins()) logins.add(String(l).toLowerCase())
+  if (logins.size) addWatched(key, [...logins].map((l) => [l, secs]))
+}, 10_000)
+
 /** Lives des chaînes suivies dans l'ordre de l'accueil : épinglées d'abord,
  *  puis par spectateurs ou les plus regardées (colonne des suivies comprise). */
 function followedLiveSorted(v) {
@@ -4548,22 +4602,28 @@ async function loadChannelAbout() {
   let about = state.aboutCache.get(login)
   if (!about) {
     $('#channel-about').innerHTML = `<p class="muted small">${esc(t('loading'))}</p>`
-    about = await api.getChannelAbout(login).catch(() => null)
+    // Panneaux d'extension lus à part (le moteur ne lit que ceux en texte),
+    // puis remis dans l'ordre de la chaîne.
+    const [text, ext] = await Promise.all([api.getChannelAbout(login).catch(() => null), getExtensionPanels(login).catch(() => null)])
+    about = text && { ...text, panels: mergePanels(text.panels, ext) }
     if (about) state.aboutCache.set(login, about)
   }
   const box = $('#channel-about')
   if (state.channel?.login !== login || !box) return
   if (!about) { box.innerHTML = emptyState(t('err_loading'), 'refresh'); return }
   const name = state.channel.info?.displayName || login
+  const watched = watchedMinutes(login)
   box.innerHTML = `
     <div class="about-card">
       <h3>${esc(t('about_channel', { u: name }))}</h3>
       ${about.followers != null ? `<p class="about-followers"><b>${esc(formatViewers(about.followers))}</b> ${esc(t('followers'))}</p>` : ''}
+      ${watched > 0 ? `<p class="about-followers" title="${esc(t('watch_time_note'))}"><b>${esc((watched < 60 ? '' : `${Math.floor(watched / 60)} h `) + `${watched % 60} min`)}</b> ${esc(t('watch_time'))}</p>` : ''}
       ${about.description ? `<p class="about-desc">${linkifyHtml(about.description)}</p>` : `<p class="muted small">${esc(t('about_empty'))}</p>`}
       ${about.socials.length ? `<div class="about-socials">${about.socials.map((s) => `
         <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${icon(socialIcon(s.name), 15)}<span>${esc(s.title || s.name)}</span></a>`).join('')}</div>` : ''}
     </div>
-    ${about.panels.length ? `<div class="panels">${about.panels.map(panelCard).join('')}</div>` : ''}`
+    ${about.panels.length ? `<div class="panels">${about.panels.map((p) => (p.type === 'EXTENSION' ? extensionCard(p) : panelCard(p))).join('')}</div>` : ''}`
+  fillExtensions(box, about.panels)
 }
 
 /** Icône d'un réseau (celles du site, sinon un lien générique). */
@@ -4882,6 +4942,32 @@ async function recoverAndPlay(card) {
  *  de deputize7538, 22/11). Comme le pseudo du lecteur, un clic ouvre la
  *  chaîne et passe la vidéo en mini-lecteur (data-channel, bindGlobal). Pas
  *  d'adresse e-mail : il faut un blanc ou une ponctuation avant le @. */
+/** Titre du moment pendant la VOD d'un live (titres notés par le Worker) :
+ *  en-tête du lecteur, titre sous la vidéo et mini-lecteur suivent la
+ *  lecture ; celui de la VOD avant le premier titre noté. */
+function followVodTitles(token, start, length) {
+  if (!start || !length || !token.login || start < api.VOD_TITLES_SINCE) return
+  api.getVodTitles(token.login, start, start + length * 1000).then((titles) => {
+    const base = token.heading?.title ?? ''
+    if (state.watch !== token || !player?.video || titles.every((x) => x.title === base)) return
+    const video = player.video
+    let shown = base
+    const update = () => {
+      if (state.watch !== token) return video.removeEventListener('timeupdate', update)
+      const title = api.vodTitleAt(titles, start, video.currentTime) ?? base
+      if (title === shown) return
+      shown = title
+      token.heading = { ...token.heading, title }
+      setHeading(token.heading)
+      $('#mini-title').textContent = title
+      const h1 = $('#watch-info .wi-text h1')
+      if (h1) { h1.title = title; h1.innerHTML = titleHtml(title) }
+    }
+    video.addEventListener('timeupdate', update)
+    update()
+  }).catch(() => {})
+}
+
 function titleHtml(text) {
   // Après une apostrophe ou un guillemet (déjà échappés en &#39; / &quot;) :
   // lié aussi (« avec '@test' » restait du texte).
@@ -7569,6 +7655,7 @@ async function openVod(id, preset, { keepPlaylist = false, at = null, fromLive =
     player.setChapters(m.chapters)
     player.setMuted(m.muted)
     player.setBroadcastStart(m.broadcastStart)
+    followVodTitles(token, m.broadcastStart, length)
   }).catch(() => {})
   // Vignettes au survol de la barre de progression (storyboard de Twitch).
   api.getVodStoryboard(vodId).then((sb) => {
@@ -7588,7 +7675,8 @@ async function openVod(id, preset, { keepPlaylist = false, at = null, fromLive =
   setWatchChannel(meta?.owner?.login)
   $('#mini-title').textContent = title
   setAvatar(meta?.owner?.profileImageURL)
-  setHeading({ name: streamer, title, game: meta?.game?.displayName || '', avatar: meta?.owner?.profileImageURL || '' })
+  token.heading = { name: streamer, title, game: meta?.game?.displayName || '', avatar: meta?.owner?.profileImageURL || '' }
+  setHeading(token.heading)
   const date = meta?.createdAt ? new Date(meta.createdAt).toLocaleDateString(lang(), { day: 'numeric', month: 'long', year: 'numeric' }) : ''
   $('#watch-sub').innerHTML = `<span class="pill vod sm">VOD</span>${date ? `<span>${esc(date)}</span>` : ''}${length ? `<span>${icon('clock', 13)} ${esc(formatDuration(length))}</span>` : ''}`
   $('#watch-info').innerHTML = `

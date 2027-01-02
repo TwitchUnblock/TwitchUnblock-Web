@@ -442,7 +442,7 @@ export const RU = {
   show_recent_sub: 'Быстрый доступ к недавно открытым каналам на вкладке «Стример». Если выключено, в этом браузере ничего не сохраняется.',
   vod_progress: 'Продолжить просмотр',
   vod_progress_sub: 'Запоминает, где вы остановились в каждой записи: ряд «Продолжить просмотр» на главной и фиолетовая полоска на превью. Если выключить, в этом браузере ничего не сохраняется, а записи начинаются с начала.',
-  followers: 'фолловеров',
+  followers: 'фолловеров', watch_time: 'просмотра', watch_time_note: 'Считается в этом браузере', ext_sample: 'Пример изображения', ext_open_panel: 'Открыть панель', ext_rankings: 'Рейтинги', ext_rank_points: 'Баллы', ext_rank_alltime: 'Всего', ext_rank_chatters: 'Чат', ext_rank_emotes: 'Эмоуты', ext_rank_gifters: 'Подарки', ext_period_DAY: 'Сегодня', ext_period_WEEK: 'На этой неделе', ext_period_MONTH: 'В этом месяце', ext_usual_hours: 'Обычные часы эфиров', ext_emotes_tier: 'Уровень {n}', ext_emotes_follower: 'Фолловеры',
   about_channel: 'О канале {u}',
   about_empty: 'Описания пока нет.',
   more_needs_login: 'Сейчас Twitch не показывает продолжение без аккаунта. Войдите через Twitch, чтобы увидеть больше.', more_unavailable: 'Сейчас Twitch не отдаёт продолжение.',

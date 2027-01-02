@@ -174,6 +174,8 @@ export default {
                 // Liens du proxy avec le jeton de séance (withProxyToken).
                 case '/api/get-live': return await withProxyToken(await handleGetLive(url, workerOrigin, env), env, async () => [workerOrigin, ...await liveRelayOrigins(env)]);
                 case '/api/get-channel-videos': return await handleGetVideos(url);
+                // Titres d'un live pendant sa VOD (notés par pushCheckLives).
+                case '/api/vod-titles': return await handleVodTitles(url, env);
                 case '/api/get-m3u8': return await withProxyToken(await handleGetM3U8(url, workerOrigin), env, [workerOrigin]);
                 case '/api/proxy': return await handleProxy(url, request, env);
                 case '/api/vod-master': return await handleVodMaster(url, request, env);
@@ -621,6 +623,28 @@ async function handleSyncPrefs(url, request, env) {
 }
 
 // --- HANDLERS CLASSIQUES ---
+/** Titres notés d'une chaîne entre `from` et `to` (ms) : ceux d'un live,
+ *  pour le titre du moment pendant sa VOD. Seulement les chaînes que
+ *  quelqu'un suit avec les notifications, à la vérification près
+ *  (2 à 4 minutes), et depuis l'arrivée de la table. */
+async function handleVodTitles(url, env) {
+    const login = (url.searchParams.get('login') || '').trim().toLowerCase();
+    const from = Number(url.searchParams.get('from'));
+    const to = Number(url.searchParams.get('to'));
+    if (!LOGIN_RE.test(login) || !Number.isFinite(from) || !Number.isFinite(to) || to < from || to - from > 3 * 86400000) {
+        return jsonError("Paramètres invalides", 400);
+    }
+    if (!env.DB) return jsonResponse({ titles: [] });
+    await ensureSchema(env);
+    const rows = (await env.DB.prepare(`SELECT at, title FROM vod_titles WHERE login = ?1 AND at BETWEEN ?2 AND ?3 ORDER BY at LIMIT 300`)
+        .bind(login, Math.floor(from), Math.ceil(to)).all()).results || [];
+    // VOD finie : plus rien ne change, gardée une heure par le navigateur.
+    const done = to < Date.now() - 10 * 60 * 1000;
+    return new Response(JSON.stringify({ titles: rows.map((r) => ({ at: r.at, title: r.title })) }), {
+        headers: { ...RESPONSE_HEADERS, 'Content-Type': 'application/json', 'Cache-Control': done ? 'public, max-age=3600' : 'public, max-age=120' }
+    });
+}
+
 async function handleGetVideos(url) {
     const name = (url.searchParams.get('name') || '').trim();
     const cursor = url.searchParams.get('cursor') || null;
@@ -6591,6 +6615,17 @@ const SCHEMA = [
         at   INTEGER NOT NULL,
         kind TEXT
     )`,
+    // Titres des lives, notés par la vérification des notifications
+    // (pushCheckLives) quand ils changent : Twitch ne garde que le dernier,
+    // le site montre celui du moment pendant la VOD (/api/vod-titles).
+    `CREATE TABLE IF NOT EXISTS vod_titles (
+        login  TEXT NOT NULL,
+        at     INTEGER NOT NULL,
+        stream TEXT NOT NULL,
+        title  TEXT NOT NULL,
+        PRIMARY KEY (login, at)
+    )`,
+    `CREATE INDEX IF NOT EXISTS vod_titles_at ON vod_titles (at)`,
 ];
 let schemaReady = null;   // une fois par instance du Worker
 function ensureSchema(env) {
@@ -7550,6 +7585,12 @@ const PUSH_CURSOR_KEY = 'push_live_cursor';
 const PUSH_RETRY_MS = 5 * 60 * 1000;
 // Ménage des notifications toutes les 180 vérifications (6 heures).
 const PUSH_TIDY_EVERY = 180;
+// Titres des lives gardés 60 jours (la plus longue durée des VODs).
+const VOD_TITLES_KEEP = 60 * 24 * 60 * 60 * 1000;
+// Dernier titre noté d'une chaîne en live (« live|titre »), lu avec elle :
+// une ligne par chaîne en live, par l'index (login, at).
+const PUSH_LIVE_COLUMNS = `login, stream, CASE WHEN stream GLOB '[0-9]*' THEN (SELECT t.stream || char(31) || t.title
+    FROM vod_titles t WHERE t.login = push_live.login ORDER BY t.at DESC LIMIT 1) END AS last`;
 
 /** Lives démarrés parmi les chaînes suivies → notifications en file. */
 async function pushCheckLives(env, now, counts = {}) {
@@ -7565,21 +7606,23 @@ async function pushCheckLives(env, now, counts = {}) {
     // de chaînes suivies, à chaque fois.
     const [cur, head] = await db.batch([
         db.prepare(`SELECT value, meta FROM kv WHERE key = ?1`).bind(PUSH_CURSOR_KEY),
-        db.prepare(`SELECT login, stream FROM push_live
+        db.prepare(`SELECT ${PUSH_LIVE_COLUMNS} FROM push_live
             WHERE login > COALESCE((SELECT value FROM kv WHERE key = ?1), '') ORDER BY login LIMIT ?2`).bind(PUSH_CURSOR_KEY, W),
     ]);
     const cursor = String(cur?.results?.[0]?.value || '');
     const state = parseMeta(cur?.results?.[0]?.meta) || {};
     const first = head?.results || [];
     const more = first.length < W && cursor
-        ? (await db.prepare(`SELECT login, stream FROM push_live WHERE login <= ?1 ORDER BY login LIMIT ?2`)
+        ? (await db.prepare(`SELECT ${PUSH_LIVE_COLUMNS} FROM push_live WHERE login <= ?1 ORDER BY login LIMIT ?2`)
             .bind(cursor, W - first.length).all()).results || []
         : [];
     const rows = first.concat(more);
     const known = new Map(rows.map((r) => [r.login, r.stream]));
+    const lastTitle = new Map(rows.map((r) => [r.login, r.last]));
     const logins = rows.map((r) => r.login);
     const changes = [];
     const started = [];
+    const titles = [];
     for (let k = 0; k < logins.length; k += 100) {
         const slice = logins.slice(k, k + 100);
         let users = [], partial = false;
@@ -7595,6 +7638,11 @@ async function pushCheckLives(env, now, counts = {}) {
             const before = known.get(login);
             // Réponse partielle (`errors`) : un direct absent n'est pas une fin.
             if (partial && !u.stream?.id) continue;
+            // Titre nouveau (ou live qui commence) : noté pour les VODs.
+            const title = String(u.stream?.title || '').slice(0, 300);
+            if (u.stream?.id && title && lastTitle.get(login) !== `${u.stream.id}\u001f${title}`) {
+                titles.push([login, String(u.stream.id), title]);
+            }
             // Fin de direct : son identifiant reste noté (« -<id> »). Revenu
             // tel quel (raté de Twitch, courte coupure), il n'est pas annoncé
             // une deuxième fois.
@@ -7652,6 +7700,11 @@ async function pushCheckLives(env, now, counts = {}) {
             SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?1) WHERE true
             ON CONFLICT(login) DO UPDATE SET stream = excluded.stream`).bind(JSON.stringify(changes)));
     }
+    if (titles.length) {
+        writes.push(db.prepare(`INSERT OR IGNORE INTO vod_titles (login, at, stream, title)
+            SELECT json_extract(value, '$[0]'), ?2, json_extract(value, '$[1]'), json_extract(value, '$[2]') FROM json_each(?1)`)
+            .bind(JSON.stringify(titles), now));
+    }
     // Par l'index (kind, at) : seulement les notifications périmées.
     writes.push(db.prepare(`DELETE FROM push_queue WHERE kind IN ('web', 'ntfy') AND at < ?1`).bind(now - PUSH_QUEUE_TTL));
     if (tidy) {
@@ -7662,6 +7715,8 @@ async function pushCheckLives(env, now, counts = {}) {
             db.prepare(`DELETE FROM push_follow WHERE sub IN (${idleSubs})`).bind(idle),
             db.prepare(`DELETE FROM push_subs WHERE kind = 'ntfy' AND updated < ?1`).bind(idle),
             db.prepare('DELETE FROM push_live WHERE NOT EXISTS (SELECT 1 FROM push_follow f WHERE f.login = push_live.login)'),
+            // Par l'index (at) : seulement les titres trop vieux.
+            db.prepare('DELETE FROM vod_titles WHERE at < ?1').bind(now - VOD_TITLES_KEEP),
         );
     }
     const same = next === cursor && ['n', 'live', 'rn', 'rl'].every((k) => snap[k] === state[k]);

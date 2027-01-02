@@ -546,7 +546,7 @@ export const AR = {
   show_recent_sub: "اختصارات للقنوات التي فتحتها مؤخراً، في علامة تبويب «منشئ محتوى». عند إيقاف التشغيل، لا يتم حفظ أي قناة في هذا المتصفح.",
   vod_progress: "متابعة المشاهدة",
   vod_progress_sub: "يتذكر موضع التوقف في كل مقطع VOD، ويعرض صف «متابعة المشاهدة» في الصفحة الرئيسية والشريط البنفسجي على الصور المصغرة. عند إيقاف التشغيل، لا يتم حفظ أي شيء في هذا المتصفح وتبدأ مقاطع VOD من البداية.",
-  followers: "متابِع",
+  followers: "متابِع", watch_time: 'من المشاهدة', watch_time_note: 'يُحسب في هذا المتصفح', ext_sample: 'صورة توضيحية', ext_open_panel: 'فتح اللوحة', ext_rankings: 'التصنيفات', ext_rank_points: 'النقاط', ext_rank_alltime: 'الإجمالي', ext_rank_chatters: 'الدردشة', ext_rank_emotes: 'الرموز', ext_rank_gifters: 'اشتراكات مهداة', ext_period_DAY: 'اليوم', ext_period_WEEK: 'هذا الأسبوع', ext_period_MONTH: 'هذا الشهر', ext_usual_hours: 'ساعات البث المعتادة', ext_emotes_tier: 'المستوى {n}', ext_emotes_follower: 'المتابعون',
   about_channel: "حول {u}",
   about_empty: "لا يوجد وصف بعد.",
   more_needs_login: "لا يحمّل Twitch المزيد بدون حساب حالياً. سجّل الدخول باستخدام Twitch لعرض المزيد.",

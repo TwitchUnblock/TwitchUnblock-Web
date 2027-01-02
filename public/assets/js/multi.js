@@ -61,6 +61,11 @@ export const audibleEntry = () => find(audible) ?? list[0] ?? null
 /** Vidéos de la mosaïque, dans l'ordre (onglets du chat). */
 export const entries = () => list.slice()
 export const isOpen = () => !$('#multi').hidden
+/** Chaînes des tuiles en lecture (temps de visionnage, main.js). */
+export const playingLogins = () => (isOpen() ? [...tiles.values()] : [])
+  .filter((x) => x.video && !x.video.paused && x.video.readyState >= 3)
+  .map((x) => (x.entry?.vod ? x.entry.channel : x.entry?.login))
+  .filter(Boolean)
 const sharePath = () => `/?multi=${list.map(keyOf).join(',')}`
 
 /** Position d'une VOD dans sa tuile, sinon sa reprise enregistrée. */

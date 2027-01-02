@@ -2033,6 +2033,42 @@ button.rc-cat:hover span { color: var(--purple); }
 .panel h4 { margin: 8px 0 4px; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
 .panel-text { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .panel-text .panel-h { color: var(--text); }
+/* Panneaux d'extension (panels.js) : dessinés ici, ou image d'exemple et bouton. */
+.ext-card { overflow: hidden; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.ext-skel { height: 220px; background: var(--surface); animation: ext-pulse 1.4s ease-in-out infinite; }
+@keyframes ext-pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .ext-skel { animation: none; } }
+.ext-note { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+.ext-rankings { padding: 12px; }
+.ext-tabs { display: flex; flex-wrap: wrap; margin-bottom: 8px; }
+.ext-tabs button { padding: 4px 10px; font-size: 12px; }
+.ext-rank ol { margin: 0; padding: 0; list-style: none; }
+.ext-rank li { display: flex; align-items: center; gap: 8px; height: 34px; font-size: 14px; }
+.ext-rank .ext-n { width: 20px; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ext-rank img { width: 24px; height: 24px; flex: none; object-fit: contain; border-radius: 0; }
+.ext-rank .ext-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ext-rank .ext-val { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ext-hours { padding: 14px; }
+.ext-day { display: flex; align-items: center; margin-bottom: 2px; }
+.ext-dname { width: 44px; flex: none; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ext-dname.today { color: var(--text); font-weight: 600; }
+.ext-cells { flex: 1; display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; height: 22px; }
+.ext-cells span { border-radius: 2px; }
+.ext-cells span.now { box-shadow: 0 0 0 2px var(--text); }
+.ext-axis { display: grid; grid-template-columns: repeat(4, 1fr); margin-left: 44px; padding-top: 4px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ext-emotes { max-height: 480px; overflow-y: auto; padding: 14px; }
+.ext-emotes section + section { margin-top: 18px; }
+.ext-emotes h5 { margin: 0 0 10px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.ext-emotes ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 12px 8px; margin: 0; padding: 0; list-style: none; }
+.ext-emotes li { display: grid; place-items: center; height: 32px; }
+.ext-emotes img { max-width: 32px; max-height: 32px; width: auto; border-radius: 0; }
+.ext-sample > a { display: block; background: var(--surface); }
+.ext-sample .ext-shot { border-radius: 0; }
+.ext-icon { display: flex; align-items: center; justify-content: center; height: 140px; color: var(--muted); }
+.ext-icon img { width: 64px; height: 64px; border-radius: 14px; }
+.ext-foot { padding: 14px; }
+.ext-summary { margin: 0 0 10px; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ext-open { width: 100%; justify-content: center; }
 
 /* Planning d'une chaîne (onglet « Planning ») et sa ligne « Prochain live »
    sur une chaîne hors ligne. Annulé : barré, comme dans l'app. */

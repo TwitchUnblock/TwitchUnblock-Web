@@ -475,7 +475,7 @@ export const IT = {
   show_recent_sub: 'Mostra le scorciatoie ai canali aperti di recente nella scheda Streamer. Se disattivi l’opzione, il browser non conserva l’elenco.',
   vod_progress: 'Riprendi i VOD',
   vod_progress_sub: 'Ricorda dove ti sei fermato in ogni VOD. Ritrovi i VOD nella sezione «Continua a guardare» della Home e vedi l’avanzamento sulle miniature. Disattiva l’opzione per far partire i VOD dall’inizio.',
-  followers: 'Follower',
+  followers: 'Follower', watch_time: 'di visione', watch_time_note: 'Contato in questo browser', ext_sample: 'Immagine di esempio', ext_open_panel: 'Apri pannello', ext_rankings: 'Classifiche', ext_rank_points: 'Punti', ext_rank_alltime: 'Sempre', ext_rank_chatters: 'Chat', ext_rank_emotes: 'Emote', ext_rank_gifters: 'Sub regalate', ext_period_DAY: 'Oggi', ext_period_WEEK: 'Questa settimana', ext_period_MONTH: 'Questo mese', ext_usual_hours: 'Orari abituali delle dirette', ext_emotes_tier: 'Livello {n}', ext_emotes_follower: 'Follower',
   about_channel: 'Informazioni su {u}',
   about_empty: 'Nessuna descrizione.',
   more_needs_login: 'Twitch richiede l’accesso per mostrare altri risultati. Accedi per continuare.',

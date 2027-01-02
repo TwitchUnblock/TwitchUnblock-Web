@@ -6,6 +6,67 @@
 
 export const CHANGELOG = [
   {
+    version: '2027.01.02',
+    items: {
+      it: [
+        'Chat: un avviso indica cosa ti impedisce ancora di scrivere (segui, tempo di follow rimanente, chat riservata agli abbonati, modalità lenta).',
+        'Moderazione: motivo, durata a scelta, messaggi in primo piano, avvisi, stato sospetto, nomina di moderatori o VIP, coda di AutoMod e registro dei moderatori, più /timeout, /ban, /unban e /warn. Per gli ultimi strumenti, accedi di nuovo con «Attiva i nuovi strumenti».',
+        'Timer di spegnimento: la durata che vuoi, da 1 a 600 minuti.',
+        'Pagina di un canale: il tuo tempo di visione e i pannelli delle estensioni (classifiche, orari abituali delle dirette, emoticon del canale).',
+        'VOD: il titolo che aveva la diretta in quel momento (canali seguiti con le notifiche, da ora in poi).',
+        'Corretti: l’elenco dei capitoli che saltava chiudendosi e alcuni rifiuti di AutoMod non tradotti.',
+      ],
+      fr: [
+        'Chat : un avis dit ce qui t’empêche encore d’écrire (follow, temps de follow restant, chat réservé aux abonnés, mode lent).',
+        'Modération : raison, durée au choix, épingler, avertir, statut suspect, nommer modo ou VIP, file AutoMod et journal des modos, et /timeout, /ban, /unban et /warn. Pour les derniers outils, reconnecte-toi avec « Activer les nouveaux outils ».',
+        'Minuteur de veille : la durée que tu veux, de 1 à 600 minutes.',
+        'Page d’une chaîne : ton temps de visionnage et les panneaux d’extensions (classements, heures de live habituelles, émoticônes de la chaîne).',
+        'VODs : le titre qu’avait le live à ce moment-là (chaînes suivies avec les notifications, à partir de maintenant).',
+        'Corrigés : la liste des chapitres qui sautait en se fermant, et des refus d’AutoMod pas traduits.',
+      ],
+      en: [
+        'Chat: a notice says what still keeps you from writing (follow, follow time left, subscribers-only chat, slow mode).',
+        'Moderation: reason, custom timeout length, pin, warn, suspicious status, add mods or VIPs, AutoMod queue and mod log, plus /timeout, /ban, /unban and /warn. For the latest tools, sign in again with “Enable the new tools”.',
+        'Sleep timer: any length from 1 to 600 minutes.',
+        'Channel page: your watch time and extension panels (rankings, usual live hours, channel emotes).',
+        'VODs: the stream’s title at that moment (channels followed with notifications, from now on).',
+        'Fixed: the chapter list jumping as it closed, and some AutoMod refusals left untranslated.',
+      ],
+      es: [
+        'Chat: un aviso indica qué te impide aún escribir (seguir, tiempo de seguimiento restante, chat solo para suscriptores, modo lento).',
+        'Moderación: motivo, duración a elegir, fijar, advertir, estado sospechoso, nombrar moderadores o VIP, cola de AutoMod y registro de los moderadores, y /timeout, /ban, /unban y /warn. Para las últimas herramientas, vuelve a iniciar sesión con «Activar las nuevas herramientas».',
+        'Temporizador de apagado: la duración que quieras, de 1 a 600 minutos.',
+        'Página de un canal: tu tiempo viéndolo y los paneles de extensiones (clasificaciones, horas habituales en directo, emoticonos del canal).',
+        'VOD: el título que tenía el directo en ese momento (canales seguidos con notificaciones, a partir de ahora).',
+        'Corregido: la lista de capítulos que saltaba al cerrarse y algunos rechazos de AutoMod sin traducir.',
+      ],
+      ru: [
+        'Чат: подсказка объясняет, что ещё мешает писать (отслеживание, оставшееся время отслеживания, чат только для подписчиков, медленный режим).',
+        'Модерация: причина, своя длительность, закрепление, предупреждения, статус подозрительного, назначение модераторов и VIP, очередь AutoMod и журнал модераторов, а также /timeout, /ban, /unban и /warn. Для последних инструментов войдите снова через «Включить новые инструменты».',
+        'Таймер сна: любая длительность от 1 до 600 минут.',
+        'Страница канала: ваше время просмотра и панели расширений (рейтинги, обычные часы эфиров, смайлики канала).',
+        'VOD: название трансляции в тот момент (каналы, отслеживаемые с уведомлениями, начиная с сегодняшнего дня).',
+        'Исправлено: список разделов, который прыгал при закрытии, и непереведённые отказы AutoMod.',
+      ],
+      'zh-Hant': [
+        '聊天室：提示會說明還有什麼讓你無法發言（追隨、剩餘的追隨時間、僅限訂閱者聊天、發言時間限制模式）。',
+        '管理：原因、自訂暫時禁言時間、釘選、警告、可疑使用者狀態、任命 Mod 或 VIP、AutoMod 佇列與 Mod 紀錄，以及 /timeout、/ban、/unban 和 /warn。最新的工具需透過「啟用新工具」重新登入。',
+        '睡眠計時器：可設定 1 到 600 分鐘的任意時間。',
+        '頻道頁面：你的觀看時間，以及擴充功能面板（排行榜、平常的直播時段、頻道表情符號）。',
+        'VOD：顯示直播在當下的標題（從現在起，限開啟通知追隨的頻道）。',
+        '已修正：章節清單關閉時會跳動，以及部分 AutoMod 拒絕訊息未翻譯。',
+      ],
+      ar: [
+        'الدردشة: تنبيه يوضح ما يمنعك بعد من الكتابة (المتابعة، مدة المتابعة المتبقية، دردشة للمشتركين فقط، الوضع البطيء).',
+        'الإشراف: السبب، ومدة إيقاف مؤقت حسب اختيارك، والتثبيت، والتحذير، وحالة المشتبه به، وتعيين المشرفين أو VIPs، وقائمة AutoMod وسجل المشرفين، إضافةً إلى /timeout و/ban و/unban و/warn. لأحدث الأدوات، سجّل الدخول مجددًا عبر «تفعيل الأدوات الجديدة».',
+        'مؤقت النوم: أي مدة من 1 إلى 600 دقيقة.',
+        'صفحة القناة: وقت مشاهدتك، ولوحات الإضافات (التصنيفات، ساعات البث المعتادة، إيموتات القناة).',
+        'مقاطع VOD: عنوان البث في تلك اللحظة (للقنوات المتابَعة مع الإشعارات، بدءًا من الآن).',
+        'تم إصلاح: قائمة الفصول التي كانت تقفز عند إغلاقها، وبعض رسائل رفض AutoMod غير المترجمة.',
+      ],
+    },
+  },
+  {
     version: '2026.12.26',
     items: {
       it: [
