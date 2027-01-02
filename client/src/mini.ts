@@ -47,9 +47,11 @@ let width = read<number | null>(WIDTH_KEY, null)
 
 /** px, or null at its usual size */
 export const miniWidth = () => width
+export const useMiniWidth = () => useSyncExternalStore(subscribe, miniWidth)
 export function setMiniWidth(next: number | null) {
   width = next
   write(WIDTH_KEY, next)
+  for (const fn of listeners) fn()
 }
 
 export const closeMini = () => show(null)
