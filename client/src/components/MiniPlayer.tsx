@@ -1,4 +1,4 @@
-import { Component, useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
+import { Component, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 import { cssEase, isStill } from '../chat/chat-motion'
 import { t, ui } from '../i18n'
 import { cn } from '../lib/cn'
@@ -6,7 +6,7 @@ import { cornerDrag } from '../lib/cornerDrag'
 import { cornerResize } from '../lib/cornerResize'
 import { cssMs } from '../lib/cssMs'
 import { wayBack } from '../lib/glide'
-import { closeMini, miniHref, useMiniWidth } from '../mini'
+import { closeMini, miniHref } from '../mini'
 import { isPlaying, subscribePlaying, togglePlay } from '../player/engine-player'
 import { Avatar } from './Avatar'
 import { Icon } from './Icon'
@@ -32,11 +32,11 @@ export function MiniControls({ href, info, frame }: { href: string; info: MiniIn
   const label = t(isOn ? 'pause' : 'play')
   const controls = useRef<HTMLDivElement>(null)
   const resize = useRef<ReturnType<typeof cornerResize>>(null)
-  const isBig = useMiniWidth() !== null
-  const sizeLabel = ui(isBig ? 'miniSmaller' : 'miniBigger')
+  const [canGrow, setCanGrow] = useState(true)
+  const sizeLabel = ui(canGrow ? 'miniBigger' : 'miniSmaller')
   useLayoutEffect(() => {
     if (!frame.current || !controls.current) return
-    resize.current = cornerResize(frame.current, controls.current)
+    resize.current = cornerResize(frame.current, controls.current, setCanGrow)
     const stopDrag = cornerDrag(frame.current, controls.current)
     return () => {
       resize.current?.stop()
@@ -64,7 +64,7 @@ export function MiniControls({ href, info, frame }: { href: string; info: MiniIn
         <Icon name="play-fill" />
         <Icon name="pause-fill" />
       </button>
-      <button type="button" onClick={() => resize.current?.toggle()} aria-label={sizeLabel} title={sizeLabel} className={cn(BUTTON, 't-pair start-2 top-2 size-8', isBig && 'is-on')}>
+      <button type="button" onClick={() => resize.current?.toggle()} aria-label={sizeLabel} title={sizeLabel} className={cn(BUTTON, 't-pair start-2 top-2 size-8', !canGrow && 'is-on')}>
         <Icon name="fullscreen" className="size-4" />
         <Icon name="shrink" className="size-4" />
       </button>
