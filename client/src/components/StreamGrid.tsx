@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { collabAround, collabTitle, useCollab } from '../collab'
 import type { Stream } from '../engine'
 import { ui } from '../i18n'
 import { isKick } from '../kick'
@@ -73,10 +74,19 @@ const MAX_CARD_TAGS = 5
 
 function CardText({ stream: s, hasButton, page }: { stream: Stream; hasButton: boolean; page?: string }) {
   const showTags = useShowTags()
+  // a shared chat: "alpha and bravo", the name still a link
+  const others = useCollab(s.login)
+  const around = others && collabAround(s.name, others)
   return (
     <span className={cn('min-w-0 flex-1', hasButton && 'pr-8')}>
       <span title={s.title || s.name} className="block truncate text-sm font-medium">{s.title || s.name}</span>
-      {page
+      {others && around ? (
+        <span title={collabTitle(others)} className="block truncate text-xs text-muted">
+          {around.before}
+          {page ? <a href={page} className="relative hover:text-fg hover:underline">{s.name}</a> : s.name}
+          {around.after}
+        </span>
+      ) : page
         ? <a href={page} title={s.name} className="relative block w-fit max-w-full truncate text-xs text-muted hover:text-fg hover:underline">{s.name}</a>
         : <span title={s.name} className="block truncate text-xs text-muted">{s.name}</span>}
       <span title={s.game || undefined} className="block truncate text-xs text-subtle">{s.game || ui('noCategory')}</span>

@@ -167,6 +167,9 @@
 .chat .link-img.is-loaded img { opacity: 1; }
 .chat .msg.deleted .link-img { display: none; }
 .chat .badge { width: 16px; height: 16px; margin-right: 4px; vertical-align: -2px; border-radius: 4px; }
+.chat .msg-src { width: 16px; height: 16px; vertical-align: -3px; cursor: pointer; }
+.chat .chat-shared { border-bottom-color: var(--line); }
+.chat .chat-shared-text button { font-weight: 600; }
 .chat .mention { padding: 0 4px; border-radius: 5px; font-weight: 600; background: rgb(var(--tint) / 0.08); }
 .chat .mention.self { background: color-mix(in srgb, var(--color-accent) 35%, transparent); color: var(--color-fg); }
 .chat .msg.me { margin-block: 2px; padding-block: 5px; background: color-mix(in srgb, var(--color-accent) 16%, transparent); }

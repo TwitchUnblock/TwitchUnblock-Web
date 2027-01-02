@@ -88,6 +88,15 @@
 .chat-drops .muted { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-drops .drops-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--muted); }
 .chat-drops .drops-meta a { color: var(--purple); font-weight: 700; }
+/* Chat partagé : « Chat partagé avec X et Y », discret, sous les cartes du haut. */
+.chat-shared { flex: none; display: flex; align-items: center; gap: 8px; padding: 5px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.35; }
+.chat-shared[hidden] { display: none; }
+.chat-shared-avas { flex: none; display: flex; }
+.chat-shared-avas img { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--card); object-fit: cover; }
+.chat-shared-avas img + img { margin-left: -6px; }
+.chat-shared-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-shared-text button { padding: 0; color: var(--text); font: inherit; font-weight: 700; }
+.chat-shared-text button:hover { text-decoration: underline; }
 /* Emotes et badges : un clic ouvre leur fiche. */
 .chat-list img.emote, .chat-list img.badge, .chat-pinned img.emote, .chat-pinned img.badge,
 .user-card img.emote, .user-card img.badge { cursor: pointer; }
@@ -181,6 +190,10 @@
 .msg.sus-restricted { background: color-mix(in srgb, #f5a524 10%, transparent); }
 .msg.sus-restricted .msg-sus { color: #f5a524; }
 .badge { width: 18px; height: 18px; margin-right: 3px; vertical-align: -3px; border-radius: 3px; display: inline-block; }
+/* Chat partagé : la chaîne d'où vient un message, devant ses badges. */
+.msg-src { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; vertical-align: -4px; border-radius: 50%; overflow: hidden; background: var(--surface); color: var(--muted); }
+.msg-src img { width: 100%; height: 100%; object-fit: cover; }
+.msg.sys .msg-src { margin-right: 6px; }
 .msg-name { padding: 0; font-weight: 700; vertical-align: baseline; }
 .msg-name:hover { text-decoration: underline; }
 .msg-colon { color: var(--text); }

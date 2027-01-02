@@ -15,6 +15,7 @@ import { useKickSaved, usePinned } from '../lists'
 import { useKickForYou, useRecs, useRecsOn } from '../recs'
 import { useSession } from '../session'
 import { useShownSites } from '../site'
+import { collabText, collabTitle, useCollab } from '../collab'
 import { Avatar } from './Avatar'
 import { HideChannelButton, PinButton } from './CardButtons'
 import { ChannelsArt } from './ChannelsArt'
@@ -309,11 +310,13 @@ function ChannelRow({ channel: c, button }: { channel: Channel; button?: ReactNo
 function RowText({ channel: c, viewers, hasTime, hasButton }: { channel: Channel; viewers: number; hasTime: boolean; hasButton: boolean }) {
   const s = c.stream
   const isPinned = usePinned().includes(c.login)
+  // a shared chat: "alpha and bravo"
+  const others = useCollab(c.login, Boolean(s))
   return (
     <>
       <span className="min-w-0 flex-1">
         <span className={cn('flex items-center gap-1.5 text-sm font-medium', !s && 'text-muted')}>
-          <span className="truncate">{c.name}</span>
+          <span title={others ? collabTitle(others) : undefined} className="truncate">{others ? collabText(c.name, others) : c.name}</span>
           <PinMark isOn={isPinned} className={cn('size-3 text-subtle', !isPinned && '-mr-4.5')} />
         </span>
         <span className="block truncate text-xs text-subtle">{s ? s.game || t('live_now') : c.lastEnd ? capitalize(agoLabel(c.lastEnd)) : t('offline')}</span>

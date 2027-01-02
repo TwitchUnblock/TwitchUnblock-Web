@@ -392,6 +392,9 @@ export class LiveChat {
         this.joined = true
         this.emit('status', 'connected')
         this.applyModes(irc.tags)
+        // Id de la chaîne : le chat partagé en a besoin (view.js, loadShared)
+        // quand le chat s'est ouvert sans lui.
+        if (irc.tags['room-id']) this.emit('room', irc.tags['room-id'])
         break
       case 'GLOBALUSERSTATE':
         this.noteUser(irc.tags)

@@ -8,7 +8,7 @@ import { isLiveBarOn, setLiveBar } from './live-bar'
 type Section = { kind: string; label: string; value: string; hint: string; nodes: Element[] }
 
 const SECTION_ICONS: Record<string, IconName> = {
-  q: 'sliders-horizontal', comp: 'audio-lines', sleep: 'moon', s: 'gauge', src: 'radio', goto: 'clock',
+  q: 'sliders-horizontal', comp: 'audio-lines', sleep: 'moon', s: 'gauge', src: 'radio', goto: 'clock', cc: 'message-square',
 }
 
 const ROW = 'flex h-10 w-full items-center gap-3 rounded-lg px-2.5 text-left text-sm font-medium'
@@ -56,6 +56,8 @@ function build(menu: HTMLElement, player?: EnginePlayer) {
   const kept = kick?.matches('.is-bridged') ? ['q', 'sleep'] : ['sleep']
   const sections = readSections(menu).filter((s) => !kick || kept.includes(s.kind)).sort((a, b) => Number(a.kind === 'comp') - Number(b.kind === 'comp'))
   const report = menu.querySelector('[data-report]')
+  // video stats: our player's video only, not Kick's
+  const stats = kick ? null : menu.querySelector('[data-stats]')
   const pages = document.createElement('div')
   pages.className = 'p-pages t-page-slide t-resize'
   const [root, detail] = ['1', '2'].map((id) => {
@@ -93,6 +95,7 @@ function build(menu: HTMLElement, player?: EnginePlayer) {
     return row
   })
   const toggles = sections.at(-1)?.kind === 'comp' ? rows.splice(-1) : []
+  if (stats) rows.push(statsRow(stats.textContent ?? ''))
   if (report) rows.push(reportRow(report.textContent ?? ''))
   if (player?.kind === 'live' && !document.documentElement.matches('.tv')) rows.push(liveBarRow(menu))
   rows.push(...toggles)
@@ -122,6 +125,14 @@ function reportRow(label: string) {
   const row = button('menuitem', svg('bug', 'size-[18px] text-muted'))
   row.dataset.report = '1'
   row.setAttribute('aria-haspopup', 'dialog')
+  row.append(span('flex-1 truncate', label))
+  return row
+}
+
+// the engine listens to its data-stats, and opens the panel over the video
+function statsRow(label: string) {
+  const row = button('menuitem', svg('chart-column', 'size-[18px] text-muted'))
+  row.dataset.stats = '1'
   row.append(span('flex-1 truncate', label))
   return row
 }

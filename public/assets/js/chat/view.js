@@ -17,6 +17,7 @@ import { ModFeed } from './modfeed.js'
 import { badgeInfo, parseBadgeTag } from './badges.js'
 import { emoteCatalog, findEmote, ownEmoteGroups, suggestEmotes } from './emotes.js'
 import { fromEventSubChat, plainText, resolveWords, systemMessage } from './message.js'
+import { sharedSession, sharedWithText } from './shared.js'
 import {
   MOD_LOG_SCOPES, MOD_SCOPES_MORE, OWNER_SCOPES, manageHeldMessage, pinChatMessage, setChannelModerator, setChannelVip, setSuspiciousUser, unpinChatMessage, warnChatUser,
   banUser, clipSlugFrom, deleteChatMessage, getChannelVips, getChatters, getFollowedAt, getUserId, gql, hasModScopes, unbanUser,
@@ -282,6 +283,14 @@ function formatPoints(n) {
  *  styles.css, boutons de mise .cx-pick). */
 const PRED_COLORS = { BLUE: '#387aff', PINK: '#f5009b' }
 
+// ── Chat partagé (shared.js) ───────────────────────────────────────────────
+/** Session relue à ce rythme tant qu'elle dure : on voit quand elle finit. */
+const SHARED_REFRESH = 120_000
+/** Message d'une chaîne inconnue de la session : relue au plus tous les… */
+const SHARED_RECHECK = 30_000
+/** Ids d'origine gardés pour écarter les doublons (isSeenShared). */
+const SHARED_SEEN_MAX = 4000
+
 /** Prédiction reçue d'Hermes (PubSub, champs en snake_case) → forme de la
  *  carte, commune avec celle lue par l'extension (connect-live.js). */
 function predFromHermes(ev) {
@@ -454,6 +463,10 @@ export class ChatView {
     this.vips = null
     /** Identifiant de la chaîne pour Helix, s'il a fallu le chercher. */
     this.modChannelId = null
+    /** Chat partagé : { room (id de la chaîne), session, at, loading }, et
+     *  les ids d'origine déjà affichés (isSeenShared). */
+    this.shared = null
+    this.seenSources = new Set()
     this.build()
     /** Points, mises et sondages par l'extension, pendant un direct. */
     this.cx = o.connect ? new ConnectLive(this, { connect: o.connect, isPlaying: o.isPlaying }) : null
@@ -483,6 +496,7 @@ export class ChatView {
       <div class="bot-cmds chat-users" hidden role="dialog"></div>
       <div class="chat-pinned" hidden role="region"></div>
       <div class="chat-drops" hidden role="region"></div>
+      <div class="chat-shared" hidden role="note"></div>
       <div class="chat-events"></div>
       <div class="chat-list" role="log" aria-live="off" tabindex="0"></div>
       <button class="chat-resume" type="button" hidden>${icon('arrowDown', 14)}<span></span></button>
@@ -545,7 +559,13 @@ export class ChatView {
       rewards: $('.cx-rewards', this.root),
       users: $('.chat-users', this.root),
       usersBtn: $('.chat-users-btn', this.root),
+      shared: $('.chat-shared', this.root),
     }
+    // Bandeau du chat partagé : une chaîne touchée s'ouvre.
+    this.el.shared.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-open-channel]')
+      if (b) this.o.onOpenChannel?.(b.dataset.openChannel)
+    })
 
     this.el.list.addEventListener('scroll', () => this.onScroll(), { passive: true })
     document.addEventListener('keydown', (e) => this.holdAlt(e))
@@ -863,6 +883,9 @@ export class ChatView {
     this.refreshComposer()
     this.el.usersBtn.hidden = false
     this.client.start()
+    // Chat partagé : sans l'id de la chaîne, il arrive avec ROOMSTATE (« room »).
+    this.shared = { room: channelId ? String(channelId) : null, session: null, at: 0, loading: false }
+    if (channelId) this.loadShared()
     this.startPinned(channel)
     if (!offline) {
       this.startHype(channel)
@@ -1661,6 +1684,11 @@ export class ChatView {
     this.vips = null
     this.modChannelId = null
     this.stopModFeed()
+    clearTimeout(this.sharedTimer)
+    this.shared = null
+    this.seenSources = new Set()
+    this.el.shared.hidden = true
+    this.el.shared.replaceChildren()
     clearInterval(this.pinTimer)
     clearTimeout(this.pinExpiry)
     this.pinResize?.disconnect()
@@ -1754,17 +1782,23 @@ export class ChatView {
         break
       case 'add':
         this.el.empty.hidden = true
+        if (this.isSeenShared(payload)) break
+        this.noteShared(payload)
         this.noteChatter(payload)
         if (!this.isFiltered(payload)) this.deliver(payload)
+        break
+      case 'room':
+        // Id de la chaîne (ROOMSTATE) : le chat partagé, s'il manquait.
+        if (this.shared && !this.shared.room) { this.shared.room = String(payload); this.loadShared() }
         break
       case 'batch':
         this.el.empty.hidden = true
         for (const m of payload) if (!this.isFiltered(m)) this.enqueue(m)
         break
       case 'prepend':
-        for (const m of payload) this.noteChatter(m)
+        for (const m of payload) { this.noteChatter(m); this.noteShared(m) }
         this.prepend(payload
-          .filter((m) => (this.o.prefs.keepDeleted || !m.isDeleted) && !this.isFiltered(m))
+          .filter((m) => (this.o.prefs.keepDeleted || !m.isDeleted) && !this.isFiltered(m) && !this.isSeenShared(m))
           // Chat vidé par un modérateur dans l'historique : la ligne qui le
           // dit, dans la langue du site.
           .map((m) => (m.notice === 'clear' ? { ...m, systemMsg: t('chat_cleared') } : m)))
@@ -1774,7 +1808,8 @@ export class ChatView {
         // message supprimé apparaîtrait quelques secondes après sa suppression.
         // Ceux qui attendent l'image suivante (file) aussi : dans un onglet en
         // arrière-plan, elle n'arrive qu'au retour sur l'onglet.
-        const hit = (m) => (payload.id ? m.id === payload.id : m.userName === payload.user)
+        // Chat partagé : visé aussi par son id d'origine.
+        const hit = (m) => (payload.id ? m.id === payload.id || m.sourceId === payload.id : m.userName === payload.user)
         for (const d of this.delayed) if (hit(d.msg)) d.msg.isDeleted = true
         for (const m of this.queue) if (hit(m)) m.isDeleted = true
         if (!this.o.prefs.keepDeleted) {
@@ -2068,6 +2103,77 @@ export class ChatView {
     }) || Boolean(watched?.test(watchText(m.tokens)))
   }
 
+  // ── Chat partagé (shared.js) ───────────────────────────────────────────
+  /** Session du chat partagé de la chaîne ouverte (GQL public, sans compte),
+   *  relue toutes les SHARED_REFRESH tant qu'elle dure, pour voir sa fin ;
+   *  sans session, seulement quand un message arrive d'une autre chaîne
+   *  (noteShared). */
+  async loadShared() {
+    const st = this.shared
+    if (!st?.room || st.loading) return
+    st.loading = true
+    st.at = Date.now()
+    const s = await sharedSession(st.room)
+    st.loading = false
+    if (st !== this.shared) return
+    clearTimeout(this.sharedTimer)
+    if (s !== undefined) { st.session = s; this.renderShared() }
+    if (st.session || s === undefined) this.sharedTimer = setTimeout(() => this.loadShared(), SHARED_REFRESH)
+  }
+
+  /** Message d'une chaîne que la session connue n'a pas (session qui
+   *  commence, ou qui s'agrandit) : relue, au plus tous les SHARED_RECHECK. */
+  noteShared(m) {
+    const st = this.shared
+    if (!m?.fromRoom || !st?.room || st.session?.channels.some((c) => c.id === m.fromRoom)) return
+    if (Date.now() - st.at >= SHARED_RECHECK) this.loadShared()
+  }
+
+  /** Message déjà affiché sous le même id d'origine (chat partagé) : écarté.
+   *  Avis et message d'une même ligne de Twitch ont le même : comptés à part. */
+  isSeenShared(m) {
+    if (!m?.sourceId || m.isSelf) return false
+    const key = `${m.systemMsg ? 's' : 'm'}:${m.sourceId}`
+    if (this.seenSources.has(key)) return true
+    this.seenSources.add(key)
+    if (this.seenSources.size > SHARED_SEEN_MAX) this.seenSources = new Set([...this.seenSources].slice(-SHARED_SEEN_MAX / 2))
+    return false
+  }
+
+  /** Bandeau « Chat partagé avec X et Y » (chaque nom ouvre sa chaîne), et
+   *  la chaîne des messages déjà affichés. Caché sans session. */
+  renderShared() {
+    const st = this.shared
+    const box = this.el.shared
+    const others = st?.session?.channels.filter((c) => c.id !== st.room) ?? []
+    box.hidden = !others.length
+    if (!others.length) { box.replaceChildren(); return }
+    box.title = sharedWithText(others)
+    const mark = '\u0001'
+    const [before, after = ''] = t('shared_chat_with', { c: mark }).split(mark)
+    let parts
+    try { parts = new Intl.ListFormat(lang(), { type: 'conjunction' }).formatToParts(others.map((c) => c.name)) }
+    catch { parts = others.flatMap((c, i) => [...(i ? [{ type: 'literal', value: ', ' }] : []), { type: 'element', value: c.name }]) }
+    let i = 0
+    const names = parts.map((p) => (p.type === 'element'
+      ? `<button type="button" data-open-channel="${esc(others[i++]?.login ?? '')}">${esc(p.value)}</button>`
+      : esc(p.value))).join('')
+    const avatars = others.slice(0, 4).map((c) => (c.avatar ? `<img src="${esc(c.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : '')).join('')
+    box.innerHTML = `<span class="chat-shared-avas">${avatars}</span><span class="chat-shared-text">${esc(before)}${names}${esc(after)}</span>`
+    for (const n of this.el.list.querySelectorAll('.msg-src[data-room]')) n.outerHTML = this.sourceChip(n.dataset.room)
+  }
+
+  /** Pastille de la chaîne d'origine d'un message du chat partagé : sa
+   *  photo (un toucher ouvre la chaîne), ou une icône tant que la session
+   *  n'est pas lue. */
+  sourceChip(room) {
+    const c = this.shared?.session?.channels.find((x) => x.id === room)
+    if (!c) return `<span class="msg-src" data-room="${esc(room)}">${icon('users', 11)}</span>`
+    const title = esc(t('shared_chat_from', { c: c.name }))
+    const inner = c.avatar ? `<img src="${esc(c.avatar)}" alt="${esc(c.name)}" onerror="this.remove()">` : icon('users', 11)
+    return `<span class="msg-src" data-room="${esc(room)}" data-open-channel="${esc(c.login)}" title="${title}" role="img" aria-label="${title}">${inner}</span>`
+  }
+
   renderMessage(m) {
     const div = document.createElement('div')
     if (m.notice === 'raid') {
@@ -2080,6 +2186,8 @@ export class ChatView {
     if (m.systemMsg) {
       div.className = 'msg sys' + (m.notice === 'sub' ? ' notice-sub' : '') + (m.gift ? ' gift' : '') + (m.streak ? ' streak' : '')
       div.textContent = m.systemMsg
+      // Avis venu du chat d'une autre chaîne de la session : sa chaîne devant.
+      if (m.fromRoom) div.insertAdjacentHTML('afterbegin', this.sourceChip(m.fromRoom))
       return div
     }
 
@@ -2100,6 +2208,7 @@ export class ChatView {
       + (m.isHistorical && this.mode === 'live' ? ' old' : '')
       + (m.isDeleted ? ' deleted' : '')
     div.dataset.id = m.id
+    if (m.sourceId && m.sourceId !== m.id) div.dataset.srcId = m.sourceId
     div.dataset.user = m.userName
     if (m.announce) div.style.setProperty('--announce', m.announce)
 
@@ -2115,7 +2224,10 @@ export class ChatView {
     html += `<span class="msg-time">${esc(time)}</span>`
     const sus = this.susIds?.get(m.id)
     if (sus) { div.classList.add(sus === 'restricted' ? 'sus-restricted' : 'sus-watch'); html += susMark(sus) }
-    m.badgeList ??= parseBadgeTag(m.badgeTag, this.badgeScope)
+    // Chat partagé : la chaîne d'où vient le message, et ses badges de
+    // là-bas (badges globaux seulement : ceux de sa chaîne ne sont pas lus).
+    if (m.fromRoom) html += this.sourceChip(m.fromRoom)
+    m.badgeList ??= parseBadgeTag(m.badgeTag, m.fromRoom ? null : this.badgeScope)
     // Une image en échec garderait sa place, vide, et décalerait le pseudo.
     for (const b of m.badgeList) html += `<img class="badge" src="${esc(b.url)}" alt="" title="${esc(b.title || b.set)}" data-badge="${esc(b.id)}" onerror="this.remove()">`
     html += `<button class="msg-name" type="button" style="color:${esc(m.color)}">${esc(m.displayName)}</button>`
@@ -2163,14 +2275,15 @@ export class ChatView {
   moderate({ id, user }) {
     // Les lignes de message seulement : `data-user` est aussi posé sur les
     // @mentions, qu'un ban ou une exclusion retirait des messages des autres.
+    // Chat partagé : un message visé par son id d'origine aussi.
     const nodes = id
-      ? this.el.list.querySelectorAll(`.msg[data-id="${CSS.escape(id)}"]`)
+      ? this.el.list.querySelectorAll(`.msg:is([data-id="${CSS.escape(id)}"], [data-src-id="${CSS.escape(id)}"])`)
       : this.el.list.querySelectorAll(`.msg[data-user="${CSS.escape(user)}"]`)
     for (const n of nodes) {
       if (this.o.prefs.keepDeleted) n.classList.add('deleted')
       else n.remove()
     }
-    const hit = [...this.past, ...this.messages].filter((m) => (id ? m.id === id : m.userName === user))
+    const hit = [...this.past, ...this.messages].filter((m) => (id ? m.id === id || m.sourceId === id : m.userName === user))
     for (const m of hit) m.isDeleted = true
     if (hit.length && (this.conv || hit.some((m) => m.userName === this.cardList()?.login))) this.redrawCard()
   }

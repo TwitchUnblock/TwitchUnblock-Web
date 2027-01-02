@@ -17,6 +17,8 @@ import { logError } from './errlog.js'
 import { describeRequest, isDetailed, step as journalStep, trace } from './journal.js'
 import { isHqUrl } from './hq.js'
 import { removeVodAds } from './vodads.js'
+import { CAPTION_CONFIG, Captions } from './captions.js'
+import { VideoStats } from './vstats.js'
 
 // Mêmes vitesses que dans l'app. Pas au-delà de 2× : Twitch ne publie pas
 // de playlist I-frame, et le débit double déjà à 2×.
@@ -1275,6 +1277,10 @@ export class Player {
       ad: q('.p-adbreak'), adTitle: q('.p-adbreak-title'), adSub: q('.p-adbreak-sub'), adHint: q('.p-adbreak-hint'),
       top: q('.p-top'), topAvatar: q('.p-top-avatar'), topName: q('.p-top-name'), topGame: q('.p-top-game'), topTitle: q('.p-top-title'),
     }
+    // Statistiques vidéo (menu ⚙) et sous-titres du flux : leurs éléments
+    // viennent se poser dans le lecteur (vstats.js, captions.js).
+    this.vstats = new VideoStats(this)
+    this.captions = new Captions(this)
     // Avatar en échec : masqué, et pas réaffiché à la relecture suivante.
     this.el.topAvatar.addEventListener('error', () => {
       this.el.topAvatar.hidden = true
@@ -1492,6 +1498,8 @@ export class Player {
     this.variants = variants && typeof variants === 'object' ? variants : {}
     this.kind = kind
     this.vodAdsLogged = false
+    // Sous-titres : ceux de la vidéo d'avant oubliés (le choix retenu reste).
+    this.captions.reset()
     this.keepSpeed = kind === 'vod' && !clip
     this.liveSource = null
     this.qualityNote = null
@@ -1749,8 +1757,12 @@ export class Player {
         ...(hqSource ? { pLoader: hqPlaylistLoader(Hls, this, this.kind === 'live' && !master) }
           : this.kind === 'live' && !master ? { pLoader: prefetchPlaylistLoader(Hls, this) }
           : this.kind === 'vod' ? { pLoader: vodAdsPlaylistLoader(Hls, this) } : {}),
+        // Sous-titres CEA-608 de la chaîne : pistes nommées CC1 à CC4 (captions.js).
+        ...CAPTION_CONFIG,
       })
       this.hls = hls
+      // Statistiques vidéo : débit et codecs de cette instance.
+      this.vstats.watch(Hls, hls)
       this.directFails = 0
       // Nouvelle instance, nouveau tampon : le format du son repart de zéro.
       this.audioFormats = new Map()
@@ -2185,6 +2197,7 @@ export class Player {
     this.video.removeAttribute('src')
     this.video.load()
     this.closeMenu()
+    this.vstats.close()
     if (document.pictureInPictureElement === this.video) document.exitPictureInPicture().catch(() => {})
   }
 
@@ -3716,6 +3729,8 @@ export class Player {
       html += order.map((id) => `<button type="button" data-src="${id}" class="${id === current ? 'on' : ''}">
         <span>${esc(sourceName(id))}</span>${id === current ? icon('check', 16) : ''}</button>`).join('')
     }
+    // Sous-titres de la chaîne (captions.js) : seulement quand la vidéo en a.
+    html += this.captions.menuHtml()
     if (this.kind === 'vod') {
       html += `<div class="p-menu-title">${esc(t('speed'))}</div><div class="p-speeds">`
       // Quatre par ligne : « 1× » plutôt que « Normale », trop large ici.
@@ -3744,6 +3759,8 @@ export class Player {
     // tant qu'elle court.
     const custom = left && !SLEEP_CHOICES.includes(this.sleepMinutes) ? this.sleepMinutes : ''
     html += `<div class="p-goto p-sleep-custom"><input type="number" class="text-input p-sleep-min" min="1" max="${SLEEP_MAX}" step="1" inputmode="numeric" value="${custom}" placeholder="${esc(t('sleep_custom'))}" aria-label="${esc(t('sleep_custom'))}"><button type="button" data-sleep-set="1">${esc(t('sleep_start'))}</button></div>`
+    // Statistiques vidéo (vstats.js) : le panneau par-dessus l'image.
+    html += `<button type="button" class="p-menu-report${this.vstats.open ? ' on' : ''}" data-stats="1">${icon('gauge', 15)}<span>${esc(t('stats_title'))}</span></button>`
     // Réglages sans quitter la lecture (plein écran compris) : ceux du chat, ou tous.
     html += `<button type="button" class="p-menu-report" data-settings="chat">${icon('chat', 15)}<span>${esc(t('set_chat_open'))}</span></button>`
     html += `<button type="button" class="p-menu-report" data-settings="menu">${icon('settings', 15)}<span>${esc(t('set_all'))}</span></button>`
@@ -3849,6 +3866,7 @@ export class Player {
     const b = e.target.closest('button')
     if (!b) return
     if (b.dataset.report) { this.closeMenu(); this.o.onReport?.(); return }
+    if (b.dataset.stats) { this.closeMenu(); this.vstats.toggle(); return }
     if (b.dataset.settings) { this.closeMenu(); this.o.onSettings?.(b.dataset.settings); return }
     if (b.dataset.relayOff) { this.closeMenu(); clearSegmentProxy(); this.o.onReload?.(); return }
     if (b.dataset.archiveLive) { this.closeMenu(); this.o.onArchiveLive?.(); return }
@@ -3886,6 +3904,7 @@ export class Player {
     if (b.dataset.s) this.setSpeed(Number(b.dataset.s))
     if (b.dataset.sleep !== undefined) this.setSleep(Number(b.dataset.sleep))
     if (b.dataset.comp !== undefined) this.setCompressor(b.dataset.comp === '1')
+    if (b.dataset.cc !== undefined) this.captions.choose(b.dataset.cc)
     if (b.dataset.c) { this.video.currentTime = Number(b.dataset.c); this.updateChapterLabel() }
     this.closeMenu()
   }

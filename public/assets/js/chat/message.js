@@ -5,6 +5,7 @@
 
 import { ownTwitchEmote, resolveEmote, twitchEmote } from './emotes.js'
 import { ircText, parseEmoteRanges, parseGifRanges, prefixNick, unescapeTag } from './irc.js'
+import { sharedTags } from './shared.js'
 import { esc, uid } from '../util.js'
 
 /**
@@ -114,6 +115,11 @@ function base(overrides) {
     // et le message qui l'accompagne, masquables (prefs.hideWatchStreaks).
     streak: false,
     isFirstMessage: false,
+    // Chat partagé (shared.js, sharedTags) : id d'origine du message, le
+    // même dans chaque chat de la session, et la chaîne d'où il vient quand
+    // ce n'est pas celle du chat ouvert.
+    sourceId: null,
+    fromRoom: null,
     replyTo: null,
     replyBody: null,
     systemMsg: null,
@@ -170,6 +176,9 @@ export function fromIRC(irc, historical = false, channelId) {
   }
 
   const replyBody = irc.tags['reply-parent-msg-body']
+  // Venu du chat d'une autre chaîne de la session : ses badges de là-bas
+  // (source-badges), ceux du chat ouvert ne disent rien de la personne.
+  const shared = sharedTags(irc.tags)
 
   return base({
     id: irc.tags.id || uid(),
@@ -177,7 +186,8 @@ export function fromIRC(irc, historical = false, channelId) {
     userName: login,
     displayName,
     color: readableColor(irc.tags.color) ?? fallbackColor(login),
-    badgeTag: irc.tags.badges ?? '',
+    badgeTag: (shared.fromRoom ? irc.tags['source-badges'] : null) ?? irc.tags.badges ?? '',
+    ...shared,
     tokens,
     timestamp,
     isAction,
@@ -265,7 +275,9 @@ const ANNOUNCE_COLORS = { PRIMARY: '#9146ff', BLUE: '#387aff', GREEN: '#00c853',
  */
 export function noticeMessages(irc, historical = false, channelId) {
   const out = []
-  const kind = irc.tags['msg-id'] ?? ''
+  // Chat partagé : l'avis d'une autre chaîne de la session arrive en
+  // « sharedchatnotice », sa vraie sorte dans source-msg-id.
+  const kind = (irc.tags['msg-id'] === 'sharedchatnotice' ? irc.tags['source-msg-id'] : irc.tags['msg-id']) ?? ''
   const sys = unescapeTag(irc.tags['system-msg'] ?? '')
   let timestamp = Date.now()
   if (historical) {
@@ -294,7 +306,7 @@ export function noticeMessages(irc, historical = false, channelId) {
     // masquables (prefs.hideGiftSubs, coupé par défaut). Le résumé du lot
     // (« X is gifting 50 subs… », submysterygift) reste.
     const gift = kind === 'subgift' || kind === 'anonsubgift'
-    out.push(systemMessage(sys, { notice: /sub|gift/.test(kind) ? 'sub' : 'other', gift, streak, timestamp, isHistorical: historical }))
+    out.push(systemMessage(sys, { notice: /sub|gift/.test(kind) ? 'sub' : 'other', gift, streak, timestamp, isHistorical: historical, ...sharedTags(irc.tags) }))
   }
   if (ircText(irc)) {
     const msg = fromIRC(irc, historical, channelId)
