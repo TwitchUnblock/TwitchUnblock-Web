@@ -226,6 +226,33 @@ export function fromVodComment(node, channelId) {
   })
 }
 
+/** Message d'une personne suspecte que Twitch donne aux modos par l'EventSub
+ *  (channel.suspicious_user.message) : restreinte, il n'est jamais passé dans
+ *  le chat. Emotes Twitch par fragments (souvent absents : le texte est alors
+ *  découpé comme les autres), sans couleur ni badges. */
+export function fromEventSubChat(ev, channelId) {
+  const msg = ev?.message ?? {}
+  const author = String(ev?.user_id ?? '')
+  const login = String(ev?.user_login ?? '').toLowerCase()
+  const frags = Array.isArray(msg.fragments) ? msg.fragments : []
+  const tokens = []
+  if (frags.length) {
+    for (const f of frags) {
+      const text = String(f?.text ?? '')
+      if (f?.type === 'emote' && f.emote?.id) tokens.push({ kind: 'emote', emote: twitchEmote(String(f.emote.id), text) })
+      else if (text) tokens.push(...tokenizeSegment(text, author, null, channelId))
+    }
+  } else tokens.push(...tokenizeSegment(String(msg.text ?? ''), author, null, channelId))
+  return base({
+    id: String(msg.message_id || '') || uid(),
+    userId: author,
+    userName: login,
+    displayName: ev?.user_name || login,
+    color: fallbackColor(login),
+    tokens,
+  })
+}
+
 export function systemMessage(text, extra = {}) {
   return base({ systemMsg: text, userId: 'system', ...extra })
 }

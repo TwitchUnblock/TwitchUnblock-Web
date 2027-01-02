@@ -6,6 +6,53 @@
 
 export const CHANGELOG = [
   {
+    version: '2027.01.02b',
+    items: {
+      it: [
+        "Chat: per i moderatori, i messaggi degli utenti limitati ora compaiono (li vedono solo loro, con un occhio barrato) e gli utenti monitorati hanno un segno. Accedi di nuovo con «Attiva i nuovi strumenti» per averlo.",
+        "Impostazioni: «Mostra i tag» nasconde i tag sotto il titolo delle live. I tag nascosti restano nascosti.",
+        "Moderazione: quando Twitch rifiuta di nominare un VIP o un moderatore, il sito dice perché (nessun posto VIP libero, un ruolo da togliere prima).",
+        "Novità: se il sito si apre su un video dopo un aggiornamento, compaiono appena lo lasci.",
+      ],
+      fr: [
+        "Chat : pour les modos, les messages des personnes restreintes s’affichent (eux seuls les voient, avec un œil barré), et les personnes surveillées ont une marque. Reconnecte-toi avec « Activer les nouveaux outils » pour l’avoir.",
+        "Réglages : « Afficher les tags » cache les tags sous le titre des lives. Les tags masqués le restent.",
+        "Modération : quand Twitch refuse de nommer un VIP ou un modo, le site dit pourquoi (plus de place VIP, rôle à retirer d’abord).",
+        "Nouveautés : si le site s’ouvre sur une vidéo après une mise à jour, elles s’affichent dès que tu la quittes.",
+      ],
+      en: [
+        "Chat: for moderators, messages from restricted users now show up (only mods see them, with a crossed-out eye), and monitored users get a mark. Sign in again with “Enable the new tools” to get it.",
+        "Settings: “Show tags” hides the tags under live titles. Hidden tags stay hidden.",
+        "Moderation: when Twitch refuses to add a VIP or a mod, the site says why (no VIP slot left, a role to remove first).",
+        "What’s new: if the site opens on a video after an update, it shows as soon as you leave the video.",
+      ],
+      es: [
+        "Chat: para los moderadores, los mensajes de los usuarios restringidos se muestran (solo ellos los ven, con un ojo tachado) y los usuarios vigilados llevan una marca. Vuelve a iniciar sesión con «Activar las nuevas herramientas» para tenerlo.",
+        "Ajustes: «Mostrar etiquetas» oculta las etiquetas bajo el título de los directos. Las etiquetas ocultas siguen ocultas.",
+        "Moderación: cuando Twitch se niega a nombrar un VIP o un moderador, el sitio dice por qué (sin huecos de VIP, un rol que quitar antes).",
+        "Novedades: si el sitio se abre en un vídeo tras una actualización, aparecen en cuanto lo dejas.",
+      ],
+      ru: [
+        "Чат: модераторы теперь видят сообщения ограниченных пользователей (только они, с перечёркнутым глазом), а у пользователей под наблюдением есть отметка. Чтобы это получить, войдите снова через «Включить новые инструменты».",
+        "Настройки: «Показывать теги» скрывает теги под названием трансляций. Скрытые теги остаются скрытыми.",
+        "Модерация: когда Twitch отказывается назначить VIP или модератора, сайт объясняет почему (нет свободных мест VIP, сначала нужно снять роль).",
+        "Что нового: если после обновления сайт открылся на видео, список появится, как только вы закроете видео.",
+      ],
+      'zh-Hant': [
+        "聊天室：Mod 現在看得到受限制使用者的訊息（只有 Mod 看得到，並標示劃線的眼睛），受監控的使用者也會有標記。需透過「啟用新工具」重新登入。",
+        "設定：「顯示標籤」可隱藏直播標題下方的標籤。已隱藏的標籤仍會隱藏。",
+        "管理：Twitch 拒絕任命 VIP 或 Mod 時，網站會說明原因（沒有空的 VIP 名額、需先移除某個身分）。",
+        "新功能：更新後若網站開在影片上，離開影片時就會顯示。",
+      ],
+      ar: [
+        "الدردشة: يرى المشرفون الآن رسائل المستخدمين المقيَّدين (هم وحدهم، مع عين مشطوبة)، ويحمل المستخدمون الخاضعون للمراقبة علامة. سجّل الدخول مجددًا عبر «تفعيل الأدوات الجديدة» للحصول عليها.",
+        "الإعدادات: «إظهار العلامات» يخفي العلامات تحت عنوان البث. تبقى العلامات المخفية مخفية.",
+        "الإشراف: عندما يرفض Twitch تعيين VIP أو مشرف، يوضح الموقع السبب (لا أماكن VIP شاغرة، دور يجب إزالته أولًا).",
+        "الجديد: إذا فُتح الموقع على فيديو بعد تحديث، تظهر المستجدات فور مغادرته.",
+      ],
+    },
+  },
+  {
     version: '2027.01.02',
     items: {
       it: [

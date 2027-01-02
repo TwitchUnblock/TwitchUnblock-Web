@@ -387,6 +387,7 @@ a.card, a.cat-card { display: block; }
 .tags { display: flex; flex-wrap: wrap; gap: 4px; height: 20px; overflow: hidden; margin-top: 6px; }
 .tag { max-width: 100%; padding: 0 8px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wi-text .tags { margin-top: 8px; }
+.no-tags .tags { display: none; }
 /* Pseudo et catégorie d'une carte : ouvrent la chaîne ou la catégorie. */
 .card-link { cursor: pointer; }
 .card-link:hover { text-decoration: underline; text-underline-offset: 2px; color: var(--text); }
@@ -1024,6 +1025,10 @@ html.tv .watch-search, html.tv .watch-search-btn { display: none !important; }
 .msg:hover { background: rgba(255, 255, 255, 0.04); }
 .msg-time { display: none; margin-right: 6px; color: var(--muted); font-size: 0.8em; font-variant-numeric: tabular-nums; }
 .chat.show-time .msg-time, .uc-msg .msg-time { display: inline; }
+/* personne suspecte (modos seulement) : restreinte, message vu d'eux seuls */
+.msg-sus { display: inline-flex; vertical-align: -2px; margin-right: 4px; color: var(--muted); }
+.msg.sus-restricted { background: color-mix(in srgb, var(--warn, #f5a524) 10%, transparent); }
+.msg.sus-restricted .msg-sus { color: var(--warn, #f5a524); }
 .badge { width: 18px; height: 18px; margin-right: 3px; vertical-align: -3px; border-radius: 3px; display: inline-block; }
 .msg-name { padding: 0; font-weight: 700; vertical-align: baseline; }
 .msg-name:hover { text-decoration: underline; }

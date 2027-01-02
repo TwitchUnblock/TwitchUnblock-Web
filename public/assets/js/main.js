@@ -2533,6 +2533,9 @@ function openPushSettings() {
 /** Grille de cartes ou liste façon Twitch, au choix (bouton + réglage). */
 function applyLayout() {
   const list = Boolean(store.prefs.homeList)
+  // Réglages → « Afficher les tags » : cachés partout d'un coup (cartes,
+  // infos du live), sans redessiner les listes.
+  document.documentElement.classList.toggle('no-tags', store.prefs.showTags === false)
   for (const id of ['#followed-grid', '#recs-grid', '#top-grid', '#cat-streams']) $(id)?.classList.toggle('as-list', list)
   const b = $('#layout-toggle')
   if (b) {
@@ -3941,6 +3944,20 @@ function welcomeOrWhatsNew() {
   if (unseen.length) showWhatsNew(unseen)
 }
 
+/** Nouveautés restées en attente parce que le site s'est ouvert sur une
+ *  vidéo (ou une mosaïque) : dès qu'on la quitte. Rien pour une première
+ *  visite ni une visite guidée en attente : elles suivent leurs règles. */
+function whatsNewAfterWatch() {
+  let seen = null
+  try {
+    seen = localStorage.getItem(SEEN_VERSION)
+    if (localStorage.getItem(TOUR_PENDING) === '1') return
+  } catch { return }
+  if (!seen || seen === usage.SITE_VERSION) return
+  // Une autre vidéo ouverte juste après (changement de chaîne) : elle attend.
+  setTimeout(() => { if (!state.watch && !multi.isOpen()) welcomeOrWhatsNew() }, 400)
+}
+
 /** Nouveautés : celles pas encore vues (au chargement), ou tout le journal
  *  (Réglages → Journal des modifications). */
 function showWhatsNew(entries, titleKey = 'whats_new') {
@@ -5339,7 +5356,7 @@ function setupMulti() {
       if (multiChatPick && !multi.entries().some((e) => multi.keyOf(e) === multiChatPick)) multiChatPick = null
       showMultiChat(multi.isOpen() ? multi.audibleEntry() : null)
     },
-    onClose: () => { flushSync({ force: true }); renderContinue() },
+    onClose: () => { flushSync({ force: true }); renderContinue(); whatsNewAfterWatch() },
     resume: (id) => store.getProgress(id),
     onVodCount: (ok) => usage.count(ok ? 'vod' : 'vod_fail', store.prefs.shareUsage),
     // Au premier démarrage d'une tuile VOD : dans l'historique, comme depuis
@@ -7888,6 +7905,7 @@ function closeWatch({ url = true } = {}) {
   // L'adresse redevient celle de la page sous le lecteur.
   if (url) go(pagePath(), { replace: true })
   renderContinue()
+  whatsNewAfterWatch()
   if (state.channel) {
     // Les barres de progression des cartes ont pu changer.
     const kw = $('#vod-filter')?.value?.trim().toLowerCase() ?? ''
@@ -8795,6 +8813,7 @@ function openSettings(page = 'menu') {
       ${toggle('set-recent', t('show_recent'), p.showRecent !== false, t('show_recent_sub'))}
       ${toggle('set-recs', t('recs_setting'), p.showRecommendations !== false, t('recs_setting_sub'))}
       ${toggle('set-vodprogress', t('vod_progress'), p.vodProgress !== false, t('vod_progress_sub'))}
+      ${toggle('set-tags', t('show_tags'), p.showTags !== false, t('show_tags_sub'))}
       <label class="setting setting-col">
         <span class="setting-text"><span>${esc(t('follow_sort'))}</span><small>${esc(t('follow_sort_sub'))}</small></span>
         <select class="text-input" id="set-followsort">${FOLLOW_SORTS.map((v) => `<option value="${v}"${(p.followSort || 'viewers') === v ? ' selected' : ''}>${esc(t('follow_sort_' + v))}</option>`).join('')}</select>
@@ -9113,6 +9132,7 @@ function openSettings(page = 'menu') {
       return
     }
     if (id === 'set-homelist') { p.homeList = e.target.checked; store.savePrefs(); applyLayout(); return }
+    if (id === 'set-tags') { p.showTags = e.target.checked; store.savePrefs(); applyLayout(); return }
     if (id === 'set-noaccount') {
       p.hideAccount = e.target.checked
       store.savePrefs()
@@ -9228,6 +9248,7 @@ const BACKUP_SETTINGS = {
   followRailMini: okBool,
   homeTab: (v) => (HOME_TABS.includes(v) ? v : undefined),
   showRecent: okBool,
+  showTags: okBool,
   // Même nom que dans les sauvegardes des apps : le fichier passe d'une plateforme à l'autre.
   showRecommendations: okBool,
   vodProgress: okBool,

@@ -87,6 +87,7 @@ export const DEFAULT_PREFS = {
   // ni réglages par défaut d'une installation Docker).
   detailedLog: false,
   showRecent: true,  // raccourcis vers les chaînes ouvertes récemment (onglet Streamer)
+  showTags: true,    // tags sous le titre des lives (cartes, infos du live)
   // « Chaînes live pour toi » et « Les spectateurs de … regardent aussi »
   // (recs.js), sur cet appareil : pas synchronisé avec l'app.
   showRecommendations: true,

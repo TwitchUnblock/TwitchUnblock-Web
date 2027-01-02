@@ -517,11 +517,15 @@ export const MOD_SCOPES = ['moderator:read:chatters', 'moderator:manage:banned_u
  *  modos (les droits en lecture sont ceux que Twitch exige pour le
  *  journal). Demandés en plus à qui active ou réactive les outils ; sans
  *  eux, ceux de base restent (jetons accordés avant leur arrivée). */
-export const MOD_SCOPES_MORE = [
+export const MOD_LOG_SCOPES = [
   'moderator:manage:warnings', 'moderator:manage:suspicious_users', 'moderator:manage:automod',
   'moderator:read:blocked_terms', 'moderator:read:chat_settings', 'moderator:read:unban_requests',
   'moderator:read:moderators', 'moderator:read:vips',
 ]
+/** Avec, venu après : les messages des personnes suspectes (une personne
+ *  restreinte n'écrit plus que pour les modos). Un jeton qui ne l'a pas garde
+ *  le reste, et « Activer les nouveaux outils » le redemande. */
+export const MOD_SCOPES_MORE = [...MOD_LOG_SCOPES, 'moderator:read:suspicious_users']
 /** Nommer ou retirer modos et VIP : la chaîne seulement, quand elle active
  *  les outils dans son propre chat. */
 export const OWNER_SCOPES = ['channel:manage:moderators', 'channel:manage:vips']

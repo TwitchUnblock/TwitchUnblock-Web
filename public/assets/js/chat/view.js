@@ -16,9 +16,9 @@ import { canAccount } from '../connect.js'
 import { ModFeed } from './modfeed.js'
 import { badgeInfo, parseBadgeTag } from './badges.js'
 import { emoteCatalog, findEmote, ownEmoteGroups, suggestEmotes } from './emotes.js'
-import { plainText, resolveWords, systemMessage } from './message.js'
+import { fromEventSubChat, plainText, resolveWords, systemMessage } from './message.js'
 import {
-  MOD_SCOPES_MORE, OWNER_SCOPES, manageHeldMessage, pinChatMessage, setChannelModerator, setChannelVip, setSuspiciousUser, unpinChatMessage, warnChatUser,
+  MOD_LOG_SCOPES, MOD_SCOPES_MORE, OWNER_SCOPES, manageHeldMessage, pinChatMessage, setChannelModerator, setChannelVip, setSuspiciousUser, unpinChatMessage, warnChatUser,
   banUser, clipSlugFrom, deleteChatMessage, getChannelVips, getChatters, getFollowedAt, getUserId, gql, hasModScopes, unbanUser,
 } from '../api.js'
 import { lang, t } from '../i18n.js'
@@ -202,6 +202,16 @@ const MOD_COMMAND = /^[/.](timeout|ban|unban|untimeout|warn)\s+@?(\w{1,25})(?:\s
 /** Message retenu par AutoMod gardé dans la file au plus (ms) : Twitch ne
  *  dit pas quand il expire. */
 const HELD_MAX = 15 * 60000
+/** Messages de personnes suspectes retenus (id → statut) : un long direct
+ *  en garderait des milliers. */
+const SUS_MAX = 500
+
+/** Marque devant le pseudo d'une personne suspecte (modos seulement) :
+ *  restreinte, son message n'est visible que par eux ; surveillée. */
+function susMark(status) {
+  const label = t(status === 'restricted' ? 'chat_sus_restricted' : 'chat_sus_watch')
+  return `<span class="msg-sus" role="img" title="${esc(label)}" aria-label="${esc(label)}">${icon(status === 'restricted' ? 'eyeOff' : 'eye', 13)}</span>`
+}
 /** Actions des modos montrées dans le chat (EventSub channel.moderate). */
 const MODLOG_USER = { ban: 'modlog_ban', unban: 'modlog_unban', untimeout: 'modlog_untimeout', delete: 'modlog_delete', warn: 'modlog_warn', mod: 'modlog_mod', unmod: 'modlog_unmod', vip: 'modlog_vip', unvip: 'modlog_unvip' }
 const MODLOG_MODES = new Set(['emoteonly', 'emoteonlyoff', 'followers', 'followersoff', 'uniquechat', 'uniquechatoff', 'slow', 'slowoff', 'subscribers', 'subscribersoff'])
@@ -395,6 +405,7 @@ export class ChatView {
     this.modFeedKey = ''
     this.held = new Map()
     this.heldCollapsed = false
+    this.susIds = new Map()    // messages de personnes suspectes : id → statut
     this.messages = []         // gardés pour la fiche utilisateur et les mentions
     this.conv = null           // conversation ouverte dans la fiche (showConversation)
     this.queue = []
@@ -2078,6 +2089,8 @@ export class ChatView {
     if (m.isSubModeMsg) html += `<span class="msg-redeemed">${icon('points', 12)}<span>${esc(t('chat_submode_redeemed'))}</span></span>`
     const time = this.mode === 'vod' && m.offset !== null ? formatClock(m.offset) : timeLabel(m.timestamp, this.o.prefs.timeFormat)
     html += `<span class="msg-time">${esc(time)}</span>`
+    const sus = this.susIds?.get(m.id)
+    if (sus) { div.classList.add(sus === 'restricted' ? 'sus-restricted' : 'sus-watch'); html += susMark(sus) }
     m.badgeList ??= parseBadgeTag(m.badgeTag, this.badgeScope)
     // Une image en échec garderait sa place, vide, et décalerait le pseudo.
     for (const b of m.badgeList) html += `<img class="badge" src="${esc(b.url)}" alt="" title="${esc(b.title || b.set)}" data-badge="${esc(b.id)}" onerror="this.remove()">`
@@ -2449,7 +2462,8 @@ export class ChatView {
     const on = this.mode === 'live' && this.isModerator() && this.modReady()
     const subs = []
     if (on && this.modCan('moderator:manage:automod')) subs.push({ type: 'automod.message.hold', version: '2' }, { type: 'automod.message.update', version: '2' })
-    if (on && MOD_SCOPES_MORE.every((x) => this.modCan(x))) subs.push({ type: 'channel.moderate', version: '2' })
+    if (on && MOD_LOG_SCOPES.every((x) => this.modCan(x))) subs.push({ type: 'channel.moderate', version: '2' })
+    if (on && this.modCan('moderator:read:suspicious_users')) subs.push({ type: 'channel.suspicious_user.message', version: '1' })
     const key = subs.length ? `${this.channel}|${s.userId}|${subs.map((x) => x.type).join(',')}` : ''
     if (key === this.modFeedKey) return
     this.stopModFeed()
@@ -2470,6 +2484,7 @@ export class ChatView {
     this.modFeed?.stop()
     this.modFeed = null
     this.modFeedKey = ''
+    this.susIds.clear()
     this.held.clear()
     this.renderHeld()
   }
@@ -2487,7 +2502,38 @@ export class ChatView {
     } else if (type === 'channel.moderate') {
       const text = modLogText(ev)
       if (text) this.modLog(text)
+    } else if (type === 'channel.suspicious_user.message') {
+      this.onSuspiciousMessage(ev)
     }
+  }
+
+  /** Message d'une personne suspecte : restreinte, il n'est pas passé dans
+   *  le chat et s'y ajoute, marqué ; surveillée, celui reçu par le chat
+   *  (avant ou après l'EventSub) prend la marque. */
+  onSuspiciousMessage(ev) {
+    const trust = ev?.low_trust_status
+    const status = trust === 'restricted' ? 'restricted' : trust === 'active_monitoring' ? 'watch' : ''
+    const id = String(ev?.message?.message_id ?? '')
+    if (!status || !id) return
+    this.susIds.set(id, status)
+    if (this.susIds.size > SUS_MAX) this.susIds.delete(this.susIds.keys().next().value)
+    const row = this.el?.list.querySelector(`.msg[data-id="${CSS.escape(id)}"]`)
+    if (row) { this.markSus(row, status); return }
+    if (status !== 'restricted') return
+    const known = (m) => m.id === id
+    if (this.messages.some(known) || this.queue.some(known) || this.delayed.some((d) => d.msg.id === id)) return
+    const msg = fromEventSubChat(ev, this.emoteScope)
+    this.noteChatter(msg)
+    if (!this.isFiltered(msg)) this.deliver(msg)
+  }
+
+  /** Marque posée sur un message déjà affiché. */
+  markSus(row, status) {
+    if (row.querySelector(':scope > .msg-sus')) return
+    row.classList.add(status === 'restricted' ? 'sus-restricted' : 'sus-watch')
+    const time = row.querySelector(':scope > .msg-time')
+    if (time) time.insertAdjacentHTML('afterend', susMark(status))
+    else row.insertAdjacentHTML('afterbegin', susMark(status))
   }
 
   modLog(text) { this.enqueue(systemMessage(text)) }
@@ -2751,7 +2797,7 @@ export class ChatView {
       done = t('mod_done_unban', { u: name })
     }
     if (btn.isConnected) btn.disabled = false
-    if (!r.ok) { toast(this.modError(r), 'error'); return }
+    if (!r.ok) { toast(role ? this.roleError(r, role) : this.modError(r), 'error'); return }
     toast(done)
     // Message retiré : la fiche reste (exclure ensuite) ; exclu ou banni :
     // elle se ferme ; débanni : elle reste.
@@ -2814,6 +2860,19 @@ export class ChatView {
     if (r?.status === 403) return t('mod_err_forbidden')
     if (r?.status === 429) return t('mod_err_rate')
     return t('mod_err_generic', { m: r?.message || (r?.status ? `HTTP ${r.status}` : '—') })
+  }
+
+  /** Nommer modo ou VIP : les refus de Twitch qui ont une raison à dire
+   *  (message anglais de Twitch, sinon son code). */
+  roleError(r, role) {
+    if (role[1] === 'add' && role[2] === 'vip') {
+      if (/VIP slots/i.test(r?.message ?? '')) return t('mod_err_vip_full')
+      if (r?.status === 425) return t('mod_err_vip_early')
+      if (r?.status === 409) return t('mod_err_vip_full')
+      if (r?.status === 422) return t('mod_err_vip_is_mod')
+    }
+    if (role[1] === 'add' && role[2] === 'mod' && r?.status === 422) return t('mod_err_mod_is_vip')
+    return this.modError(r)
   }
 
   insertText(text) {
