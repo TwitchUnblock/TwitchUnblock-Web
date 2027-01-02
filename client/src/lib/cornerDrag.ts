@@ -9,9 +9,9 @@ const SPEED_MS = 100
 const REST_MS = 40
 /** how far a throw carries it, in seconds of its speed */
 const CARRY = 0.5
-const PULL = (2 * Math.PI) / 0.5
-const SETTLE_MS = 900
-const FRAMES = 54
+const PULL = (2 * Math.PI) / 0.4
+const SETTLE_MS = 720
+const FRAMES = 43
 
 // past the edge it gives less and less
 function band(value: number, max: number) {
@@ -113,10 +113,12 @@ export function cornerDrag(frame: HTMLElement, handle: HTMLElement) {
 
   const move = (e: PointerEvent) => {
     if (!grip || e.pointerId !== grip.id) return
-    const x = e.clientX - grip.x
-    const y = e.clientY - grip.y
-    if (!isDragging && Math.hypot(x, y) < START_PX) return
-    pos = { x: grip.from.x + x, y: grip.from.y + y }
+    if (!isDragging) {
+      if (Math.hypot(e.clientX - grip.x, e.clientY - grip.y) < START_PX) return
+      // from here, or it jumps those first pixels
+      grip = { ...grip, x: e.clientX, y: e.clientY }
+    }
+    pos = { x: grip.from.x + e.clientX - grip.x, y: grip.from.y + e.clientY - grip.y }
     trail = [...trail.filter((p) => e.timeStamp - p.at <= SPEED_MS), { x: e.clientX, y: e.clientY, at: e.timeStamp }]
     if (!isDragging) hold()
     drawing ||= requestAnimationFrame(draw)
