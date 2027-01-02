@@ -31,6 +31,7 @@ export type EnginePlayer = {
   setLiveSource: (id: string | null | undefined) => void
   liveSource: string | null
   setQualityNote: (note: QualityNote | null) => void
+  readonly qualityNote: QualityNote | null
   /** call it before another source takes over */
   forgetAdBreaks: () => void
   setHeading: (o: Heading & { game?: string; startedAt?: string | null }) => void
@@ -76,6 +77,8 @@ type Hooks = {
   /** no new segments. true when another source took over */
   onHalted?: () => boolean
   onReload?: () => void
+  /** the quality menu's "from the VOD being recorded" */
+  onArchiveLive?: () => void
   isChatOpen: () => boolean
   onToggleChat: () => void
   onTheatre: () => void
@@ -126,6 +129,7 @@ function createShared() {
     onWorkerDown: (base: string) => active?.onWorkerDown(base) ?? false,
     onReport: () => openFeedback('bug'),
     onReload: () => active?.onReload?.(),
+    onArchiveLive: () => active?.onArchiveLive?.(),
     // only the quality note asks for settings here
     onSettings: () => openConnect(),
   })

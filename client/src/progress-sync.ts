@@ -1,7 +1,7 @@
 // watch progress by Twitch account: the worker keeps the furthest point of each video
 import { useSyncExternalStore } from 'react'
 import * as api from '../../public/assets/js/api.js'
-import { store } from '../../public/assets/js/store.js'
+import { HISTORY_MAX, store } from '../../public/assets/js/store.js'
 import { savedLength, savedProgress, saveProgress, storedToken, subscribeWatched } from './engine'
 import { forgetPulled, isPulled, notePulled } from './lib/pulled'
 import { forget, read, write } from './lib/storage'
@@ -20,8 +20,6 @@ const HIDDEN_EVERY_MS = 2 * 60_000
 const READY_MS = 3000
 // the video may have gone on in another device
 const FRESH_MS = 60_000
-// same as the engine's list
-const HISTORY_MAX = 30
 // the worker takes no more
 const REMOVALS_PER_SEND = 50
 
@@ -195,10 +193,25 @@ function outgoing() {
   return { history, progress: Object.fromEntries(videos.filter(([, seconds]) => seconds > 0)) }
 }
 
-export async function flushProgress(after = 0) {
+// the points alone, when the page closes before the account was read: only if
+// the list here is the account's. Without a history in it, the worker keeps
+// its own, and a point only moves forward. The full copy waits for the read.
+let lastPointsBody = ''
+function sendPointsOnly(userId: string) {
+  if (historyOwner() !== userId) return
+  const data = { progress: outgoing().progress, gens: removalsOf(userId) }
+  const body = JSON.stringify(data)
+  if (!Object.keys(data.progress).length || body === lastPointsBody) return
+  lastPointsBody = body
+  return api.syncPush(userId, data)
+}
+
+/** `isClosing`: the page or the session goes, no time to read the account first */
+export async function flushProgress(after = 0, isClosing = false) {
   const { userId } = getSession()
   if (!isDirty || !userId || !storedToken() || Date.now() - lastSend < after) return
   if (readFor !== userId) {
+    if (isClosing) { await sendPointsOnly(userId); return }
     await pull()
     if (readFor !== userId) return
   }
@@ -294,5 +307,5 @@ export function startProgressSync() {
   window.addEventListener('storage', (e) => { if (e.key === 'twitch_vod_history') redraw() })
   setInterval(() => void flushProgress(SEND_EVERY_MS), CHECK_MS)
   document.addEventListener('visibilitychange', () => { if (document.hidden) void flushProgress(HIDDEN_EVERY_MS) })
-  window.addEventListener('pagehide', () => void flushProgress())
+  window.addEventListener('pagehide', () => void flushProgress(0, true))
 }

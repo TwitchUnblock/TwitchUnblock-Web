@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { toast } from '../../public/assets/js/util.js'
 import App from './App'
+import { startAppUpdate } from './components/AppUpdateDialog'
 import { startConnect } from './connect'
 import { followOtherTabs } from './engine'
 import { startFeedback } from './feedback'
@@ -53,6 +54,7 @@ startConnect()
 startSources()
 startUsage()
 startPush()
+startAppUpdate()
 startFeedback()
 startNews()
 startRecap()

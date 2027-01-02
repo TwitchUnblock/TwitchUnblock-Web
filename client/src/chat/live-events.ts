@@ -31,7 +31,8 @@ export function liveEvents(chat: EngineChat, login: string, channelId: string, o
   const view = chat as View
   let isCurrent = true
   let endTimer = 0
-  let isStaying = false
+  // the raid the viewer chose to stay away from: the next one starts again
+  let stayedFor: string | null = null
 
   // events only bring changes, not a prediction that was already open
   void activePrediction(login).then((event) => { if (isCurrent && event && !view.pred) view.setPrediction(event) }, () => {})
@@ -47,10 +48,14 @@ export function liveEvents(chat: EngineChat, login: string, channelId: string, o
       return on.onRaid(null)
     }
     on.onRaid({ login: target, name })
+    const key = String(raid.id || target)
+    const isStaying = stayedFor === key
     if (type.startsWith('raid_update')) {
       // the extension gets its bonus points
       view.joinRaid(raid.id)
-      return view.showRaid(raid, { auto: isAuto && !isStaying, onFollow: follow, onCancel: () => { isStaying = true } })
+      // cancelled: the next update of the same raid brought the banner back
+      if (isStaying) return
+      return view.showRaid(raid, { auto: isAuto, onFollow: follow, onCancel: () => { stayedFor = key } })
     }
     if (!type.startsWith('raid_go')) return
     if (!isAuto || isStaying) return view.showRaid(raid, { auto: false, onFollow: follow, onCancel: () => {} })

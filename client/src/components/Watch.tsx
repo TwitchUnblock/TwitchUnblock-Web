@@ -11,9 +11,10 @@ import { sideScroll } from '../lib/sideScroll'
 import { useAsync, type Async } from '../lib/useAsync'
 import { isLiveNow, noteEnd, noteViewers, useViewers } from '../lib/viewers'
 import { accountStream } from '../player/account-stream'
+import { archiveHeight, archiveLinks, isAudioOnly, withArchive, type Archived } from '../player/archive-live'
 import { dodgeAds } from '../player/ad-backup'
 import { mountPlayer, playerReport, type EnginePlayer } from '../player/engine-player'
-import { qualityNote } from '../player/quality-note'
+import { qualityNote, type QualityNote } from '../player/quality-note'
 import { restoreView, rewindTo } from '../player/rewind'
 import { playNext } from '../mini'
 import { navigate, PATHS } from '../router'
@@ -76,6 +77,9 @@ export function Watch({ login, followed }: Props) {
 
 type Callbacks = FrameControls & { setPhase: (p: Phase) => void; retry: () => void }
 
+/** the VOD being recorded: `id` from Twitch, `got` once it plays */
+type Arch = { id: string; got: Archived | null; failed: boolean; busy: boolean }
+
 function mountLive(hosts: Hosts, login: string, cb: Callbacks): () => void {
   restoreView(hosts, cb)
   let isCurrent = true
@@ -86,6 +90,9 @@ function mountLive(hosts: Hosts, login: string, cb: Callbacks): () => void {
   let stopWaiting = () => {}
   let isPlaying = false
   let lastSwitch = 0
+  const arch: Arch = { id: '', got: null, failed: false, busy: false }
+  // links read again (another source, another worker) keep the VOD being recorded it plays
+  const keepArchive = () => { if (arch.got) Object.assign(current, withArchive(arch.got, current.links, current.variants)) }
 
   const swapLinks = () => {
     player.swapLinks(current.links, current.variants)
@@ -97,7 +104,7 @@ function mountLive(hosts: Hosts, login: string, cb: Callbacks): () => void {
     if (Date.now() - lastSwitch < SWITCH_EVERY_MS || !hasOtherWorker(base)) return false
     lastSwitch = Date.now()
     void getLive(login, base)
-      .then((next) => { if (isCurrent && Object.keys(next?.links ?? {}).length) Object.assign(current, { variants: {} }, next) }, () => {})
+      .then((next) => { if (isCurrent && Object.keys(next?.links ?? {}).length) { Object.assign(current, { variants: {} }, next); keepArchive() } }, () => {})
       .then(() => { if (isCurrent && isPlaying && !account.update() && !ads.onFatal()) swapLinks() })
     return true
   }
@@ -110,10 +117,12 @@ function mountLive(hosts: Hosts, login: string, cb: Callbacks): () => void {
     accountText: (url) => account.live?.text(url) ?? Promise.reject(new Error('hq: none')),
     onAccountFatal: () => account.onFatal(),
     onReload: cb.retry,
+    onArchiveLive: () => void playArchive(),
     onWorkerDown: (base) => {
       const next = linksAvoiding(base, current)
       if (!next) return switchWorker(base)
       current.links = next
+      keepArchive()
       if (account.update()) return true
       // the relay that fell was serving the other source: back to this one
       if (!ads.onFatal()) player.swapLinks(next, current.variants)
@@ -135,14 +144,48 @@ function mountLive(hosts: Hosts, login: string, cb: Callbacks): () => void {
   const stopSession = followSession(chat)
   const stopRelay = followMainRelay('live', current, (links) => {
     current.links = links
+    keepArchive()
     // an ad break on another source goes on: it reads these when it ends
     if (isPlaying && !account.update() && !ads.isAway()) swapLinks()
   })
 
+  // the same original from the VOD being recorded, with a delay: offered when the
+  // channel keeps its VODs and this browser decodes its codec (else the menu says so)
+  const withOffer = (note: QualityNote) => Object.defineProperty(note, 'alt', {
+    enumerable: true,
+    get: () => (arch.id && !arch.failed && note.label && note.reason !== 'codec' ? t('q_archive_offer', { q: note.label }) : null),
+  })
   const noteQuality = async () => {
+    // already from the VOD being recorded: its own sentence stays
+    if (arch.got) return
     if (account.live && playerPrefs().prefs.higherQualities) return player.setQualityNote(null)
     const note = await qualityNote(login, current.links, account.isHigherOffered)
-    if (isCurrent) player.setQualityNote(note)
+    if (isCurrent && !arch.got) player.setQualityNote(note && withOffer(note))
+  }
+
+  // the quality menu's choice: the VOD being recorded plays instead of the live's
+  // stream, whose qualities stay in the menu to go back to real time
+  const playArchive = async () => {
+    if (!isPlaying || arch.busy) return
+    arch.busy = true
+    const got = await archiveLinks(arch.id).finally(() => { arch.busy = false })
+    if (!isCurrent || !isPlaying) return
+    if (!got) {
+      arch.failed = true
+      void noteQuality()
+      return toast(t('q_archive_none'), 'error')
+    }
+    // the account's stream or a proxy: the VOD being recorded wins, for this play
+    if (account.live) {
+      account.drop()
+      player.forgetAdBreaks()
+    }
+    arch.got = got
+    keepArchive()
+    const before = player.qualityNote
+    player.setQualityNote({ ...(before ?? { text: '' }), archiveText: t('q_archive_live', { q: archiveHeight(got) }) })
+    player.swapLinks(current.links, current.variants, { quality: 'Source' })
+    logError('lecteur', `${login} : direct par la VOD en cours (${archiveHeight(got)}), demandé dans le menu`)
   }
 
   let restarts = 0
@@ -153,6 +196,7 @@ function mountLive(hosts: Hosts, login: string, cb: Callbacks): () => void {
     if (!isCurrent || mine !== restarts) return
     const isFound = Object.keys(live?.links ?? {}).length > 0
     if (isFound) Object.assign(current, { variants: {} }, live)
+    keepArchive()
     const isProxied = await account.restart(isProxyFirst())
     if (!isCurrent || !isPlaying || mine !== restarts) return
     if (!isProxied && !isFound) { toast(t('err_live'), 'error'); return }
@@ -167,6 +211,8 @@ function mountLive(hosts: Hosts, login: string, cb: Callbacks): () => void {
   }
   const stopSources = followSources({ restart: () => void restart(), source: () => player.liveSource })
 
+  // the broadcast playing, to tell a short drop from a new one
+  let streamId = ''
   const endLive = (info: LiveInfo) => {
     if (!isPlaying) return
     noteEnd(login)
@@ -177,6 +223,10 @@ function mountLive(hosts: Hosts, login: string, cb: Callbacks): () => void {
     player.stop()
     chat.stopConnect()
     cb.setPhase({ kind: 'ended', info: { ...info, stream: null }, raid })
+    // the streamer's drop, or a new broadcast: it starts again on its own,
+    // unless a raid took the viewer elsewhere in the meantime
+    stopWaiting()
+    stopWaiting = waitForLive(login, cb.retry, streamId || null)
   }
   // a failure or the end of the stream: only Twitch knows which
   const onPlaybackError = async () => {
@@ -193,6 +243,8 @@ function mountLive(hosts: Hosts, login: string, cb: Callbacks): () => void {
   // two misses in a row: a single one can be a short drop
   let misses = 0
   const showInfo = (info: LiveInfo) => {
+    arch.id = info.stream?.recordingId || arch.id
+    streamId = info.stream?.id || streamId
     setHeading(player, info)
     rewindTo(player, info, cb.isChatOpen)
     cb.setPhase({ kind: 'playing', info })
@@ -220,13 +272,14 @@ function mountLive(hosts: Hosts, login: string, cb: Callbacks): () => void {
     chat.openLive({ channel: login, channelId: info.id })
   }
   const openEarly = (info: LiveInfo) => { if (getSession().status !== 'checking') openChat(info) }
-  startLive(login, player, current, account, () => isCurrent, openEarly).then((p) => {
+  startLive(login, player, current, account, arch, () => isCurrent, openEarly).then((p) => {
     if (!isCurrent || !p) return
     cb.setPhase(p)
     isPlaying = p.kind === 'playing'
     if (isPlaying) void noteQuality()
     if (p.kind === 'playing') infoTimer = window.setInterval(refreshInfo, INFO_EVERY_MS)
     if (p.kind === 'playing') {
+      streamId = p.info.stream?.id ?? ''
       rewindTo(player, p.info, cb.isChatOpen)
       openChat(p.info)
       stopEvents = startEvents(p.info)
@@ -253,16 +306,27 @@ function mountLive(hosts: Hosts, login: string, cb: Callbacks): () => void {
   }
 }
 
-function waitForLive(login: string, onLive: () => void) {
+// after an end, Twitch still says the same broadcast is live for a minute or two
+const SAME_STREAM_MS = 3 * 60_000
+
+/** `endedStream`: the broadcast that just ended. It only counts again once it
+ *  went away, or if it is still there after three minutes (a short drop) */
+function waitForLive(login: string, onLive: () => void, endedStream: string | null = null) {
   let isOver = false
+  let isGone = !endedStream
+  const since = Date.now()
   const check = async () => {
     if (document.hidden) return
     const info = await getChannelInfo(login).catch(() => null)
-    if (isOver || !info?.stream) return
+    if (isOver) return
+    if (info && !info.stream) isGone = true
+    if (!info?.stream) return
+    if (!isGone && info.stream.id === endedStream && Date.now() - since < SAME_STREAM_MS) return
     // Twitch says it a moment before there is something to play
     const live = await getLive(login).catch(() => null)
     if (isOver || !Object.keys(live?.links ?? {}).length) return
     stop()
+    toast(t('went_live', { c: info.name }))
     onLive()
   }
   const timer = setInterval(check, INFO_EVERY_MS)
@@ -279,7 +343,7 @@ const setHeading = (player: EnginePlayer, { name, avatar, stream }: LiveInfo) =>
   player.setHeading({ name, title: stream?.title, game: stream?.game, avatar, startedAt: stream?.startedAt })
 
 // fills `current` with the links. null if the page is gone
-async function startLive(login: string, player: EnginePlayer, current: LiveLinks, account: ReturnType<typeof accountStream>, isCurrent: () => boolean, openChat: (info: LiveInfo) => void): Promise<Phase | null> {
+async function startLive(login: string, player: EnginePlayer, current: LiveLinks, account: ReturnType<typeof accountStream>, arch: Arch, isCurrent: () => boolean, openChat: (info: LiveInfo) => void): Promise<Phase | null> {
   let error: unknown = null
   const find = () => {
     account.ask()
@@ -304,11 +368,25 @@ async function startLive(login: string, player: EnginePlayer, current: LiveLinks
       logError('direct', `${login} : ${live?.error || 'aucun lien'}`)
       return { kind: 'error', isGeoBlocked: await isGeoBlocked(login, error) }
     }
+    arch.id = info.stream?.recordingId ?? ''
+    // the sound alone (a channel in 1440p with no other quality, above what Twitch
+    // gives without an account): the picture from the VOD being recorded
+    const isNoVideo = !account.live && isAudioOnly(current.links)
+    if (isNoVideo) {
+      arch.got = await archiveLinks(arch.id)
+      if (!isCurrent()) return null
+      if (arch.got) Object.assign(current, withArchive(arch.got, current.links, current.variants))
+      else arch.failed = true
+      logError('lecteur', `${login} : son seul chez Twitch sans compte, ${arch.got ? `image par la VOD en cours (${archiveHeight(arch.got)})` : 'pas de VOD en cours à lire'}`)
+    }
     const source = account.live?.sourceId() ?? current.source
     countLive(source)
     setHeading(player, info)
     player.load({ links: stream.links, variants: stream.variants, kind: 'live' })
     player.setLiveSource(source)
+    if (arch.got) player.setQualityNote({ text: t('q_archive_novideo', { q: archiveHeight(arch.got) }), action: null })
+    // the picture stays black: said right away, the menu gives the reason and the fix
+    else if (isNoVideo) toast(t('q_no_video'), 'info', 15000)
     return { kind: 'playing', info }
   } catch (e) {
     logError('direct', e)

@@ -115,8 +115,8 @@ export type LiveInfo = {
   name: string
   avatar: string
   hasSubs?: boolean
-  /** recordingId: the video Twitch is saving it to, or '' */
-  stream: { title: string; viewers: number; startedAt: string; game: string; gameSlug: string; tags: string[]; recordingId: string } | null
+  /** recordingId: the video Twitch is saving it to, or ''. id: the broadcast's, or '' */
+  stream: { id?: string; title: string; viewers: number; startedAt: string; game: string; gameSlug: string; tags: string[]; recordingId: string } | null
 }
 
 const known = new Map<string, LiveInfo>()
@@ -130,7 +130,7 @@ export function subscribeKnown(fn: () => void) {
 export async function getChannelInfo(login: string): Promise<LiveInfo | null> {
   type Raw = {
     id: string; login: string; displayName: string; profileImageURL: string; roles: { isPartner: boolean; isAffiliate: boolean } | null
-    stream: { title: string; viewersCount: number; createdAt: string; game: { displayName: string; slug: string } | null; freeformTags: { name: string }[] | null; archiveVideo: { id: string } | null } | null
+    stream: { id?: string; title: string; viewersCount: number; createdAt: string; game: { displayName: string; slug: string } | null; freeformTags: { name: string }[] | null; archiveVideo: { id: string } | null } | null
   }
   const u = (await api.getChannelInfo(login)) as Raw | null
   if (!u) return null
@@ -142,7 +142,7 @@ export async function getChannelInfo(login: string): Promise<LiveInfo | null> {
     avatar: u.profileImageURL,
     hasSubs: Boolean(u.roles?.isPartner || u.roles?.isAffiliate),
     stream: s ? {
-      title: s.title, viewers: s.viewersCount, startedAt: s.createdAt, game: s.game?.displayName ?? '', gameSlug: s.game?.slug ?? '',
+      id: s.id ? String(s.id) : '', title: s.title, viewers: s.viewersCount, startedAt: s.createdAt, game: s.game?.displayName ?? '', gameSlug: s.game?.slug ?? '',
       tags: [...new Set((s.freeformTags ?? []).map((tag) => tag.name))], recordingId: s.archiveVideo?.id ?? '',
     } : null,
   }

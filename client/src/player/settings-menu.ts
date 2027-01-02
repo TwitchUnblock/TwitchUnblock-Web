@@ -175,7 +175,7 @@ function readSections(menu: HTMLElement): Section[] {
     }
     if (el.matches('.p-q-off')) {
       const note = sections.at(-1)?.nodes.pop()
-      if (note) sections.at(-1)?.nodes.push(missingRow(el, note))
+      if (note) sections.at(-1)?.nodes.push(...missingRows(el, note))
       continue
     }
     sections.at(-1)?.nodes.push(...(el.matches('.p-speeds') ? el.children : [el]))
@@ -190,8 +190,10 @@ function readSections(menu: HTMLElement): Section[] {
   return sections
 }
 
-function missingRow(quality: Element, note: Element) {
-  const fix = note.querySelector('button')
+function missingRows(quality: Element, note: Element) {
+  const fix = note.querySelector<HTMLElement>('button:not([data-archive-live])')
+  // the same quality from the VOD being recorded, with a delay
+  const alt = note.querySelector<HTMLElement>('[data-archive-live]')
   const row = button('menuitem', '')
   row.className = 'flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm'
   Object.assign(row.dataset, fix?.dataset, { missing: '1' })
@@ -200,7 +202,13 @@ function missingRow(quality: Element, note: Element) {
   text.append(span('truncate tabular-nums text-subtle', quality.textContent ?? ''), span('text-xs text-muted', note.querySelector('p')?.textContent ?? ''))
   row.append(text)
   if (fix) row.insertAdjacentHTML('beforeend', svg(fix.dataset.settings ? 'chevron-right' : 'refresh-cw', 'size-4 text-muted'))
-  return row
+  if (!alt) return [row]
+  const other = button('menuitem', '')
+  other.className = 'flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm'
+  Object.assign(other.dataset, alt.dataset)
+  other.append(span('min-w-0 flex-1', alt.textContent ?? ''))
+  other.insertAdjacentHTML('beforeend', svg('clock', 'size-4 text-muted'))
+  return [row, other]
 }
 
 function asOption(b: HTMLButtonElement) {

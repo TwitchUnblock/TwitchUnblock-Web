@@ -158,6 +158,8 @@
   .player .p-vol::-moz-range-track { height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.25); }
   .player .p-vol::-moz-range-progress { height: 4px; border-radius: 2px; background: #fff; }
   .player .p-vol::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
+  /* above the upright range, whatever left the engine gives it for a flat one */
+  .player .p-vol-val { left: 50% !important; bottom: calc(100% + 124px); z-index: 2; }
 }
 
 .player :is(.p-play, .p-big, .p-mute) { display: grid; place-items: center; }

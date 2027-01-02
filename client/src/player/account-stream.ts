@@ -203,6 +203,11 @@ export function accountStream(player: EnginePlayer, login: string, current: Live
       player.setLiveSource(current.source)
       return true
     },
+    /** another source takes over for this play (the VOD being recorded) */
+    drop: () => {
+      startTurn()
+      leave()
+    },
     stop: () => {
       player.video.removeEventListener('play', onPlay)
       leave()

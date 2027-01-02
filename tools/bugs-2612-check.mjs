@@ -139,10 +139,13 @@ test('notifications : pas de doublon après une fausse fin, nouvel essai après 
 
 // ── Site ──────────────────────────────────────────────────────────────────
 test('câblage du site', () => {
-  const main = read('public/assets/js/main.js')
+  // la nouvelle interface : les mêmes corrections dans ses pages React
+  const raids = read('client/src/chat/live-events.ts')
+  const watch = read('client/src/components/Watch.tsx')
   const view = read('public/assets/js/chat/view.js')
-  assert.match(main, /token\.raidCancelled = raidKey/)
-  assert.match(main, /waitForLive\(token\)\n  paintClipButton/)
+  assert.match(raids, /onCancel: \(\) => \{ stayedFor = key \}/)
+  assert.match(watch, /stopWaiting = waitForLive\(login, cb\.retry, streamId \|\| null\)/)
+  assert.match(read('client/src/progress-sync.ts'), /import \{ HISTORY_MAX, store \}/)
   assert.match(view, /let uid = card\.dataset\.uid\n    const ids = await this\.modIds\(\)/)
   assert.match(read('public/assets/js/api.js'), /streams\/followed\?user_id=\$\{encodeURIComponent\(userId\)\}&first=100/)
   assert.match(read('public/assets/js/store.js'), /HISTORY_MAX = 50/)

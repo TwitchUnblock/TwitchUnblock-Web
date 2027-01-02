@@ -9,6 +9,7 @@ import { Sidebar } from './components/Sidebar'
 import { TabBar } from './components/TabBar'
 import { TopBar } from './components/TopBar'
 import { SupportDialog } from './components/SupportDialog'
+import { AppUpdateDialog } from './components/AppUpdateDialog'
 import { Tour } from './components/Tour'
 import { Watch } from './components/Watch'
 import { WatchKick } from './components/WatchKick'
@@ -148,6 +149,7 @@ export default function App() {
       <HiddenDialog />
       <BackupDialog />
       <SupportDialog />
+      <AppUpdateDialog />
       <Tour />
       <WhatsNewDialog />
       <ConnectDialog />

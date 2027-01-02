@@ -21,10 +21,11 @@ What Unblock does and how to set it up. Looking for something else?
 ### Watch
 
 - **Fewer ads:** when an ad break starts, the player looks for a source without it.
-- **Quality** from 160p to Source, or audio only. 1440p and above on lives need [Unblock Connect](#unblock-connect).
+- **Quality** from 160p to Source, or audio only. 1440p and above on lives need [Unblock Connect](#unblock-connect), or play 20 to 30 s behind from the VOD being recorded. A channel that only streams in 1440p gets its picture that way too.
 - **Rewind a live** when Twitch records it, then go back to the live.
 - **VODs** resume where you stopped, with chapters, previews and the original chat. You can download all or part of one.
 - **Mini player:** the video goes on in a corner while you look around.
+- **A live that drops and comes back** starts again on its own.
 - **Kick** lives play in Kick's official player.
 
 | Key | Does |
@@ -33,6 +34,7 @@ What Unblock does and how to set it up. Looking for something else?
 | F, T, I | Full screen, theatre mode, picture in picture |
 | M, ↑, ↓ | Mute, volume |
 | C | Show or hide the chat |
+| Alt (hold) | Pause the chat, release to go on |
 | ←, → | 5 seconds back or forward |
 | J, L | 10 seconds back or forward |
 | <, > | Playback speed on VODs and clips |

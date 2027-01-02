@@ -201,6 +201,9 @@
 .msg-reply { display: flex; align-items: center; gap: 4px; width: 100%; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.82em; text-align: left; cursor: pointer; }
 .msg-reply:hover { color: var(--text); }
 .msg-reply > svg { flex: none; }
+/* sent in sub-only mode with channel points: a small line above, like Twitch */
+.msg-redeemed { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.82em; }
+.msg-redeemed > svg { flex: none; }
 .msg-reply span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .msg-reply.open { align-items: flex-start; }
 .msg-reply.open span { white-space: normal; overflow-wrap: anywhere; }

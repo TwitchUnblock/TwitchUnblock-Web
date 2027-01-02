@@ -95,7 +95,7 @@ export function signOut() {
   // read before clearing: if Twitch never answered, it is only in storage
   const token = current.token ?? storedToken()
   // the last send needs the token, so it goes before clearing it
-  const sent = Promise.race([Promise.allSettled([flushSettings(), flushProgress()]), new Promise((done) => setTimeout(done, LAST_SEND_MS))])
+  const sent = Promise.race([Promise.allSettled([flushSettings(), flushProgress(0, true)]), new Promise((done) => setTimeout(done, LAST_SEND_MS))])
   attempt++
   clearTimeout(retryTimer)
   markSignedOut()

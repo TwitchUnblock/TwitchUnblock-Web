@@ -615,4 +615,13 @@ export const ZH_HANT = {
   audio_comp_sub: '平衡過大和過小的音量。',
   comp_on: '開啟',
   comp_off: '關閉',
+  upd_title: '更新 iPhone App',
+  upd_sub: '你的 TwitchUnblock 版本已過時。依照安裝 App 所用的工具，以下是安裝最新版的方法：',
+  upd_altstore: '點「加入來源」新增 TwitchUnblock 來源，再從該工具更新 App。之後的版本會自動出現在那裡。',
+  upd_esign: '用來源網址加入來源（Sources 或 Repos 分頁），再從中安裝 TwitchUnblock。或者下載 IPA，用該工具開啟。',
+  upd_ipa_tools: '下載最新版的 IPA，直接覆蓋安裝舊版。',
+  upd_add_source: '加入來源',
+  upd_copy_source: '複製網址',
+  upd_ipa: '下載 IPA',
+  upd_source_label: '來源網址：',
 }

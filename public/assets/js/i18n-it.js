@@ -658,4 +658,13 @@ export const IT = {
   rc_none: 'Twitch non ha ancora un recap per il tuo account.',
   ci_none: 'Nessuno stemma disponibile.',
   ci_unavailable: 'Questo stemma non è più disponibile per il tuo account.',
+  upd_title: 'Aggiorna l’app per iPhone',
+  upd_sub: 'La tua versione di TwitchUnblock non è più aggiornata. Così viene installato l\'ultimo, secondo lo strumento con cui hai installato l\'app:',
+  upd_altstore: 'Aggiungi la fonte di TwitchUnblock (botone) e aggiorna l\'app dallo strumento. Le versioni successive appariranno da sole.',
+  upd_esign: 'Aggiungi la fonte con il tuo indirizzo (cresca Sources o Repos) e installa TwitchUnblock da lì. Se no, scarica l\'IPA e aprilo con lo strumento.',
+  upd_ipa_tools: 'Scarica l\'IPA dell\'ultima versione e installala sopra l\'antica.',
+  upd_add_source: 'Aggiungi la sorgente',
+  upd_copy_source: 'Copia dell\'indirizzo',
+  upd_ipa: 'Scaricare l\'IPA',
+  upd_source_label: 'Indirizzo della sorgente',
 }

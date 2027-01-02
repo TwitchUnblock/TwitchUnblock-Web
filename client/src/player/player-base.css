@@ -75,7 +75,10 @@
 .p-btn:hover { background: rgba(255, 255, 255, 0.14); }
 .p-btn b { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -42%); font-size: 8px; font-weight: 800; }
 .p-btn.on { color: var(--purple); }
-.p-volume { display: flex; align-items: center; }
+.p-volume { display: flex; align-items: center; position: relative; }
+/* the volume's value (0 to 100) while it moves (Player.showVolumeValue) */
+.p-vol-val { position: absolute; bottom: calc(100% + 4px); transform: translateX(-50%); padding: 2px 6px; border-radius: 4px; background: rgb(0 0 0 / 0.8); color: #fff; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+.p-vol-val.show { opacity: 1; }
 .p-vol { width: 0; opacity: 0; transition: width 0.2s, opacity 0.2s, margin 0.2s; accent-color: #fff; cursor: pointer; }
 .p-volume:hover .p-vol, .p-vol:focus-visible { width: 84px; opacity: 1; margin-right: 8px; }
 @media (pointer: coarse) { .p-vol { display: none; } }
