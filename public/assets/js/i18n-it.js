@@ -342,7 +342,7 @@ export const IT = {
   ad_backup: 'Durante le pubblicità: altra sorgente o 360p',
   ad_backup_sub: 'Quando Twitch inserisce una pausa pubblicitaria nella diretta, il lettore prova prima l’altra sorgente (Twitch ufficiale, o la Moldavia se guardi già tramite Twitch ufficiale) nella tua qualità; se ha anche lei una pubblicità, il flusso di anteprima di Twitch («autoplay»), quasi sempre senza pubblicità ma limitato a 360p. Torna alla tua sorgente a fine pausa. Se entrambi hanno una pubblicità, non cambia nulla.', bg_saver: 'Risparmia dati in background', bg_saver_sub: 'Scheda nascosta da 10 secondi: il video passa alla qualità più bassa e la tua qualità torna appena rientri. Non in pausa, in solo audio né in picture-in-picture.',
   sleep_timer: 'Timer di spegnimento',
-  sleep_off: 'Disattivato',
+  sleep_off: 'Disattivato', sleep_custom: 'Altro (min)', sleep_start: 'Avvia',
   sleep_left: '{m} min rimanenti',
   vod_goto_time: 'Vai a un orario',
   vod_goto_btn: 'Vai',

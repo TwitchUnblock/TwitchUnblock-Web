@@ -286,6 +286,8 @@ const LIVE_CARRY_MAX = 4
 export const isArchiveLiveUrl = (u) => typeof u === 'string' && /[?&]isVod=true(&|$)/.test(u)
 // Minuteur de veille (menu du lecteur), en minutes ; 0 : coupé.
 const SLEEP_CHOICES = [0, 15, 30, 60, 90]
+// Durée au choix : 10 h au plus.
+const SLEEP_MAX = 600
 
 // ── Compresseur audio (retour fb_mvziarku) ──────────────────────────────────
 // Comme celui de FrankerFaceZ, et avec ses réglages : les pics de son rabotés,
@@ -1383,6 +1385,12 @@ export class Player {
     })
     this.el.vol.addEventListener('click', (e) => e.stopPropagation())
     this.el.menu.addEventListener('click', (e) => this.onMenuClick(e))
+    // Entrée dans un champ du menu : comme son bouton (durée du minuteur).
+    this.el.menu.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || !e.target.closest?.('.p-sleep-min')) return
+      e.preventDefault()
+      this.el.menu.querySelector('[data-sleep-set]')?.click()
+    })
 
     if (!document.pictureInPictureEnabled && !v.webkitSupportsPresentationMode) this.el.pip.hidden = true
 
@@ -3701,6 +3709,10 @@ export class Player {
     html += `<div class="p-menu-title">${esc(t('sleep_timer'))}${left ? ` · ${esc(t('sleep_left', { m: left }))}` : ''}</div><div class="p-speeds">`
     html += SLEEP_CHOICES.map((m) => `<button type="button" data-sleep="${m}" class="${(m ? left && m === this.sleepMinutes : !left) ? 'on' : ''}">${m ? `${m} min` : esc(t('sleep_off'))}</button>`).join('')
     html += '</div>'
+    // Durée au choix, en minutes (retour du 02/01/2027) : gardée dans le champ
+    // tant qu'elle court.
+    const custom = left && !SLEEP_CHOICES.includes(this.sleepMinutes) ? this.sleepMinutes : ''
+    html += `<div class="p-goto p-sleep-custom"><input type="number" class="text-input p-sleep-min" min="1" max="${SLEEP_MAX}" step="1" inputmode="numeric" value="${custom}" placeholder="${esc(t('sleep_custom'))}" aria-label="${esc(t('sleep_custom'))}"><button type="button" data-sleep-set="1">${esc(t('sleep_start'))}</button></div>`
     // Réglages sans quitter la lecture (plein écran compris) : ceux du chat, ou tous.
     html += `<button type="button" class="p-menu-report" data-settings="chat">${icon('chat', 15)}<span>${esc(t('set_chat_open'))}</span></button>`
     html += `<button type="button" class="p-menu-report" data-settings="menu">${icon('settings', 15)}<span>${esc(t('set_all'))}</span></button>`
@@ -3809,6 +3821,15 @@ export class Player {
     if (b.dataset.settings) { this.closeMenu(); this.o.onSettings?.(b.dataset.settings); return }
     if (b.dataset.relayOff) { this.closeMenu(); clearSegmentProxy(); this.o.onReload?.(); return }
     if (b.dataset.archiveLive) { this.closeMenu(); this.o.onArchiveLive?.(); return }
+    if (b.dataset.sleepSet) {
+      const field = this.el.menu.querySelector('.p-sleep-min')
+      const minutes = Math.round(Number(field?.value))
+      // Vide ou hors limites : le champ reste ouvert pour corriger.
+      if (!(minutes >= 1 && minutes <= SLEEP_MAX)) { field?.focus(); return }
+      this.setSleep(minutes)
+      this.closeMenu()
+      return
+    }
     if (b.dataset.goto) {
       // Hors de la VOD : le menu reste ouvert, avec l'avis.
       if (!this.gotoClock(this.el.menu.querySelector('.p-goto-time')?.value)) return
