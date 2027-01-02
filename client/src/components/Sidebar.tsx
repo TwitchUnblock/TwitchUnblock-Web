@@ -19,6 +19,7 @@ import { Avatar } from './Avatar'
 import { PinButton } from './CardButtons'
 import { ChannelsArt } from './ChannelsArt'
 import { EmptyState } from './EmptyState'
+import { FollowSortMenu } from './FollowSortMenu'
 import { LiveTime } from './LiveTime'
 import { PinMark } from './PinMark'
 import { SiteBadge } from './SiteMark'
@@ -82,7 +83,10 @@ export function Sidebar({ channels, twitch, hasKickFailed, login, isCollapsed, o
         )}
       >
         <div className="relative flex h-12 shrink-0 items-center overflow-hidden">
-          <div data-still><h2 ref={heading} className="side-puff whitespace-nowrap pl-5 text-sm font-semibold">{title}</h2></div>
+          <div data-still><h2 ref={heading} className="side-puff w-[176px] truncate pl-5 text-sm font-semibold">{title}</h2></div>
+          {channels.status === 'ready' && channels.data.length > 1 && (
+            <div data-still className="absolute left-[180px]"><FollowSortMenu className={cn(HEAD_BUTTON, 'side-puff')} /></div>
+          )}
           {/* 6 px left when collapsed, to center it over the photos */}
           <span className="absolute right-3 transition-transform duration-[var(--resize-dur)] ease-[var(--resize-ease)] motion-reduce:transition-none group-data-[collapsed=true]/side:-translate-x-1.5">
             <button
@@ -91,7 +95,7 @@ export function Sidebar({ channels, twitch, hasKickFailed, login, isCollapsed, o
               aria-label={isCollapsed ? ui('expandList') : ui('collapseList')}
               title={isCollapsed ? ui('expandList') : ui('collapseList')}
               aria-expanded={!isCollapsed}
-              className="grid size-9 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-surface hover:text-fg"
+              className={HEAD_BUTTON}
             >
               <PanelIcon />
             </button>
@@ -115,6 +119,7 @@ export function Sidebar({ channels, twitch, hasKickFailed, login, isCollapsed, o
   )
 }
 
+const HEAD_BUTTON = 'grid size-9 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-surface hover:text-fg'
 const PANEL = 'size-full rounded-2xl bg-panel shadow-float ring-1 ring-line'
 // collapsing lives in css, so React does not render hundreds of rows again
 const WHEN_COLLAPSED_HIDE = 'group-data-[collapsed=true]/side:hidden'

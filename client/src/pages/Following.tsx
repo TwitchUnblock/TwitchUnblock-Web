@@ -10,7 +10,7 @@ import { SiteBadge } from '../components/SiteMark'
 import { SitePills } from '../components/SitePills'
 import { SmoothRows } from '../components/SmoothRows'
 import { SEARCH_FROM } from '../components/NotificationsDialog'
-import { SortButton, type SortOption } from '../components/SortButton'
+import { SortButton } from '../components/SortButton'
 import { GRID, ON_TITLE, StreamCard, StreamGrid } from '../components/StreamGrid'
 import type { Channel, Stream } from '../engine'
 import { t, ui } from '../i18n'
@@ -19,19 +19,12 @@ import { cn } from '../lib/cn'
 import { agoLabel, capitalize } from '../lib/format'
 import { inTurns } from '../lib/inTurns'
 import { moveItems } from '../lib/moveItems'
-import { setFollowSort, useFollowSort, type FollowSort } from '../lib/sortFollowed'
+import { followSorts, setFollowSort, useFollowSort } from '../lib/sortFollowed'
 import type { Async } from '../lib/useAsync'
 import { useKickSaved } from '../lists'
 import { useForYou, useKickForYou } from '../recs'
 import { PATHS } from '../router'
 import { pickSiteOn, useShownSites, useSiteOn, type AnySite } from '../site'
-
-const sorts = (): SortOption<FollowSort>[] => [
-  { id: 'viewers', icon: 'users', label: ui('sortMost') },
-  { id: 'watched', icon: 'chart-column', label: ui('sortWatched') },
-  { id: 'recent', icon: 'clock', label: ui('sortRecent') },
-  { id: 'name', icon: 'a-arrow-down', label: ui('sortName') },
-]
 
 // whole rows of 1, 2, 3 and 4 cards
 const MAX_FOR_YOU = 12
@@ -77,7 +70,7 @@ export function Following({ channels, twitch, kick }: Props) {
             </div>
           )}
           {hasSearch && <FilterField value={search} onChange={(value) => moveItems(() => setSearch(value))} className={cn('w-64 min-w-0 @max-md:order-1 @max-md:w-full', hasFilter && '@max-4xl:order-1')} />}
-          {everyone.length > 1 && <SortButton options={sorts()} value={sort} onPick={(next) => moveItems(() => setFollowSort(next))} />}
+          {everyone.length > 1 && <SortButton options={followSorts()} value={sort} onPick={(next) => moveItems(() => setFollowSort(next))} />}
         </div>
         {hasFailed && <p className="mb-6 text-pretty text-sm text-muted">{ui('loadFailed')}</p>}
         {channels.status !== 'error' && (
