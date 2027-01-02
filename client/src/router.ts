@@ -9,6 +9,7 @@ export type Sort = StreamSort | 'NAME'
 export const EXPLORE_SORTS = {
   categories: ['VIEWER_COUNT', 'NAME'],
   live: ['VIEWER_COUNT', 'RECENT', 'VIEWER_COUNT_ASC'],
+  followed: ['VIEWER_COUNT', 'NAME'],
 } as const satisfies Record<string, readonly Sort[]>
 type ExploreTab = keyof typeof EXPLORE_SORTS
 export type ExploreRoute = { page: 'explore'; tab: ExploreTab; sort: Sort }
@@ -45,6 +46,7 @@ export const PATHS = {
   explore: '/directory',
   categories: (sort?: Sort) => `/directory${sortQuery(sort)}`,
   live: (sort?: Sort) => `/directory/all${sortQuery(sort)}`,
+  followedCategories: (sort?: Sort) => `/directory/following/games${sortQuery(sort)}`,
   multi: (videos: string[] = []) => `/?multi=${videos.join(',')}`,
   category: (slug: string, site: Site = 'twitch') => `/directory/category/${encodeURIComponent(slug)}${site === 'kick' ? '?site=kick' : ''}`,
   channel: (login: string) => `/${login}`,
@@ -96,6 +98,7 @@ export function routeOf(url: URL): Route | null {
   if (first === 'following') return { page: 'following' }
   if (first === 'directory') {
     if ((b === 'category' || b === 'game') && c) return { page: 'category', slug: decoded(c).toLowerCase(), site: askedSite ?? 'twitch' }
+    if (b === 'following' && (c === 'games' || c === 'categories')) return { page: 'explore', tab: 'followed', sort: EXPLORE_SORTS.followed.find((s) => s === url.searchParams.get('sort')) ?? 'VIEWER_COUNT' }
     if (b === 'following') return { page: 'following' }
     const tab = b === 'all' ? 'live' : 'categories'
     const asked = url.searchParams.get('sort')

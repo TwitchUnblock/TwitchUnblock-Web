@@ -1,18 +1,20 @@
-import { useCallback } from 'react'
-import { CategoryGrid } from '../components/CategoryGrid'
+import { useCallback, useMemo, useState } from 'react'
+import { CategoryCard, CategoryGrid, GRID } from '../components/CategoryGrid'
 import { EmptyState } from '../components/EmptyState'
+import { useFollowedCategories } from '../components/FollowedCategories'
+import { commonTags, LiveFilters, useLiveLang } from '../components/LiveFilters'
 import { LoadMore } from '../components/LoadMore'
 import { SitePills } from '../components/SitePills'
 import { SortButton, type SortOption } from '../components/SortButton'
 import { StreamGrid } from '../components/StreamGrid'
 import { Tabs } from '../components/Tabs'
-import type { Channel, Stream, StreamSort } from '../engine'
-import { t, ui } from '../i18n'
+import { getLiveStreams, type Channel, type Stream, type StreamSort } from '../engine'
+import { lang, t, ui } from '../i18n'
 import type { Async } from '../lib/useAsync'
 import { LIVES, livesKey } from '../lib/lives'
 import { usePages } from '../lib/usePages'
 import { useTopCategories } from '../lib/useTopCategories'
-import { useHiddenCategories, useVisibleStreams } from '../lists'
+import { useHiddenCategories, useVisibleCategories, useVisibleStreams } from '../lists'
 import { PATHS, replaceUrl, sortsOf, type ExploreRoute, type Sort } from '../router'
 import { pickSiteOn, useShownSites, useSiteOn, type AnySite } from '../site'
 
@@ -32,7 +34,7 @@ export function Explore({ route, followed }: Props) {
   const site = shown === 'all' ? asked : shown
   const sorts = sortsOf(tab, site)
   const sort = sorts.includes(route.sort) ? route.sort : sorts[0]
-  const pathOf = tab === 'live' ? PATHS.live : PATHS.categories
+  const pathOf = { live: PATHS.live, categories: PATHS.categories, followed: PATHS.followedCategories }[tab]
   const pickSite = (next: AnySite) => {
     pickSiteOn('explore', next)
     if (!sortsOf(tab, next).includes(route.sort)) replaceUrl(pathOf())
@@ -40,6 +42,7 @@ export function Explore({ route, followed }: Props) {
   const tabs = [
     { href: PATHS.categories(), label: t('nav_categories'), isCurrent: tab === 'categories' },
     { href: PATHS.live(), label: ui('liveChannels'), isCurrent: tab === 'live' },
+    { href: PATHS.followedCategories(), label: ui('followedTab'), isCurrent: tab === 'followed' },
   ]
   return (
     <div className="@container mx-auto max-w-[1600px] px-4 pb-10 pt-4 md:px-14 md:pt-6">
@@ -57,27 +60,51 @@ export function Explore({ route, followed }: Props) {
       </div>
       {tab === 'live'
         ? <LiveChannels key={`${site}:${sort}`} site={site} sort={sort as StreamSort} followed={followed} />
-        : <Categories key={`${site}:${sort}`} site={site} isByName={sort === 'NAME'} />}
+        : tab === 'followed'
+          ? <Followed site={site} isByName={sort === 'NAME'} />
+          : <Categories key={`${site}:${sort}`} site={site} isByName={sort === 'NAME'} />}
     </div>
   )
 }
 
 const Categories = ({ isByName, site }: { isByName: boolean; site: AnySite }) => <CategoryGrid categories={useTopCategories(isByName, site)} />
 
+/** the same list as the row on the Following page, in a grid */
+function Followed({ isByName, site }: { isByName: boolean; site: AnySite }) {
+  const { categories, isLoading } = useFollowedCategories(site)
+  const visible = useVisibleCategories(categories)
+  const { compare } = new Intl.Collator(lang(), { numeric: true })
+  const sorted = visible.toSorted(isByName ? (a, b) => compare(a.name, b.name) : (a, b) => (b.viewers ?? -1) - (a.viewers ?? -1))
+  if (!sorted.length) {
+    return isLoading ? null : <EmptyState icon="heart" title={ui('followedCategories')} text={ui('noFollowedCategories')} link={{ href: PATHS.categories(), label: ui('exploreCategories') }} />
+  }
+  return <ul data-moves className={GRID}>{sorted.map((c) => <CategoryCard key={c.id} category={c} />)}</ul>
+}
+
 const streamId = (s: Stream) => s.login
 
 function LiveChannels({ site, sort, followed }: { site: AnySite; sort: StreamSort; followed: Async<Channel[]> }) {
-  const load = useCallback((cursor: unknown) => LIVES[site](sort, cursor), [site, sort])
-  const streams = usePages(load, streamId, livesKey(site, sort))
+  // Twitch only: Kick's list takes neither
+  const isTwitch = site === 'twitch'
+  const language = useLiveLang('liveLang')
+  const [tags, setTags] = useState<string[]>([])
+  const isFiltered = isTwitch && (language !== null || tags.length > 0)
+  const load = useCallback((cursor: unknown) => (isFiltered ? getLiveStreams(sort, cursor, language, tags) : LIVES[site](sort, cursor)), [site, sort, isFiltered, language, tags])
+  const streams = usePages(load, streamId, livesKey(site, sort) + (isFiltered ? `:${language ?? ''}:${tags.join(',')}` : ''))
   const hidden = useHiddenCategories()
   const visible = useVisibleStreams(streams.items, followed).filter((s) => !hidden.some((c) => c.id === s.gameId))
-  if (streams.first.status === 'error') return <p className="text-pretty text-sm text-muted">{ui('loadFailed')}</p>
+  const suggestions = useMemo(() => commonTags(streams.items, tags), [streams.items, tags])
   return (
-    <StreamGrid
-      isLoading={streams.first.status === 'loading'}
-      streams={visible}
-      empty={<EmptyState icon="radio" title={t('no_live')} link={{ href: PATHS.explore, label: ui('exploreCategories') }} />}
-      footer={<LoadMore pages={streams} />}
-    />
+    <>
+      {isTwitch && <LiveFilters langKey="liveLang" tags={tags} onTags={setTags} suggestions={suggestions} className="mb-6" />}
+      {streams.first.status === 'error' ? <p className="text-pretty text-sm text-muted">{ui('loadFailed')}</p> : (
+        <StreamGrid
+          isLoading={streams.first.status === 'loading'}
+          streams={visible}
+          empty={<EmptyState icon={tags.length ? 'tag' : 'radio'} title={t('no_live')} link={{ href: PATHS.explore, label: ui('exploreCategories') }} />}
+          footer={<LoadMore pages={streams} />}
+        />
+      )}
+    </>
   )
 }

@@ -422,10 +422,12 @@ function mountTile(entry) {
     <video playsinline webkit-playsinline muted></video>
     <div class="mt-state"><span class="spinner"></span></div>
     <div class="mt-top">
-      <span class="mt-photo" aria-hidden="true"></span>
-      <span class="mt-who">
-        <span class="mt-name">${esc(entry.vod ? entry.name || entry.vod : entry.name || entry.login)}</span>
-        <span class="mt-title">${esc(entry.title ?? '')}</span>
+      <span class="mt-id">
+        <span class="mt-photo" aria-hidden="true"></span>
+        <span class="mt-who">
+          <span class="mt-name">${esc(entry.vod ? entry.name || entry.vod : entry.name || entry.login)}</span>
+          <span class="mt-title">${esc(entry.title ?? '')}</span>
+        </span>
       </span>
       ${entry.vod ? '<span class="pill vod sm">VOD</span>' : ''}
       <span class="mt-gap"></span>

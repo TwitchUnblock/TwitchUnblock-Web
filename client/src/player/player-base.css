@@ -123,7 +123,10 @@
 .p-speeds button.on { background: var(--primary); color: var(--on-primary); }
 /* « Aller à une heure » d'une archive : heure, puis « Aller ». */
 .p-goto { display: flex; gap: 6px; padding: 0 4px 6px; }
-.p-goto input { flex: 1; min-width: 0; padding: 6px 8px; }
+.p-goto input { flex: 1; min-width: 0; padding: 6px 10px; border-radius: 8px; background: var(--color-surface); color: var(--color-fg); box-shadow: var(--shadow-field); font-variant-numeric: tabular-nums; }
+.p-goto input:focus { outline: none; box-shadow: var(--shadow-field-focus); }
+.p-goto input::placeholder { color: var(--color-subtle); }
+.p-sleep-custom { padding-top: 4px; }
 .p-goto button { padding: 6px 12px; border-radius: 8px; background: var(--primary); color: var(--on-primary); font-weight: 700; }
 .p-spinner { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; }
 .p-flash { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; padding: 10px 18px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); font-weight: 800; font-size: 18px; opacity: 0; pointer-events: none; }

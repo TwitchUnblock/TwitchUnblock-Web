@@ -19,7 +19,7 @@ import { cn } from '../lib/cn'
 import { agoLabel, capitalize } from '../lib/format'
 import { inTurns } from '../lib/inTurns'
 import { moveItems } from '../lib/moveItems'
-import { setFollowSort, useFollowSort, type FollowSort } from '../lib/sortFollowed'
+import { setFollowSort, setOfflineSort, useFollowSort, useOfflineSort, type FollowSort, type OfflineSort } from '../lib/sortFollowed'
 import type { Async } from '../lib/useAsync'
 import { useKickSaved } from '../lists'
 import { useForYou, useKickForYou } from '../recs'
@@ -31,6 +31,12 @@ const sorts = (): SortOption<FollowSort>[] => [
   { id: 'watched', icon: 'chart-column', label: ui('sortWatched') },
   { id: 'recent', icon: 'clock', label: ui('sortRecent') },
   { id: 'name', icon: 'a-arrow-down', label: ui('sortName') },
+]
+
+const offlineSorts = (): SortOption<OfflineSort>[] => [
+  { id: 'recent', icon: 'clock', label: ui('sortLastLive') },
+  { id: 'name', icon: 'a-arrow-down', label: ui('sortName') },
+  { id: 'watched', icon: 'chart-column', label: ui('sortWatched') },
 ]
 
 // whole rows of 1, 2, 3 and 4 cards
@@ -106,9 +112,13 @@ export function Following({ channels, twitch, kick }: Props) {
 }
 
 function OfflineList({ channels }: { channels: Channel[] }) {
+  const sort = useOfflineSort()
   return (
     <section aria-labelledby="following-offline" className="transition-opacity duration-(--reveal-dur) ease-(--reveal-ease) starting:opacity-0">
-      <h2 id="following-offline" className="mb-4 text-balance text-lg font-medium">{t('offline_channels')}</h2>
+      <div className="mb-4 flex items-center gap-3">
+        <h2 id="following-offline" className="flex-1 text-balance text-lg font-medium">{t('offline_channels')}</h2>
+        {channels.length > 1 && <SortButton options={offlineSorts()} value={sort} onPick={(next) => moveItems(() => setOfflineSort(next))} />}
+      </div>
       <ul data-moves className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
         {channels.map((c) => (
           <li key={c.login} className="group/item relative">

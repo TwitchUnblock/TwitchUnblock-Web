@@ -24,7 +24,7 @@ async function askFor(route: Route): Promise<unknown> {
     case 'explore': {
       const shown = shownSites()
       const site = shown === 'all' ? siteOn('explore') : shown
-      if (site === 'kick') return
+      if (site === 'kick' || route.tab === 'followed') return
       if (route.tab === 'live') {
         const sort = route.sort as StreamSort
         return get(livesKey(site, sort), () => LIVES[site](sort, null))

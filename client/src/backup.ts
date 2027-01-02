@@ -8,7 +8,7 @@ import { addFollows, followedLogins, playerPrefs } from './engine'
 import { changeLang } from './i18n'
 import { mergeHidden, mergePins } from './lib/mergeLists'
 import { saveFile } from './lib/saveFile'
-import { FOLLOW_SORTS } from './lib/sortFollowed'
+import { FOLLOW_SORTS, OFFLINE_SORTS } from './lib/sortFollowed'
 import { MAX_CATEGORIES, MAX_CHANNELS, MAX_KICK, MAX_PINNED, type HiddenCategory, type HiddenChannel, type KickSaved, type SavedCategory } from './lists'
 import { addLeftVideos, leftVideos, type LeftVideo } from './progress-sync'
 import { LINKS } from './project-links'
@@ -47,6 +47,9 @@ export const SETTINGS: typeof SHARED = {
   showKick: bool,
   followingHome: bool,
   followSort: (v) => FOLLOW_SORTS.find((s) => s === v),
+  offlineSort: (v) => OFFLINE_SORTS.find((s) => s === v),
+  catLang: (v) => (v === null || (typeof v === 'string' && /^[a-z]{2}(_[a-z]{2})?$/.test(v)) ? v : undefined),
+  liveLang: (v) => (v === null || (typeof v === 'string' && /^[a-z]{2}(_[a-z]{2})?$/.test(v)) ? v : undefined),
   themeAccent: (v) => ACCENTS.find((a) => a === v),
   hiddenHeader: list(LINKS.length, (s) => LINKS.find((l) => l.id === s)?.id ?? null),
   themeBg: (v) => BACKGROUNDS.find((b) => b === v),

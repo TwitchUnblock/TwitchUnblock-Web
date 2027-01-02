@@ -44,6 +44,7 @@ export const DEFAULT_PREFS = {
   // spectateurs, comme sur Twitch) ou 'watched' (les plus regardées sur cet
   // appareil, voir watchScores ; carte de minicolt21).
   followSort: 'viewers',
+  offlineSort: 'recent',
   timestamps: false,
   // Fond alterné des lignes du chat (comme 7TV/BTTV) : null = coupé, sinon
   // une teinte de CHAT_ALT_COLORS (chat/view.js).
@@ -93,6 +94,10 @@ export const DEFAULT_PREFS = {
   // ses réglages garde son choix (savePrefs écrit tout).
   showTwitch: true,
   showKick: false,
+  // Langue des lives : dans les catégories (la même que l'ancienne page) et
+  // sur la page des lives ; null = toutes (LiveFilters.tsx).
+  catLang: null,
+  liveLang: null,
   // Durée du direct sous les spectateurs, dans la colonne des chaînes suivies.
   sidebarTime: true,
   // La vidéo continue en petit dans un coin quand on quitte sa page.

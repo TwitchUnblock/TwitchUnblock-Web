@@ -715,6 +715,27 @@ div.t-fold[data-open="false"] { grid-template-rows: 0fr; }
 .side-fold > div { min-height: 0; }
 [data-collapsed="true"] .side-fold { grid-template-rows: 0fr; padding-top: 12px; }
 [data-collapsed="true"] :is(.side-note, .t-skel-content > .side-fold:nth-child(-n+2), .t-skel-content > li:nth-child(-n+2) .side-fold, .side-note + li .side-fold) { padding-top: 0; }
+/* folded, a short line under the photos stands for each heading */
+.side-label { position: relative; }
+.side-label::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  inset-inline-start: 16px;
+  width: 24px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-line-strong);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition: opacity 150ms var(--resize-ease), transform 150ms var(--resize-ease);
+}
+[data-collapsed="true"] .side-label::before {
+  opacity: 1;
+  transform: none;
+  transition-duration: 200ms;
+  transition-delay: 100ms;
+}
 /* notification badge (03) for the live dot */
 .side-dot {
   opacity: 0;

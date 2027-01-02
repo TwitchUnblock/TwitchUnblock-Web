@@ -274,7 +274,10 @@ export type Video = {
   thumb: string
   views: number | null
   game: string
+  /** every game it went through, chapters included; missing when Twitch didn't give them */
+  games?: VideoGame[]
 }
+export type VideoGame = { id: string; name: string }
 
 /** deleted or hidden, rebuilt from the stream itself */
 export const isUnlisted = (id: string) => id.includes('-')
@@ -288,9 +291,14 @@ const toVideo = (login: string) => (v: RawVideo): Video => ({
 
 export async function getVideos(login: string, cursor: unknown = null): Promise<Page<Video>> {
   type Raw = { videos?: RawVideo[]; after: string | null; more: boolean; refused?: boolean } | null
-  const page = (cursor ? await api.getChannelVideosAfter(login, cursor as string) : await api.getChannelVideos(login)) as Raw
+  // the games of the same page, asked beside it: without them, no filter by game
+  const [page, games] = await Promise.all([
+    (cursor ? api.getChannelVideosAfter(login, cursor as string) : api.getChannelVideos(login)) as Promise<Raw>,
+    (api.getChannelVideoGames(login, (cursor ?? null) as null) as Promise<Map<string, VideoGame[]> | null>).catch(() => null),
+  ])
   if (page?.refused) throw new Error('refused')
-  return { items: (page?.videos ?? []).map(toVideo(login)), cursor: page?.more ? page.after : null }
+  const items = (page?.videos ?? []).map(toVideo(login)).map((v) => (games?.has(v.id) ? { ...v, games: games.get(v.id) } : v))
+  return { items, cursor: page?.more ? page.after : null }
 }
 
 /** the 50 newest */

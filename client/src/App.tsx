@@ -27,7 +27,7 @@ import { useConnectDrawer } from './connect'
 import { followedLogins, getAccountFollows, playerPrefs, subscribeFollows, subscribePrefs, type Channel } from './engine'
 import { askFollowed, followedKey, knownFollows, rememberFollows, withLocal } from './followed'
 import { foldSidebar } from './lib/foldSidebar'
-import { sortFollowed, useFollowSort } from './lib/sortFollowed'
+import { sortFollowed, useFollowSort, useOfflineSort } from './lib/sortFollowed'
 import { t, useLang } from './i18n'
 import { read, write } from './lib/storage'
 import { useAsync, type Async } from './lib/useAsync'
@@ -86,13 +86,14 @@ export default function App() {
   const loaded = useAsync(isWaiting ? null : load, { everyMs: CHANNELS_EVERY_MS, key, isChecked: true })
   const pins = usePinned()
   const sort = useFollowSort()
+  const offlineSort = useOfflineSort()
   const kick = useKickChannels()
   const isKickOnly = useShownSites() === 'kick'
   // just signed in: the empty list was the one of nobody
   const [ofNobody, setOfNobody] = useState<Async<Channel[]> | null>(null)
   if (!hasAccount && ofNobody !== loaded) setOfNobody(loaded)
   const isArriving = hasAccount && ofNobody === loaded && loaded.status === 'ready' && !loaded.data.length && !kick.channels.length
-  const inOrder = useCallback((list: Channel[]) => pinnedFirst(sortFollowed(list, sort), pins), [sort, pins])
+  const inOrder = useCallback((list: Channel[]) => pinnedFirst(sortFollowed(list, sort, offlineSort), pins), [sort, offlineSort, pins])
   const channels = useMemo((): Async<Channel[]> => {
     if (isArriving) return { status: 'loading' }
     return loaded.status === 'ready' ? { ...loaded, data: inOrder(loaded.data) } : loaded

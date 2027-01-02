@@ -19,8 +19,8 @@ export async function getTopStreams(language: string | null): Promise<Stream[]> 
   return page.items ?? []
 }
 
-export async function getLiveStreams(sort: StreamSort, cursor: unknown = null): Promise<Page<Stream>> {
-  const page = (await api.getTopStreams(null, cursor as null, [], sort)) as { items?: Stream[]; cursor?: unknown }
+export async function getLiveStreams(sort: StreamSort, cursor: unknown = null, language: string | null = null, tags: string[] = []): Promise<Page<Stream>> {
+  const page = (await api.getTopStreams(language, cursor as null, tags, sort)) as { items?: Stream[]; cursor?: unknown }
   return { items: page.items ?? [], cursor: page.cursor ?? null }
 }
 
@@ -36,7 +36,7 @@ export const getCategoriesByIds = (ids: string[]) => api.getCategoriesByIds(ids)
 /** the ones an account follows on Twitch, which are public */
 export const getFollowedCategories = (login: string) => api.getUserFollowedCategories(login) as Promise<Category[]>
 
-export async function getCategoryStreams(id: string, cursor: unknown = null, language: string | null = null): Promise<Page<Stream>> {
-  const page = (await api.getCategoryStreams(id, cursor as null, language as null)) as { items?: Stream[]; cursor?: unknown }
+export async function getCategoryStreams(id: string, cursor: unknown = null, language: string | null = null, tags: string[] = []): Promise<Page<Stream>> {
+  const page = (await api.getCategoryStreams(id, cursor as null, language as null, tags)) as { items?: Stream[]; cursor?: unknown }
   return { items: page.items ?? [], cursor: page.cursor ?? null }
 }

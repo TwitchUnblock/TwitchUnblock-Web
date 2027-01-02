@@ -248,7 +248,7 @@ function Section({ id, title, isTitled, streams }: { id?: string; title: string;
 
 function Label({ children }: { children: ReactNode }) {
   return (
-    <li role="presentation" className="side-fold px-3 text-xs font-medium text-subtle">
+    <li role="presentation" className="side-fold side-label px-3 text-xs font-medium text-subtle">
       <div><span className="side-puff mb-1 mt-4 line-clamp-2 w-[224px] text-pretty wrap-anywhere">{children}</span></div>
     </li>
   )
