@@ -522,15 +522,17 @@ export async function saveClipFile({ links, title }: ClipInfo) {
 
 export type TokenCheck = { userId: string | null; login: string | null; scopes: string[]; offline?: boolean }
 
-export type LoginOptions = { chooseAccount?: boolean; mod?: boolean }
+/** `mod`: true for the moderator tools, 'owner' adds moderators and VIPs (the channel itself) */
+export type LoginOptions = { chooseAccount?: boolean; mod?: boolean | 'owner' }
 
 /** stores the `state` to check on return */
 export const loginUrl = (opts?: LoginOptions) => api.loginUrl(opts) as string
 
 // so the next sign-in asks for the moderator permissions again
 export function rememberModTools(scopes: string[]) {
-  if (!api.hasModScopes(scopes)) return
-  try { localStorage.setItem(api.MOD_TOOLS_KEY, '1') } catch { /* no storage */ }
+  const level = api.modToolsLevel(scopes)
+  if (!level) return
+  try { localStorage.setItem(api.MOD_TOOLS_KEY, String(level)) } catch { /* no storage */ }
 }
 
 // without this, the next sign-in would silently reconnect

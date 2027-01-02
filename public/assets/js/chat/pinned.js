@@ -57,6 +57,8 @@ export async function fetchPinned(login, channelId) {
   const time = (iso) => { const t = Date.parse(iso ?? ''); return Number.isFinite(t) ? t : null }
   return {
     id: node.id,
+    // Id du message lui-même : Helix le demande pour désépingler.
+    msgId: String(msg.id ?? ''),
     tokens,
     sender: msg.sender?.displayName || login_,
     login: login_,

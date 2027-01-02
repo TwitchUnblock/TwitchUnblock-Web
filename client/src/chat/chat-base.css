@@ -147,6 +147,10 @@
 .pin-toggle svg { transition: transform 0.2s ease; }
 .chat-pinned.open .pin-toggle svg { transform: rotate(180deg); }
 .pin-meta { margin: 1px 0 0 20px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pin-foot { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pin-foot .pin-meta { flex: 1; min-width: 0; }
+.pin-unpin { flex: none; margin-top: 1px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 11px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.pin-unpin:hover { color: inherit; }
 .pin-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: color-mix(in srgb, var(--primary) 15%, transparent); }
 .pin-progress i { display: block; height: 100%; background: var(--purple); transform-origin: left center; }
 /* Réduit : pastille dans l'en-tête du chat. Flottante en haut de la liste,
@@ -334,6 +338,7 @@
 .user-card-mod .mod-custom-n { flex: 1; width: 0; min-width: 64px; font-variant-numeric: tabular-nums; }
 .user-card-mod .mod-custom-unit { flex: none; padding-right: 6px; }
 .user-card-mod .btn.danger.armed { background: var(--danger); color: #fff; }
+.user-card-mod .mod-reason { flex-basis: 100%; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; }
 /* Conversation d'une réponse dans la fiche (showConversation). */
 .user-card-head > .muted { font-size: 13px; }
 .conv-msgs .uc-msg { margin: 0 -6px; padding: 2px 6px; border-radius: 6px; }
@@ -385,6 +390,18 @@
 .chat-gate > svg { flex: none; }
 .chat-gate > span { flex: 1 1 150px; min-width: 0; font-variant-numeric: tabular-nums; }
 .chat-gate .btn { flex: none; height: 28px; padding: 0 10px; font-size: 12.5px; color: inherit; }
+/* File AutoMod (modos) : messages retenus, à autoriser ou refuser. */
+.chat-automod { margin: 0 0 6px; border-radius: var(--r-control); background: var(--card-hi); border: 1px solid var(--line-strong); overflow: hidden; }
+.chat-automod .am-head { display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 10px; border: 0; background: none; color: inherit; font: inherit; font-size: 12.5px; font-weight: 600; text-align: start; cursor: pointer; }
+.chat-automod .am-head span { flex: 1; min-width: 0; }
+.chat-automod .am-list { max-height: 30vh; overflow-y: auto; border-top: 1px solid var(--line-strong); }
+.chat-automod.collapsed .am-list { display: none; }
+.chat-automod .am-item { display: flex; flex-direction: column; gap: 6px; padding: 7px 10px; font-size: 12.5px; }
+.chat-automod .am-item + .am-item { border-top: 1px solid var(--line-strong); }
+.chat-automod .am-text { overflow-wrap: anywhere; }
+.chat-automod .am-why { display: inline-block; padding: 0 6px; border-radius: 999px; font-size: 11px; color: var(--muted); background: rgba(255, 255, 255, 0.06); }
+.chat-automod .am-acts { display: flex; gap: 6px; }
+.chat-automod .am-acts .btn { height: 28px; padding: 0 10px; font-size: 12.5px; gap: 4px; }
 .chat-modes { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 2px 6px; }
 .chat-mode { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: #fde68a; background: rgba(230, 230, 25, 0.12); }
 /* Banni de ce chat : lu sans le compte, à la place du champ. */
