@@ -3738,6 +3738,7 @@ export class Player {
     // Un souci pendant la lecture : le signaler d'ici, avec ce qui se lit.
     html += `<button type="button" class="p-menu-report" data-report="1">${icon('bug', 15)}<span>${esc(t('report_problem'))}</span></button>`
     this.el.menu.innerHTML = html
+    delete this.el.menu.dataset.kind
     this.el.menu.hidden = false
     this.showUI()
   }
@@ -3770,7 +3771,9 @@ export class Player {
     if (this.el.chapLabel.textContent !== label) this.el.chapLabel.textContent = label
   }
 
-  closeMenu() { this.el.menu.hidden = true; delete this.el.menu.dataset.kind; this.scheduleHide() }
+  // Le type reste pendant l'animation de fermeture : sans lui, la liste des
+  // chapitres sautait à droite en disparaissant. toggleMenu l'efface.
+  closeMenu() { this.el.menu.hidden = true; this.scheduleHide() }
 
   /** Qualité plus haute chez Twitch qu'ici (main.js, showHqMissing) : grisée
    *  dans le menu de qualité, avec pourquoi — { label, text, action } ou

@@ -149,6 +149,8 @@
 .chat .msg-name { font-weight: 600; }
 /* the same person again: the name stays for screen readers and the keyboard */
 .chat.is-grouped .msg.is-again { position: relative; padding-top: 0; padding-left: 22px; }
+/* with the time, it lines up with the other times instead */
+.chat.is-grouped.show-time .msg.is-again { padding-left: 10px; }
 .chat.is-grouped .msg.is-again > .badge,
 .chat.is-grouped .msg.is-again > .msg-name:not(:focus-visible) + .msg-colon { display: none; }
 /* clipped at its full size, the TV remote skips tiny targets */
@@ -172,12 +174,13 @@
 .chat .msg.me { margin-block: 2px; padding-block: 5px; background: color-mix(in srgb, var(--color-accent) 16%, transparent); }
 .chat .msg { transition: background-color 150ms ease; }
 .chat .msg.is-named { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
-/* highlighted with points, like on Twitch */
-.chat .msg.hl .msg-body {
-  padding: 2px 6px; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  background: var(--color-accent); color: var(--color-accent-fg);
+/* highlighted with points, and the text sent with a sub: a tinted line with a
+   stripe, so the words keep the chat's own colors */
+.chat .msg.hl:not(.msg-announce) {
+  border-radius: 3px 8px 8px 3px;
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  box-shadow: inset 3px 0 var(--color-accent);
 }
-.chat .msg.hl :is(a, .mention) { color: inherit; }
 .chat .msg-sep {
   padding: 10px 16px; font-size: 12px; font-weight: 500;
   letter-spacing: normal; text-transform: none; color: var(--color-subtle);

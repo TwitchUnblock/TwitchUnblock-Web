@@ -65,16 +65,22 @@ function takeBack(userId: string) {
   if (owner && owner !== userId) putAway(owner)
   store.history = merged(store.history, read<Watched[]>(historyStash(userId), []))
   store.saveHistory()
-  takeFurthest(read<Record<string, number>>(progressStash(userId), {}))
+  takeFurthest(read<Record<string, number>>(progressStash(userId), {}), 'stash')
   // without quotes, unlike write(): the format browsers already have
   try { localStorage.setItem(OWNER_KEY, userId) } catch { /* no storage */ }
   forget(historyStash(userId))
   forget(progressStash(userId))
 }
 
-function takeFurthest(progress: Record<string, number>) {
+// where a point came from when the account moved it forward, for the journal
+const raisedBy = new Map<string, 'account' | 'stash'>()
+export const positionSource = (id: string) => raisedBy.get(id) ?? 'here'
+
+function takeFurthest(progress: Record<string, number>, from: 'account' | 'stash') {
   for (const [id, seconds] of Object.entries(progress)) {
-    if (seconds > store.getProgress(id)) store.setProgress(id, seconds)
+    if (seconds <= store.getProgress(id)) continue
+    store.setProgress(id, seconds)
+    raisedBy.set(id, from)
   }
 }
 
@@ -133,12 +139,13 @@ function takeCopy(userId: string, { history, progress = {}, gens = {} }: Copy) {
   const known = removalsOf(userId)
   const pending = new Set(pendingOf(userId))
   const list = (Array.isArray(history) ? history : []).filter((h) => !pending.has(h.term))
-  takeFurthest(Object.fromEntries(Object.entries(progress).filter(([id]) => !pending.has(id))))
+  takeFurthest(Object.fromEntries(Object.entries(progress).filter(([id]) => !pending.has(id))), 'account')
   // removed elsewhere: the point here is from before, even if it is further
   for (const [id, count] of Object.entries(gens)) {
     if (pending.has(id) || count <= (known[id] ?? 0)) continue
     if (progress[id]) store.setProgress(id, progress[id])
     else store.forgetProgress(id)
+    raisedBy.set(id, 'account')
     if (!list.some((h) => h.term === id)) store.history = store.history.filter((h: Watched) => h.term !== id)
   }
   write(REMOVALS_KEY, { userId, gens: { ...known, ...gens } })

@@ -384,7 +384,7 @@ export const storyboardSheet = (sb: Storyboard, at: number) => api.storyboardFra
 export const paintStoryboard = (el: HTMLElement, sb: Storyboard, at: number, width: number) => { api.paintStoryboard(el, sb as EngineStoryboard, at, width) }
 
 // same keys as the engine
-const progressKey = (id: string) => (isUnlisted(id) ? `recovered-${id.split('-')[0]}` : id)
+export const progressKey = (id: string) => (isUnlisted(id) ? `recovered-${id.split('-')[0]}` : id)
 
 export function watchedRatio(id: string, length = 0) {
   const total = length || store.getLength(progressKey(id))

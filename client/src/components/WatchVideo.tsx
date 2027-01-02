@@ -3,7 +3,7 @@ import { mountChat, type EngineChat } from '../chat/engine-chat'
 import { openDownload, type DownloadSource } from '../download'
 import {
   followMainRelay, formatClock, formatDuration, getCollection, getVideoInfo, getVideoLinks, getVideoMarkers, getVideoStoryboard, hasOtherWorker, isUnlisted, linksAvoiding,
-  rememberVideo, resumePoint, saveProgress, type Channel, type LiveLinks, type VideoInfo, type VideoMarkers,
+  progressKey, rememberVideo, resumePoint, saveProgress, type Channel, type LiveLinks, type VideoInfo, type VideoMarkers,
 } from '../engine'
 import { t, ui } from '../i18n'
 import { logError, logPlaybackStop } from '../journal'
@@ -11,7 +11,7 @@ import { dateLabel } from '../lib/format'
 import { useAsync, type Async } from '../lib/useAsync'
 import { mountPlayer, type EnginePlayer } from '../player/engine-player'
 import { findLive, leftLive, restoreView, wayBack } from '../player/rewind'
-import { flushOnPause, flushProgress, progressReady } from '../progress-sync'
+import { flushOnPause, flushProgress, positionSource, progressReady } from '../progress-sync'
 import { playNext, useMini } from '../mini'
 import { navigate, PATHS } from '../router'
 import { isTv } from '../tv/remote'
@@ -172,6 +172,36 @@ function mountVideo(hosts: Hosts, source: Source, cb: Callbacks): () => void {
   }
 }
 
+const FROM = { account: 'du compte', stash: 'du compte, gardée dans ce navigateur', here: 'de ce navigateur' }
+const START_OFFER_MS = 8000
+
+// a resume it did not want (a wrong point, or the whole video): one press
+// goes back to the start, for a few seconds
+function offerStart(player: EnginePlayer, isCurrent: () => boolean) {
+  const host = player.video.parentElement
+  if (!host) return
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'p-from-start'
+  button.textContent = ui('fromStart')
+  const until = Date.now() + START_OFFER_MS
+  const check = setInterval(() => { if (!isCurrent() || Date.now() > until) remove() }, 500)
+  function remove() {
+    clearInterval(check)
+    button.remove()
+  }
+  // the player's own click would pause it
+  button.addEventListener('click', (e) => {
+    e.stopPropagation()
+    remove()
+    const { video } = player
+    // before its first picture, the player still goes to the resume point
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) video.currentTime = 0
+    else video.addEventListener('loadeddata', () => { if (isCurrent()) video.currentTime = 0 }, { once: true })
+  })
+  host.append(button)
+}
+
 const hasLinks = (l: LiveLinks | null) => Boolean(l?.links && Object.keys(l.links).length)
 
 type Stage = { player: EnginePlayer; chat: EngineChat; current: Playback; cb: Callbacks; isCurrent: () => boolean }
@@ -199,7 +229,11 @@ async function startVideo({ id, login, at }: Source, { player, chat, current, cb
   const showWayBack = () => player.setBackToLive(wayBack(id, cb.isChatOpen))
   showWayBack()
   cb.setStatus('playing')
-  if (startAt && at === null) player.flash(t('resume_at', { t: formatClock(startAt) }))
+  if (startAt && at === null) {
+    player.flash(t('resume_at', { t: formatClock(startAt) }))
+    offerStart(player, isCurrent)
+    logError('vod', `${id} : reprise à ${formatClock(startAt)}, position ${FROM[positionSource(progressKey(id))]}`)
+  }
   if (isUnlisted(id)) return
 
   chat.openVod({ videoId: id, channelId: info?.channel.id ?? '', channelLogin: info?.channel.login ?? '', startAt })
