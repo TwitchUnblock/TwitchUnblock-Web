@@ -38,6 +38,8 @@ import { PATHS, routeOf, useHref, WATCH_PAGES, type Route } from './router'
 import { getSession, useSession } from './session'
 import { useShownSites } from './site'
 import { cn } from './lib/cn'
+import { BackToTop } from './components/BackToTop'
+import { isTv } from './tv/remote'
 import { canShrink, useMini } from './mini'
 
 const CHANNELS_EVERY_MS = 30_000
@@ -133,6 +135,7 @@ export default function App() {
               : <Page route={route} channels={channels} everywhere={everywhere} />}
             {/* so the small video never covers the last cards */}
             {mini && <div className="h-52 max-md:h-32" />}
+            {!isTv && <BackToTop />}
           </main>
         )}
         {/* always in the same place: moving a video in the page starts it again */}

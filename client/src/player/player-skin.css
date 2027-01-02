@@ -225,6 +225,11 @@
 /* keyboard feedback and loading */
 /* only fades out: it repeats with every key */
 .player .p-flash { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* the channel, title and category over the picture, in full screen and in
+   theatre mode, where the page's own heading is out of sight. It sits with
+   the controls, so it fades with them */
+:is(html[data-theatre], :fullscreen) .player .p-top:not([hidden]),
+.player:fullscreen .p-top:not([hidden]) { display: flex; }
 /* WatchVideo.tsx, after a resume */
 .player .p-from-start {
   position: absolute; left: 12px; bottom: 76px; z-index: 3;

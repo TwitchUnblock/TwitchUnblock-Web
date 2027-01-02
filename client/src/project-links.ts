@@ -8,6 +8,9 @@ export const LINKS = [
   { id: 'kofi', name: 'Ko-fi', url: 'https://ko-fi.com/mxfia19' },
 ]
 
+/** the "Bug or idea" button beside the links, hidden the same way */
+export const FEEDBACK_ID = 'feedback'
+
 const hidden = () => playerPrefs().prefs.hiddenHeader as string[]
 export const useHiddenLinks = () => useSyncExternalStore(subscribePrefs, hidden)
 

@@ -86,9 +86,21 @@ export function Settings() {
       <div key="feedback"><WindowRow icon="bug" label={t('feedback_short')} count={unread} onOpen={() => openFeedback()} /></div>
       <div key="changelog"><WindowRow icon="sparkles" label={t('changelog')} onOpen={openChangelog} /></div>
       <div key="tour"><WindowRow icon="route" label={t('replay_tutorial')} onOpen={openTour} /></div>
+      {line('old')}
+      <div key="old"><OldInterfaceRow /></div>
     </SharedLayoutBg>
   )
 }
+
+// the same page on the previous interface, still at the main address
+const OLD_SITE = 'https://twitchunblock.tech'
+const OldInterfaceRow = () => (
+  <a href={OLD_SITE} onClick={(e) => { e.currentTarget.href = OLD_SITE + location.pathname + location.search }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium">
+    <Icon name="history" className="size-[18px] text-muted" />
+    <span className="flex-1">{ui('oldInterface')}</span>
+    <Icon name="chevron-right" className="size-4 text-muted rtl:-scale-x-100" />
+  </a>
+)
 
 const MentionSwitch = () => <PrefSwitch row={MENTION} onChange={(isOn) => { if (isOn) previewMention() }} />
 

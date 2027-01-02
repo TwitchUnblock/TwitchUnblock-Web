@@ -5,7 +5,8 @@ import { t, ui } from '../i18n'
 import { isKick } from '../kick'
 import { iconSwap } from '../lib/iconSwap'
 import { useViewers } from '../lib/viewers'
-import { PATHS } from '../router'
+import { cn } from '../lib/cn'
+import { navigate, PATHS } from '../router'
 import { Avatar } from './Avatar'
 import { LiveBadge } from './Badge'
 import { Icon } from './Icon'
@@ -138,7 +139,7 @@ function Slide({ stream: s, place, onPick }: { stream: Stream; place: number; on
       >
         <LiveBadge className="hero-badge left-3 top-3" />
         <span className="hero-panel">
-          <StreamInfo stream={s} />
+          <StreamInfo stream={s} isCenter={isCenter} />
         </span>
       </a>
       {isCenter && <SoundButton />}
@@ -146,17 +147,24 @@ function Slide({ stream: s, place, onPick }: { stream: Stream; place: number; on
   )
 }
 
-function StreamInfo({ stream: s }: { stream: Stream }) {
+function StreamInfo({ stream: s, isCenter }: { stream: Stream; isCenter: boolean }) {
   const viewers = useViewers(s.login, s.viewers)
+  // the picture and the name open the channel's page, like on a card. Inside
+  // the slide's link, so for the mouse only: the link itself opens the live
+  const toPage = isCenter && !isKick(s.login) ? (e: MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    navigate(PATHS.videos(s.login))
+  } : undefined
   return (
     <span className="flex h-full flex-col gap-3 overflow-hidden p-3 @min-[40rem]:p-4">
       <span className="flex items-start gap-3">
-        <span className="relative shrink-0">
+        <span onClick={toPage} className={cn('relative shrink-0', toPage && 'cursor-pointer')}>
           <Avatar src={s.avatar} name={s.name} className="size-10 text-base" />
           <SiteBadge login={s.login} className="ring-0" />
         </span>
         <span className="min-w-0 flex-1">
-          <span title={s.name} className="block truncate text-sm font-medium">{s.name}</span>
+          <span title={s.name} onClick={toPage} className={cn('block w-fit max-w-full truncate text-sm font-medium', toPage && 'cursor-pointer hover:underline')}>{s.name}</span>
           <span title={s.game || undefined} className="block truncate text-xs text-white/80">{s.game || ui('noCategory')}</span>
           <Viewers value={viewers} className="mt-1" />
         </span>

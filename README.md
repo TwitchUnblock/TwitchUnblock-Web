@@ -136,7 +136,7 @@ To send code or a translation, follow the [contributing guide](CONTRIBUTING.md).
 
 <div align="center">
 
-<a href="https://github.com/emiliioaguirre/Unblock/graphs/contributors"><img src="https://contrib.rocks/image?repo=emiliioaguirre/Unblock" alt="Everyone who has contributed"></a>
+<a href="https://github.com/TwitchUnblock/TwitchUnblock-Web/graphs/contributors"><img src="https://contrib.rocks/image?repo=TwitchUnblock/TwitchUnblock-Web" alt="Everyone who has contributed"></a>
 
 **Built with** [hls.js](https://github.com/video-dev/hls.js), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com) and [Vite](https://vite.dev)<br>
 **Emotes and chat history** from [BetterTTV](https://betterttv.com), [FrankerFaceZ](https://www.frankerfacez.com), [7TV](https://7tv.app) and [recent-messages](https://recent-messages.robotty.de)<br>

@@ -14,6 +14,7 @@ import { LiveTime } from './LiveTime'
 import { Picture } from './Picture'
 import { SiteBadge } from './SiteMark'
 import { SkeletonReveal } from './SkeletonReveal'
+import { isTv } from '../tv/remote'
 
 export const GRID = 'card-grid grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4'
 
@@ -66,11 +67,33 @@ export function CardSkeleton({ hasPhoto = true, className }: { hasPhoto?: boolea
   )
 }
 
+function CardText({ stream: s, hasButton, page }: { stream: Stream; hasButton: boolean; page?: string }) {
+  return (
+    <span className={cn('min-w-0 flex-1', hasButton && 'pr-8')}>
+      <span title={s.title || s.name} className="block truncate text-sm font-medium">{s.title || s.name}</span>
+      {page
+        ? <a href={page} title={s.name} className="relative block w-fit max-w-full truncate text-xs text-muted hover:text-fg hover:underline">{s.name}</a>
+        : <span title={s.name} className="block truncate text-xs text-muted">{s.name}</span>}
+      <span title={s.game || undefined} className="block truncate text-xs text-subtle">{s.game || ui('noCategory')}</span>
+    </span>
+  )
+}
+
 export function StreamCard({ stream: s, button, className }: { stream: Stream; button?: ReactNode; className?: string }) {
   const viewers = useViewers(s.login, s.viewers)
+  // the picture and the name open the channel's page; the rest, the live.
+  // Kick has no such page, and a remote is better off with one stop per card
+  const page = isTv || isKick(s.login) ? null : PATHS.videos(s.login)
+  const photo = (
+    <>
+      <Avatar src={s.avatar} name={s.name} isLazy className="size-9 text-sm" />
+      <SiteBadge login={s.login} />
+    </>
+  )
   return (
     <li className={cn('group/item relative', className)}>
-      <a href={PATHS.channel(s.login)} className="group block">
+      {/* stretched over the card, under the two links to the channel's page */}
+      <a href={PATHS.channel(s.login)} className={cn('group block', page && 'after:absolute after:inset-0 after:rounded-xl')}>
         <span data-accent={isKick(s.login) ? 'kick' : undefined} className="relative block aspect-video overflow-hidden rounded-xl bg-surface ring-2 ring-transparent transition-[box-shadow] duration-150 group-hover:ring-accent">
           {s.thumb && <Picture src={s.thumb} className="img-edge size-full rounded-xl object-cover" />}
           {s.thumb && <LivePreview thumb={s.thumb} />}
@@ -81,18 +104,19 @@ export function StreamCard({ stream: s, button, className }: { stream: Stream; b
           </span>
           {s.startedAt && <span title={ui('timeLive')} className={`${PILL} bottom-2 right-2`}><LiveTime startedAt={s.startedAt} /></span>}
         </span>
-        <span className="mt-3 flex gap-3">
-          <span className="relative h-fit shrink-0">
-            <Avatar src={s.avatar} name={s.name} isLazy className="size-9 text-sm" />
-            <SiteBadge login={s.login} />
+        {page ? <span className="sr-only">{`${s.title || s.name}, ${s.name}, ${s.game || ui('noCategory')}`}</span> : (
+          <span className="mt-3 flex gap-3">
+            <span className="relative h-fit shrink-0">{photo}</span>
+            <CardText stream={s} hasButton={Boolean(button)} />
           </span>
-          <span className={cn('min-w-0 flex-1', button && 'pr-8')}>
-            <span title={s.title || s.name} className="block truncate text-sm font-medium">{s.title || s.name}</span>
-            <span title={s.name} className="block truncate text-xs text-muted">{s.name}</span>
-            <span title={s.game || undefined} className="block truncate text-xs text-subtle">{s.game || ui('noCategory')}</span>
-          </span>
-        </span>
+        )}
       </a>
+      {page && (
+        <span className="mt-3 flex gap-3">
+          <a href={page} tabIndex={-1} aria-hidden="true" className="relative h-fit shrink-0 rounded-full">{photo}</a>
+          <CardText stream={s} hasButton={Boolean(button)} page={page} />
+        </span>
+      )}
       {button}
     </li>
   )

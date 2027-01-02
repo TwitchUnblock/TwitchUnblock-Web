@@ -11,12 +11,15 @@ const AGAIN_MS = 24 * 60 * 60_000
 const WAIT_MS = 3000
 
 export type Contributor = { id: number; login: string }
+// the site's author, always first
+const AUTHOR_ID = 130248051
+const authorFirst = (list: Contributor[]) => [...list].sort((a, b) => Number(b.id === AUTHOR_ID) - Number(a.id === AUTHOR_ID))
 type Kept = { at: number; list: Contributor[] }
 
 /** the most active first. empty when GitHub can't be reached */
 export async function loadContributors(): Promise<Contributor[]> {
   const kept = read<Kept | null>(KEPT_KEY, null)
-  if (kept && Date.now() - kept.at < AGAIN_MS) return kept.list
+  if (kept && Date.now() - kept.at < AGAIN_MS) return authorFirst(kept.list)
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO}/contributors?per_page=100`, { signal: AbortSignal.timeout(WAIT_MS) })
     if (!res.ok) throw new Error(String(res.status))
@@ -24,8 +27,8 @@ export async function loadContributors(): Promise<Contributor[]> {
     // GitHub lists this AI as a person
     const list = found.filter((c) => c.type === 'User' && c.login !== 'claude').map(({ id, login }) => ({ id, login }))
     write(KEPT_KEY, { at: Date.now(), list } satisfies Kept)
-    return list
-  } catch { return kept?.list ?? [] }
+    return authorFirst(list)
+  } catch { return authorFirst(kept?.list ?? []) }
 }
 
 type Support = { isOpen: boolean; contributors: Contributor[] }

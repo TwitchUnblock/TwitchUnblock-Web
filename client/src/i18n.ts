@@ -361,6 +361,8 @@ const UI = {
   removeSource: ['Remove source', 'Retirer la source', 'Quitar fuente', 'Rimuovi sorgente', 'Удалить источник', '移除來源', 'إزالة المصدر'],
   hqRelay: ['Try without the relay', 'Réessayer sans le relais', 'Probar sin el relé', 'Riprova senza il relay', 'Попробовать без ретранслятора', '不經中繼重試', 'المحاولة من دون الوسيط'],
   hqExt: ['Needs the Connect extension', 'Demande l’extension Connect', 'Necesita la extensión Connect', 'Richiede l’estensione Connect', 'Нужно расширение Connect', '需要 Connect 擴充功能', 'يتطلب إضافة Connect'],
+  backToTop: ['Back to top', 'Remonter en haut', 'Volver arriba', "Torna all'inizio", 'Наверх', '回到頂端', 'العودة إلى الأعلى'],
+  oldInterface: ['Previous interface', 'Ancienne interface', 'Interfaz anterior', 'Interfaccia precedente', 'Прежний интерфейс', '舊版介面', 'الواجهة السابقة'],
   fromStart: ['Start from the beginning', 'Reprendre du début', 'Empezar desde el principio', "Ricomincia dall'inizio", 'Смотреть с начала', '從頭開始', 'البدء من البداية'],
   hqSafari: ['Not possible in this browser (Safari, iPhone, iPad)', 'Impossible dans ce navigateur (Safari, iPhone, iPad)', 'No es posible en este navegador (Safari, iPhone, iPad)', 'Non possibile in questo browser (Safari, iPhone, iPad)', 'Недоступно в этом браузере (Safari, iPhone, iPad)', '此瀏覽器無法使用（Safari、iPhone、iPad）', 'غير ممكن في هذا المتصفح (Safari وiPhone وiPad)'],
   hqExtOld: ['Update the Connect extension', 'Mets à jour l’extension Connect', 'Actualiza la extensión Connect', 'Aggiorna l’estensione Connect', 'Обнови расширение Connect', '更新 Connect 擴充功能', 'حدّث إضافة Connect'],

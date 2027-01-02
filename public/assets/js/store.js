@@ -88,9 +88,11 @@ export const DEFAULT_PREFS = {
   // (recs.js), sur cet appareil : pas synchronisé avec l'app.
   showRecommendations: true,
   // Chaînes de Twitch et de Kick : accueil, navigation, recherche, colonne et
-  // chaînes suivies. L'un des deux reste toujours affiché.
+  // chaînes suivies. L'un des deux reste toujours affiché. Kick est coupé
+  // d'office pour un nouveau visiteur ; un navigateur qui a déjà enregistré
+  // ses réglages garde son choix (savePrefs écrit tout).
   showTwitch: true,
-  showKick: true,
+  showKick: false,
   // Durée du direct sous les spectateurs, dans la colonne des chaînes suivies.
   sidebarTime: true,
   // La vidéo continue en petit dans un coin quand on quitte sa page.
