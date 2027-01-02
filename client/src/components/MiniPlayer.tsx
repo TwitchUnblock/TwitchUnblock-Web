@@ -3,9 +3,10 @@ import { cssEase, isStill } from '../chat/chat-motion'
 import { t, ui } from '../i18n'
 import { cn } from '../lib/cn'
 import { cornerDrag } from '../lib/cornerDrag'
+import { cornerResize } from '../lib/cornerResize'
 import { cssMs } from '../lib/cssMs'
 import { wayBack } from '../lib/glide'
-import { closeMini, miniHref } from '../mini'
+import { closeMini, miniHref, useMiniWidth } from '../mini'
 import { isPlaying, subscribePlaying, togglePlay } from '../player/engine-player'
 import { Avatar } from './Avatar'
 import { Icon } from './Icon'
@@ -30,7 +31,18 @@ export function MiniControls({ href, info, frame }: { href: string; info: MiniIn
   const isOn = useSyncExternalStore(subscribePlaying, isPlaying)
   const label = t(isOn ? 'pause' : 'play')
   const controls = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => (frame.current && controls.current ? cornerDrag(frame.current, controls.current) : undefined), [frame])
+  const resize = useRef<ReturnType<typeof cornerResize>>(null)
+  const isBig = useMiniWidth() !== null
+  const sizeLabel = ui(isBig ? 'miniSmaller' : 'miniBigger')
+  useLayoutEffect(() => {
+    if (!frame.current || !controls.current) return
+    resize.current = cornerResize(frame.current, controls.current)
+    const stopDrag = cornerDrag(frame.current, controls.current)
+    return () => {
+      resize.current?.stop()
+      stopDrag()
+    }
+  }, [frame])
   return (
     <div ref={controls} className="mini-controls absolute inset-0 text-white">
       <a href={href} aria-label={info?.name ?? ui('miniPlayer')} className="mini-shade absolute inset-0 flex items-end gap-2.5 p-3 max-md:p-2">
@@ -47,9 +59,14 @@ export function MiniControls({ href, info, frame }: { href: string; info: MiniIn
           </>
         )}
       </a>
+      {(['x', 'y', 'xy'] as const).map((edge) => <span key={edge} data-grip={edge} aria-hidden="true" className="mini-grip absolute" />)}
       <button type="button" onClick={togglePlay} aria-label={label} title={label} className={cn(BUTTON, 't-pair inset-0 m-auto size-11', isOn && 'is-on')}>
         <Icon name="play-fill" />
         <Icon name="pause-fill" />
+      </button>
+      <button type="button" onClick={() => resize.current?.toggle()} aria-label={sizeLabel} title={sizeLabel} className={cn(BUTTON, 't-pair start-2 top-2 size-8', isBig && 'is-on')}>
+        <Icon name="fullscreen" className="size-4" />
+        <Icon name="shrink" className="size-4" />
       </button>
       <button type="button" onClick={() => close(frame.current)} aria-label={t('close')} title={t('close')} className={cn(BUTTON, 'end-2 top-2 size-8')}>
         <Icon name="x" className="size-4" />

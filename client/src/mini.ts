@@ -23,10 +23,11 @@ const show = (href: string | null) => {
 
 /** the page of the small video, or null */
 export const miniHref = () => mini
-export const useMini = () => useSyncExternalStore((fn) => {
+const subscribe = (fn: () => void) => {
   listeners.add(fn)
   return () => { listeners.delete(fn) }
-}, miniHref)
+}
+export const useMini = () => useSyncExternalStore(subscribe, miniHref)
 
 export const CORNERS = ['top-start', 'top-end', 'bottom-start', 'bottom-end'] as const
 export type Corner = (typeof CORNERS)[number]
@@ -39,6 +40,18 @@ export const miniCorner = () => corner
 export function setMiniCorner(next: Corner) {
   corner = next
   write(CORNER_KEY, next)
+}
+
+const WIDTH_KEY = 'unblock.miniWidth'
+let width = read<number | null>(WIDTH_KEY, null)
+
+/** px, or null at its usual size */
+export const miniWidth = () => width
+export const useMiniWidth = () => useSyncExternalStore(subscribe, miniWidth)
+export function setMiniWidth(next: number | null) {
+  width = next
+  write(WIDTH_KEY, next)
+  for (const fn of listeners) fn()
 }
 
 export const closeMini = () => show(null)

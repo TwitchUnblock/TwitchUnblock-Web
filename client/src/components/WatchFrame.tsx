@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import '../chat/chat-base.css'
 import '../chat/chat-skin.css'
 import '../chat/chat-connect.css'
@@ -6,7 +6,7 @@ import { t } from '../i18n'
 import { cn } from '../lib/cn'
 import { glide, WIDE } from '../lib/glide'
 import { useTheatre } from '../lib/useTheatre'
-import { miniCorner, useMini } from '../mini'
+import { miniCorner, miniWidth, useMini } from '../mini'
 import '../player/player-base.css'
 import '../player/player-skin.css'
 import { ChatPanel } from './ChatPanel'
@@ -85,10 +85,11 @@ export function WatchFrame({ mount, overlay, isLoading, header, about, mini = nu
           ref={frame}
           data-glide
           data-corner={isMini ? miniCorner() : undefined}
+          style={isMini && miniWidth() ? { '--mini-w': `${miniWidth()}px` } as CSSProperties : undefined}
           className={cn(
             'watch-frame aspect-video overflow-hidden bg-black',
             isMini
-              ? 'visible fixed w-80 rounded-2xl shadow-float max-md:w-48 max-md:rounded-xl'
+              ? 'visible fixed rounded-2xl shadow-float max-md:rounded-xl'
               : 'relative mx-auto w-full lg:max-w-[calc((100dvh-200px)*16/9)] lg:rounded-2xl',
             isTheatre && 'lg:aspect-auto lg:h-full lg:max-w-none lg:rounded-none',
             isTheatre && hasSwitches && 'lg:h-[calc(100%-2.75rem)]',
