@@ -5212,6 +5212,8 @@ function setupPlayer() {
     // `{ mod: true }` : « Activer les outils de modération » (chat).
     onLogin: (opts) => login(opts),
     onHide: () => toggleChat(false),
+    // Suivie depuis l'avis du chat : le bouton Suivre du lecteur suit.
+    onFollowChange: () => { if (state.watch) loadFollowState(state.watch) },
     // Points, mises, sondages et raids par l'extension TwitchUnblock
     // Connect : chat du lecteur principal seulement (pas le multi-live).
     connect,

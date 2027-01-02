@@ -1755,10 +1755,23 @@ export async function getChatters(broadcasterId, moderatorId, max = 5000) {
 }
 
 /** Exclut un moment (`seconds`, 1 s à 14 jours) ou bannit (sans durée)
- *  quelqu'un du chat de la chaîne. */
-export function banUser(broadcasterId, moderatorId, userId, seconds) {
+ *  quelqu'un du chat de la chaîne, avec une raison facultative (500
+ *  caractères au plus chez Twitch). */
+export function banUser(broadcasterId, moderatorId, userId, seconds, reason = '') {
   const q = new URLSearchParams({ broadcaster_id: broadcasterId, moderator_id: moderatorId })
-  return helixSend('POST', `moderation/bans?${q}`, { data: { user_id: userId, ...(seconds ? { duration: seconds } : {}) } })
+  const why = String(reason ?? '').trim().slice(0, 500)
+  return helixSend('POST', `moderation/bans?${q}`, { data: { user_id: userId, ...(seconds ? { duration: seconds } : {}), ...(why ? { reason: why } : {}) } })
+}
+
+/** Le compte suit-il la chaîne, et depuis quand (Helix, droit
+ *  user:read:follows) ? null si Twitch ne répond pas. */
+export async function getFollowedAt(userId, broadcasterId) {
+  const q = new URLSearchParams({ user_id: userId, broadcaster_id: broadcasterId })
+  const r = await helixSend('GET', `channels/followed?${q}`)
+  if (!r.ok) return null
+  const f = r.data?.data?.[0]
+  const at = f ? Date.parse(f.followed_at) : NaN
+  return { following: Boolean(f), at: Number.isFinite(at) ? at : null }
 }
 
 /** Lève un bannissement ou une exclusion. */
