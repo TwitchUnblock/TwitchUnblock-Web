@@ -93,7 +93,7 @@ function DeviceFollow({ login, followed, isPlain }: Props) {
     <>
       <Toggle login={login} isOn={isLocal || isOnTwitch} isUnknown={!isLocal && !isTouched && followed.status === 'loading'} isPlain={isPlain} onToggle={toggle} />
       <UnfollowDialog login={login} text={ui('unfollowThere')} isOpen={isAsking} onClose={close}>
-        <a href={`https://www.twitch.tv/${login}`} target="_blank" rel="noopener noreferrer" onClick={close} className={MAIN_LINK}>{t('clip_open_twitch')}</a>
+        <a href={`https://www.twitch.tv/${login}?tu=0`} target="_blank" rel="noopener noreferrer" onClick={close} className={MAIN_LINK}>{t('clip_open_twitch')}</a>
       </UnfollowDialog>
     </>
   )

@@ -22,6 +22,8 @@ type Phase = { kind: 'loading' | 'missing' | 'error' } | { kind: 'ready'; channe
 const INFO_EVERY_MS = 60_000
 
 const pageOf = (slug: string) => `https://kick.com/${slug}`
+// or the extension could bring it back here
+const onKick = (slug: string) => `${pageOf(slug)}?tu=0`
 
 export function WatchKick({ slug }: { slug: string }) {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' })
@@ -112,10 +114,10 @@ function Overlay({ phase, slug, onRetry }: { phase: Phase; slug: string; onRetry
   switch (phase.kind) {
     case 'loading': return null
     case 'missing': return <WatchMessage art={<OfflineArt />} title={t('not_found')} body={slug} link={{ href: PATHS.home, label: ui('backHome') }} />
-    case 'error': return <WatchMessage title={ui('loadFailed')} onRetry={onRetry} link={{ href: pageOf(slug), label: ui('openKick') }} />
+    case 'error': return <WatchMessage title={ui('loadFailed')} onRetry={onRetry} link={{ href: onKick(slug), label: ui('openKick') }} />
     case 'ready': return phase.channel.stream
       ? null
-      : <WatchMessage art={<OfflineArt />} title={ui('offlineTitle', { c: phase.channel.name })} link={{ href: pageOf(slug), label: ui('openKick') }} />
+      : <WatchMessage art={<OfflineArt />} title={ui('offlineTitle', { c: phase.channel.name })} link={{ href: onKick(slug), label: ui('openKick') }} />
   }
 }
 
@@ -126,7 +128,7 @@ function KickHeader({ channel: c, switches }: { channel: KickChannel; switches: 
   return (
     <WatchHeader
       channel={c}
-      href={pageOf(c.slug)}
+      href={onKick(c.slug)}
       isLive={Boolean(s)}
       title={s?.title}
       meta={s?.game && <a href={PATHS.category(c.gameSlug, 'kick')} title={s.game} className="truncate text-accent-hi transition-colors duration-150 hover:text-fg max-sm:max-w-3/5 max-sm:shrink-0">{s.game}</a>}
