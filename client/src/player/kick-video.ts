@@ -2,6 +2,8 @@
 // that player takes no orders and tells nothing: it starts again when the page pauses or mutes it.
 // with the extension inside it (extension/kick.js) it takes ours, and .is-bridged brings our controls
 
+import { connect } from '../../../public/assets/js/connect.js'
+
 // its picture takes a moment
 const SETTLE_MS = 1200
 // a double click pauses and plays again
@@ -82,7 +84,7 @@ export function playKick(video: HTMLVideoElement, slug: string, onQualities?: (q
     clearInterval(hello)
     hello = window.setInterval(() => {
       if (isBridged || ++tries > HELLO_TRIES) clearInterval(hello)
-      else send('hello')
+      else if ((connect.state().availability as string) !== 'off') send('hello')
     }, HELLO_MS)
   }
   window.addEventListener('message', (e) => {
