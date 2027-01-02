@@ -38,15 +38,23 @@ export function cornerDrag(frame: HTMLElement, handle: HTMLElement) {
   let trail: (Point & { at: number })[] = []
   let pos: Point = { x: 0, y: 0 }
   let isDragging = false
+  let room = { start: { x: 0, y: 0 }, width: 0, height: 0 }
+  let drawing = 0
 
   const read = (): Point => {
     const [x, y] = getComputedStyle(frame).translate.split(' ').map(parseFloat)
     return { x: x || 0, y: y || 0 }
   }
   // offsets, not rects: it can be caught while it still shrinks
-  const shownAt = ({ x, y }: Point, base: Point) =>
-    `${band(base.x + x, innerWidth - frame.offsetWidth) - base.x}px ${band(base.y + y, innerHeight - frame.offsetHeight) - base.y}px`
   const base = (): Point => ({ x: frame.offsetLeft, y: frame.offsetTop })
+  // once per drag: reading them on each move recalculates the styles of the page
+  const measure = () => { room = { start: base(), width: innerWidth - frame.offsetWidth, height: innerHeight - frame.offsetHeight } }
+  const shownAt = ({ x, y }: Point) =>
+    `${band(room.start.x + x, room.width) - room.start.x}px ${band(room.start.y + y, room.height) - room.start.y}px`
+  const draw = () => {
+    drawing = 0
+    frame.style.translate = shownAt(pos)
+  }
 
   function stop() {
     pos = read()
@@ -58,13 +66,14 @@ export function cornerDrag(frame: HTMLElement, handle: HTMLElement) {
     frame.dataset.corner = corner
     setMiniCorner(corner)
     frame.style.translate = ''
-    const to = base()
+    measure()
+    const to = room.start
     const x = from.x - to.x
     const y = from.y - to.y
     if (isStill()) return void frame.animate([{ opacity: 0 }, {}], { duration: 150, easing: 'ease-out' })
     const frames = Array.from({ length: FRAMES + 1 }, (_, i) => {
       const s = (i / FRAMES) * (SETTLE_MS / 1000)
-      return { translate: i === FRAMES ? '0px 0px' : shownAt({ x: springAt(x, speed.x, s), y: springAt(y, speed.y, s) }, to) }
+      return { translate: i === FRAMES ? '0px 0px' : shownAt({ x: springAt(x, speed.x, s), y: springAt(y, speed.y, s) }) }
     })
     settling = frame.animate(frames, SETTLE_MS)
   }
@@ -97,8 +106,9 @@ export function cornerDrag(frame: HTMLElement, handle: HTMLElement) {
   function hold() {
     isDragging = true
     handle.setPointerCapture(grip!.id)
+    measure()
     frame.dataset.dragging = ''
-    frame.style.translate = shownAt(pos, base())
+    draw()
   }
 
   const move = (e: PointerEvent) => {
@@ -109,11 +119,13 @@ export function cornerDrag(frame: HTMLElement, handle: HTMLElement) {
     pos = { x: grip.from.x + x, y: grip.from.y + y }
     trail = [...trail.filter((p) => e.timeStamp - p.at <= SPEED_MS), { x: e.clientX, y: e.clientY, at: e.timeStamp }]
     if (!isDragging) hold()
-    frame.style.translate = shownAt(pos, base())
+    drawing ||= requestAnimationFrame(draw)
   }
 
   const letGo = () => {
     grip = null
+    cancelAnimationFrame(drawing)
+    drawing = 0
     delete frame.dataset.dragging
     removeEventListener('pointermove', move)
     removeEventListener('pointerup', up)
