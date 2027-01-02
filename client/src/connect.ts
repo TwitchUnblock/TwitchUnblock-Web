@@ -12,6 +12,7 @@ import { useAsync } from './lib/useAsync'
 import { read, write } from './lib/storage'
 import { isLivePlaying } from './player/engine-player'
 import { getSession, subscribeSession, useSession } from './session'
+import { siteAccent, subscribeSite } from './theme'
 import { isTv } from './tv/remote'
 
 type ConnectState = {
@@ -177,6 +178,9 @@ async function onEvent(e: AccountEvent) {
   toast(name ? t(`drops_${key}_toast`, { n: name }) : t(`drops_${key}_generic`), e.claimed ? 'success' : 'info')
 }
 
+// its button and its window wear the page's colors
+const saySite = () => window.postMessage({ tuConnect: 1, dir: 'site', site: siteAccent() }, location.origin)
+
 // so the next visit only waits for the extension where it was seen
 const SEEN_KEY = 'unblock.hasConnect'
 export const wasHere = () => read(SEEN_KEY, false)
@@ -191,9 +195,11 @@ export function startConnect() {
     keepEvents()
     if (availability === was) return
     was = availability
+    if (availability === 'on' || availability === 'off') saySite()
     if (availability === 'on') void connect.refreshStatus()
     if (availability !== 'detecting') write(SEEN_KEY, availability === 'on')
   })
+  subscribeSite(saySite)
   connect.onEvent((e) => void onEvent(e))
   // the engine's link on the chat's drops card
   document.addEventListener('click', (e) => {

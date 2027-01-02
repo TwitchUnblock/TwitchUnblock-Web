@@ -22,7 +22,7 @@ function shownBackground() {
 }
 
 // the default color is the one of the site on screen
-const siteAccent = () => {
+export const siteAccent = () => {
   const shown = shownSites()
   return shown === 'all' ? siteOf(routeOf(new URL(location.href))) : shown
 }
@@ -30,7 +30,7 @@ const shownAccent = () => {
   const picked = accent()
   return picked === 'twitch' ? siteAccent() : picked
 }
-const subscribeSite = (fn: () => void) => {
+export const subscribeSite = (fn: () => void) => {
   const stops = [subscribeShown(fn), subscribeRoute(fn)]
   return () => { for (const stop of stops) stop() }
 }
