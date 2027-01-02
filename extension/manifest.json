@@ -26,7 +26,8 @@
       "matches": [
         "https://twitchunblock-web.pages.dev/*",
         "https://twitchunblock.tech/*",
-        "https://test-17d298.twitchunblock-web.pages.dev/*"
+        "https://test-17d298.twitchunblock-web.pages.dev/*",
+        "https://nouvelle-interface.twitchunblock-web.pages.dev/*"
       ],
       "js": ["content.js"],
       "run_at": "document_start",
@@ -55,6 +56,7 @@
     "https://*.playlist.ttvnw.net/*",
     "https://twitchunblock-web.pages.dev/*",
     "https://twitchunblock.tech/*",
-    "https://test-17d298.twitchunblock-web.pages.dev/*"
+    "https://test-17d298.twitchunblock-web.pages.dev/*",
+    "https://nouvelle-interface.twitchunblock-web.pages.dev/*"
   ]
 }

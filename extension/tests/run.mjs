@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { firefoxManifest } from "../dev/build-firefox.mjs";
-import { PREVIEW_ORIGIN, publishedManifest } from "../dev/release.mjs";
+import { PREVIEW_ORIGIN, PREVIEW_ORIGINS, publishedManifest } from "../dev/release.mjs";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BACKGROUND = readFileSync(join(DIR, "background.js"), "utf8");
@@ -20,6 +20,7 @@ const MANIFEST = JSON.parse(readFileSync(join(DIR, "manifest.json"), "utf8"));
 
 const SITE = "https://twitchunblock-web.pages.dev";
 const PREVIEW = "https://test-17d298.twitchunblock-web.pages.dev";
+const PREVIEW_NI = "https://nouvelle-interface.twitchunblock-web.pages.dev";
 // Nom de domaine du site (0.7.1), à côté de pages.dev qui reste.
 const DOMAIN = "https://twitchunblock.tech";
 const EXT_ID = "testextensionid";
@@ -754,7 +755,7 @@ function loadBackground(opts = {}) {
       onRemoved,
       async query({ url }) {
         const patterns = [].concat(url);
-        for (const p of patterns) assert.ok([TWITCH_TABS, SITE + "/*", DOMAIN + "/*", PREVIEW + "/*"].includes(p), "onglets demandés : " + p);
+        for (const p of patterns) assert.ok([TWITCH_TABS, SITE + "/*", DOMAIN + "/*", PREVIEW + "/*", PREVIEW_NI + "/*"].includes(p), "onglets demandés : " + p);
         return [...tabs.values()].filter((t) => patterns.some((p) => (t.url || "").startsWith(p.slice(0, -1)))).map(clone);
       },
       async sendMessage(tabId, msg, options) {
@@ -2690,7 +2691,7 @@ test("manifeste : origines, permissions et arrière-plan attendus", () => {
   // Version Chrome : rien que Chrome, Edge ou Brave signaleraient en avertissement.
   assert.deepEqual(MANIFEST.background, { service_worker: "background.js" });
   assert.equal(MANIFEST.browser_specific_settings, undefined);
-  assert.deepEqual(MANIFEST.content_scripts, [{ matches: [SITE + "/*", DOMAIN + "/*", PREVIEW + "/*"], js: ["content.js"], run_at: "document_start", all_frames: false },
+  assert.deepEqual(MANIFEST.content_scripts, [{ matches: [SITE + "/*", DOMAIN + "/*", PREVIEW + "/*", PREVIEW_NI + "/*"], js: ["content.js"], run_at: "document_start", all_frames: false },
     { matches: ["https://player.kick.com/*"], js: ["kick.js"], all_frames: true, world: "MAIN" }]);
   // 0.2.0 (qualités supérieures) : aucune permission de plus — pas de
   // declarativeNetRequest ni de webRequest : la page ne lit pas les playlists
@@ -2717,11 +2718,12 @@ test("manifeste : origines, permissions et arrière-plan attendus", () => {
   // Paquet publié (releases, AMO) : le site seulement, ni l'aperçu ni ses accès.
   const pub = publishedManifest(MANIFEST);
   assert.equal(PREVIEW_ORIGIN, PREVIEW);
+  assert.deepEqual(PREVIEW_ORIGINS, [PREVIEW, PREVIEW_NI]);
   assert.deepEqual(pub.content_scripts[0].matches, [SITE + "/*", DOMAIN + "/*"]);
-  assert.ok(!JSON.stringify(pub).includes("test-17d298."));
+  assert.ok(!JSON.stringify(pub).includes("test-17d298.") && !JSON.stringify(pub).includes("nouvelle-interface."));
   assert.ok(pub.host_permissions.includes(SITE + "/*") && pub.host_permissions.includes(DOMAIN + "/*"));
-  assert.ok(!JSON.stringify(firefoxManifest(pub)).includes("test-17d298."));
-  assert.deepEqual(MANIFEST.content_scripts[0].matches, [SITE + "/*", DOMAIN + "/*", PREVIEW + "/*"], "le dossier extension/ garde l'aperçu pour les essais");
+  assert.ok(!JSON.stringify(firefoxManifest(pub)).includes("test-17d298.") && !JSON.stringify(firefoxManifest(pub)).includes("nouvelle-interface."));
+  assert.deepEqual(MANIFEST.content_scripts[0].matches, [SITE + "/*", DOMAIN + "/*", PREVIEW + "/*", PREVIEW_NI + "/*"], "le dossier extension/ garde les aperçus pour les essais");
   assert.equal(MANIFEST.declarative_net_request, undefined);
   assert.equal(MANIFEST.optional_permissions, undefined);
   assert.equal(MANIFEST.externally_connectable, undefined);
@@ -2737,7 +2739,7 @@ test("manifeste : origines, permissions et arrière-plan attendus", () => {
   assert.deepEqual([...firefox.permissions].sort(), ["cookies", "scripting", "storage", "webRequest", "webRequestAuthProvider"]);
   assert.deepEqual(MANIFEST.host_permissions, [
     "https://*.twitch.tv/*", "https://static.twitchcdn.net/*", "https://usher.ttvnw.net/*", "https://*.hls.ttvnw.net/*",
-    "https://*.playlist.ttvnw.net/*", SITE + "/*", DOMAIN + "/*", PREVIEW + "/*"
+    "https://*.playlist.ttvnw.net/*", SITE + "/*", DOMAIN + "/*", PREVIEW + "/*", PREVIEW_NI + "/*"
   ], "Twitch (playlists des directs comprises), et les origines du site (réinjection du content script)");
   // La fenêtre de l'extension vérifie les mêmes accès (Firefox : accordables
   // un à un), lus dans le manifeste du paquet : aucune origine écrite en dur.

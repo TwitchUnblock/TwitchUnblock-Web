@@ -15,10 +15,12 @@ import { fileURLToPath } from "node:url";
 // Aperçu Cloudflare Pages de la branche de test (avant le 21/11/2026 :
 // l'aperçu Vercel, test2-git-test-17d298-mxfia19s-projects.vercel.app).
 export const PREVIEW_ORIGIN = "https://test-17d298.twitchunblock-web.pages.dev";
+// Aperçu de la branche de la nouvelle interface : essais seulement, comme le précédent.
+export const PREVIEW_ORIGINS = [PREVIEW_ORIGIN, "https://nouvelle-interface.twitchunblock-web.pages.dev"];
 
-/** Manifeste du dépôt → manifeste publié : rien de l'aperçu. */
+/** Manifeste du dépôt → manifeste publié : rien des aperçus. */
 export function publishedManifest(m) {
-  const keep = (p) => typeof p === "string" && p !== PREVIEW_ORIGIN + "/*" && !p.startsWith(PREVIEW_ORIGIN + "/");
+  const keep = (p) => typeof p === "string" && !PREVIEW_ORIGINS.some((o) => p.startsWith(o + "/"));
   return {
     ...m,
     content_scripts: (m.content_scripts || []).map((c) => ({ ...c, matches: (c.matches || []).filter(keep) })),
@@ -34,8 +36,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   }
   const path = join(resolve(dir), "manifest.json");
   const manifest = publishedManifest(JSON.parse(readFileSync(path, "utf8")));
-  if (JSON.stringify(manifest).includes(new URL(PREVIEW_ORIGIN).host)) {
-    console.error("::error::l'aperçu de la branche de test est encore dans le manifeste publié");
+  if (PREVIEW_ORIGINS.some((o) => JSON.stringify(manifest).includes(new URL(o).host))) {
+    console.error("::error::un aperçu est encore dans le manifeste publié");
     process.exit(1);
   }
   writeFileSync(path, JSON.stringify(manifest, null, 2) + "\n");

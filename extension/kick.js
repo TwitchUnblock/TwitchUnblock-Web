@@ -7,7 +7,8 @@
   const SITES = [
     "https://twitchunblock-web.pages.dev",
     "https://twitchunblock.tech",
-    "https://test-17d298.twitchunblock-web.pages.dev"
+    "https://test-17d298.twitchunblock-web.pages.dev",
+    "https://nouvelle-interface.twitchunblock-web.pages.dev"
   ];
   // Kick ne dépasse pas 720p hors de son site
   const MAX_HEIGHT = 720;
