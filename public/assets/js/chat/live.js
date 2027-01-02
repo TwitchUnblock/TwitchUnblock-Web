@@ -453,7 +453,10 @@ export class LiveChat {
           this.enterReadOnly()
           break
         }
-        const key = REJECTIONS[msgId] || (msgId.startsWith('msg_') ? 'chat_rej_generic' : null)
+        // AutoMod a plusieurs codes (« held for review by Automod » n'est pas
+        // msg_rejected) : reconnu aussi au code ou au texte, pour le traduire.
+        const isAutomod = msgId.startsWith('msg_') && /automod/i.test(`${msgId} ${text ?? ''}`)
+        const key = REJECTIONS[msgId] || (isAutomod ? 'chat_rej_automod' : msgId.startsWith('msg_') ? 'chat_rej_generic' : null)
         if (key) {
           // Refus du plus ancien message encore sans réponse — d'une commande
           // s'il n'y en a pas (aucun à l'arrivée dans le salon : la file est
