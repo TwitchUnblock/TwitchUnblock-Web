@@ -4,6 +4,7 @@ import { startPreview, stopPreview, type Stream } from '../engine'
 import { t, ui } from '../i18n'
 import { isKick } from '../kick'
 import { iconSwap } from '../lib/iconSwap'
+import { useShowTags } from '../lib/showTags'
 import { useViewers } from '../lib/viewers'
 import { cn } from '../lib/cn'
 import { navigate, PATHS } from '../router'
@@ -149,6 +150,7 @@ function Slide({ stream: s, place, onPick }: { stream: Stream; place: number; on
 
 function StreamInfo({ stream: s, isCenter }: { stream: Stream; isCenter: boolean }) {
   const viewers = useViewers(s.login, s.viewers)
+  const showTags = useShowTags()
   // the picture and the name open the channel's page, like on a card. Inside
   // the slide's link, so for the mouse only: the link itself opens the live
   const toPage = isCenter && !isKick(s.login) ? (e: MouseEvent) => {
@@ -170,11 +172,13 @@ function StreamInfo({ stream: s, isCenter }: { stream: Stream; isCenter: boolean
         </span>
       </span>
       <span className="line-clamp-2 text-pretty text-sm [overflow-wrap:anywhere] @min-[40rem]:line-clamp-3">{s.title}</span>
-      <span className="flex max-h-6 flex-wrap gap-1.5 overflow-hidden @max-[40rem]:hidden">
-        {[...new Set(s.tags)].slice(0, MAX_TAGS).map((tag) => (
-          <span key={tag} className="max-w-full truncate rounded-full bg-white/15 px-2 py-1 text-xs leading-4">{tag}</span>
-        ))}
-      </span>
+      {showTags && (
+        <span className="flex max-h-6 flex-wrap gap-1.5 overflow-hidden @max-[40rem]:hidden">
+          {[...new Set(s.tags)].slice(0, MAX_TAGS).map((tag) => (
+            <span key={tag} className="max-w-full truncate rounded-full bg-white/15 px-2 py-1 text-xs leading-4">{tag}</span>
+          ))}
+        </span>
+      )}
     </span>
   )
 }

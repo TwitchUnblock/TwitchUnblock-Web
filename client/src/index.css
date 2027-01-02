@@ -84,6 +84,8 @@
   /* only the chat shows a scrollbar (chat-skin.css) */
   * { scrollbar-width: none; }
   html { color-scheme: dark; background: var(--color-bg); }
+  /* Chrome and Brave on Windows drew the open list white, with the light text of the page */
+  option { background-color: var(--color-panel); color: var(--color-fg); }
   body {
     font-family: var(--font-sans);
     color: var(--color-fg);

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { SITE_VERSION } from '../../public/assets/js/usage.js'
-import { routeOf, type Route } from './router'
+import { routeOf, subscribeRoute, type Route } from './router'
 
 export const SEEN_KEY = 'tu_seen_version'
 
@@ -35,11 +35,27 @@ export const isBusy = () => Boolean(document.querySelector('dialog[open], [popov
 const WATCHING: Route['page'][] = ['channel', 'kick', 'video', 'clip', 'multi']
 const isWatching = () => WATCHING.includes(routeOf(new URL(location.href))?.page ?? 'home')
 
+// opened on a video, the news waits until it is left, instead of the next visit
+const LEAVE_MS = 400
+let isWaiting = false
+function waitForLeave() {
+  if (isWaiting) return
+  isWaiting = true
+  const stop = subscribeRoute(() => {
+    if (isWatching()) return
+    stop()
+    isWaiting = false
+    setTimeout(() => { if (!isWatching()) void showUnseen() }, LEAVE_MS)
+  })
+}
+
 export async function showUnseen() {
   const seen = localStorage.getItem(SEEN_KEY)
-  if (seen === SITE_VERSION || isWatching()) return
+  if (seen === SITE_VERSION) return
+  if (isWatching()) { waitForLeave(); return }
   const all = await load().catch(() => null)
-  if (!all || isBusy() || isWatching()) return
+  if (!all || isBusy()) return
+  if (isWatching()) { waitForLeave(); return }
   localStorage.setItem(SEEN_KEY, SITE_VERSION)
   const entries = seen ? all.filter((e) => e.version > seen) : all.slice(0, 1)
   if (entries.length) set({ isOpen: true, isAll: false, entries, hasFailed: false })

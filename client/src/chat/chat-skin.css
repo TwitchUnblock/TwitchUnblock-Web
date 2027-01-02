@@ -149,8 +149,6 @@
 .chat .msg-name { font-weight: 600; }
 /* the same person again: the name stays for screen readers and the keyboard */
 .chat.is-grouped .msg.is-again { position: relative; padding-top: 0; padding-left: 22px; }
-/* with the time, it lines up with the other times instead */
-.chat.is-grouped.show-time .msg.is-again { padding-left: 10px; }
 .chat.is-grouped .msg.is-again > .badge,
 .chat.is-grouped .msg.is-again > .msg-name:not(:focus-visible) + .msg-colon { display: none; }
 /* clipped at its full size, the TV remote skips tiny targets */

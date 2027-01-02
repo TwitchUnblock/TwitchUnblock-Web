@@ -7,6 +7,7 @@ import { t, ui } from '../i18n'
 import { logError, logPlaybackStop } from '../journal'
 import { agoLabel } from '../lib/format'
 import { nextStreamLabel } from '../lib/schedule'
+import { useShowTags } from '../lib/showTags'
 import { sideScroll } from '../lib/sideScroll'
 import { useAsync, type Async } from '../lib/useAsync'
 import { isLiveNow, noteEnd, noteViewers, useViewers } from '../lib/viewers'
@@ -429,15 +430,16 @@ const tagRow = (row: HTMLUListElement | null) => { if (row) sideScroll(row) }
 function LiveHeader({ info, followed }: { info: LiveInfo; followed: Async<Channel[]> }) {
   const s = info.stream
   const viewers = useViewers(info.login, s?.viewers ?? 0)
+  const hasTags = useShowTags() && (s?.tags.length ?? 0) > 0
   return (
     <WatchHeader
       channel={info}
       isLive={Boolean(s)}
       title={s?.title}
-      meta={s && (s.game || s.tags.length > 0) && (
+      meta={s && (s.game || hasTags) && (
         <>
           {s.game && <a href={PATHS.category(s.gameSlug)} title={s.game} className="truncate text-accent-hi transition-colors duration-150 hover:text-fg max-sm:max-w-3/5 max-sm:shrink-0">{s.game}</a>}
-          {s.tags.length > 0 && (
+          {hasTags && (
             <ul ref={tagRow} className="side-scroll -m-1 flex gap-1.5 p-1 max-sm:min-w-0 max-sm:overflow-x-auto sm:flex-wrap">
               {s.tags.map((tag) => <li key={tag} className="whitespace-nowrap rounded-full bg-surface px-2 py-0.5 text-xs text-muted shadow-field">{tag}</li>)}
             </ul>

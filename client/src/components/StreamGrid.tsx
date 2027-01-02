@@ -4,6 +4,7 @@ import { ui } from '../i18n'
 import { isKick } from '../kick'
 import { cn } from '../lib/cn'
 import { viewersLabel } from '../lib/format'
+import { useShowTags } from '../lib/showTags'
 import { useViewers } from '../lib/viewers'
 import { PATHS } from '../router'
 import { Avatar } from './Avatar'
@@ -67,7 +68,11 @@ export function CardSkeleton({ hasPhoto = true, className }: { hasPhoto?: boolea
   )
 }
 
+// like the previous interface: one row, the tags that do not fit stay hidden
+const MAX_CARD_TAGS = 5
+
 function CardText({ stream: s, hasButton, page }: { stream: Stream; hasButton: boolean; page?: string }) {
+  const showTags = useShowTags()
   return (
     <span className={cn('min-w-0 flex-1', hasButton && 'pr-8')}>
       <span title={s.title || s.name} className="block truncate text-sm font-medium">{s.title || s.name}</span>
@@ -75,6 +80,11 @@ function CardText({ stream: s, hasButton, page }: { stream: Stream; hasButton: b
         ? <a href={page} title={s.name} className="relative block w-fit max-w-full truncate text-xs text-muted hover:text-fg hover:underline">{s.name}</a>
         : <span title={s.name} className="block truncate text-xs text-muted">{s.name}</span>}
       <span title={s.game || undefined} className="block truncate text-xs text-subtle">{s.game || ui('noCategory')}</span>
+      {showTags && s.tags.length > 0 && (
+        <span className="mt-1.5 flex h-5 flex-wrap gap-1 overflow-hidden">
+          {s.tags.slice(0, MAX_CARD_TAGS).map((tag) => <span key={tag} className="max-w-full truncate rounded-full bg-surface px-2 text-[11px] leading-5 text-muted">{tag}</span>)}
+        </span>
+      )}
     </span>
   )
 }

@@ -41,6 +41,7 @@ export const SETTINGS: typeof SHARED = {
   groupMessages: bool,
   chatImages: bool,
   showRecommendations: bool,
+  showTags: bool,
   sidebarTime: bool,
   miniPlayer: bool,
   showTwitch: bool,

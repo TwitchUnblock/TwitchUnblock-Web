@@ -26,7 +26,7 @@ import { SiteIcon } from './SiteMark'
 import { ThemeMenu } from './ThemeMenu'
 import { Toggle } from './Toggle'
 
-type PrefKey = 'hideAccount' | 'lowLatency' | 'clickPause' | 'bgDataSaver' | 'adBackup' | 'vodProgress' | 'autoRaid' | 'hideCommands' | 'chatSync' | 'timestamps' | 'hideBots' | 'hideGiftSubs' | 'hideWatchStreaks' | 'plainHighlights' | 'showRecommendations' | 'syncSettings' | 'shareUsage' | 'higherQualities' | 'subAdFree' | 'mentionSound' | 'sidebarTime' | 'miniPlayer' | 'groupMessages' | 'chatImages' | 'followingHome' | 'showTwitch' | 'showKick'
+type PrefKey = 'hideAccount' | 'lowLatency' | 'clickPause' | 'bgDataSaver' | 'adBackup' | 'vodProgress' | 'autoRaid' | 'hideCommands' | 'chatSync' | 'timestamps' | 'hideBots' | 'hideGiftSubs' | 'hideWatchStreaks' | 'plainHighlights' | 'showRecommendations' | 'syncSettings' | 'shareUsage' | 'higherQualities' | 'subAdFree' | 'mentionSound' | 'sidebarTime' | 'miniPlayer' | 'groupMessages' | 'chatImages' | 'followingHome' | 'showTwitch' | 'showKick' | 'showTags'
 
 type Row = { key: PrefKey; label: string; icon: IconName }
 
@@ -49,6 +49,7 @@ const SWITCHES: Row[] = [
   { key: 'hideGiftSubs', label: 'hide_gift_subs', icon: 'gift' },
   { key: 'hideWatchStreaks', label: 'hide_watch_streaks', icon: 'flame-off' },
   { key: 'plainHighlights', label: 'plain_highlights', icon: 'highlighter' },
+  { key: 'showTags', label: 'show_tags', icon: 'tag' },
   { key: 'showRecommendations', label: 'recs_setting', icon: 'compass' },
   { key: 'followingHome', label: 'followingHome', icon: 'users' },
   { key: 'sidebarTime', label: 'sidebarTime', icon: 'timer' },
@@ -59,7 +60,8 @@ const USAGE: Row = { key: 'shareUsage', label: 'share_usage', icon: 'chart-colum
 
 const MENTION: Row = { key: 'mentionSound', label: 'mentionSound', icon: 'at' }
 
-const line = (key: string) => <div key={key} className="pointer-events-none my-1 h-px bg-line" />
+// its own key: "old" was also the row under it, and React kept adding lines
+const line = (key: string) => <div key={`line-${key}`} className="pointer-events-none my-1 h-px bg-line" />
 
 export function Settings() {
   const isSignedIn = useSession().status === 'in'
@@ -129,7 +131,7 @@ export function PrefSwitch({ row, onChange, isDisabled, note }: { row: Row; onCh
 
   const site = SITE_OF[row.key]
   // its sentence is shared with the old page
-  const hint = row.key === 'hideAccount' ? t('no_account_sub') : row.key in HINTS ? ui(HINTS[row.key as keyof typeof HINTS]) : undefined
+  const hint = row.key === 'hideAccount' ? t('no_account_sub') : row.key === 'showTags' ? t('show_tags_sub') : row.key in HINTS ? ui(HINTS[row.key as keyof typeof HINTS]) : undefined
 
   const toggle = () => {
     prefs[row.key] = !isOn
